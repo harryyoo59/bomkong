@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { SubscribeCheckoutPanel } from "@/components/SubscribeCheckoutPanel";
-import { getEpisodes } from "@/lib/episodes";
 import {
   fetchMemberById,
   isMemberSubscriptionActive,
@@ -11,6 +10,8 @@ import {
   isStripeCheckoutConfigured,
   STRIPE_MONTHLY_DISPLAY_KRW,
 } from "@/lib/stripe-config";
+import { fetchWatchItemsFromServer } from "@/lib/watch-server";
+import { isWatchSubscribeGuide } from "@/lib/watch-media";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +19,30 @@ type Props = {
   searchParams?: Promise<{ pay?: string; session_id?: string }>;
 };
 
+/** 영상보기 0번(안내·오픈) 칸 — 맛보기는 여기서부터 */
+async function findWatchZeroGuideId(): Promise<string | null> {
+  try {
+    const items = await fetchWatchItemsFromServer();
+    const zeroKo = items.find(
+      (it) =>
+        it.episodeNumber === 0 &&
+        it.lang === "ko" &&
+        !isWatchSubscribeGuide(it),
+    );
+    if (zeroKo) return zeroKo.id;
+    const zeroAny = items.find(
+      (it) => it.episodeNumber === 0 && !isWatchSubscribeGuide(it),
+    );
+    return zeroAny?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function SubscribePage({ searchParams }: Props) {
   const params = (await searchParams) ?? {};
   const pay = typeof params.pay === "string" ? params.pay : null;
-  const first = getEpisodes().find((ep) => ep.hasKo);
+  const tasteWatchId = await findWatchZeroGuideId();
   const checkoutReady = isStripeCheckoutConfigured();
   const parent = await getParentSession();
   const member = parent ? await fetchMemberById(parent.id) : null;
@@ -101,12 +122,12 @@ export default async function SubscribePage({ searchParams }: Props) {
           priceLabel={priceLabel}
         />
 
-        {first ? (
+        {tasteWatchId ? (
           <Link
             className="btn btn-soft btn-wide"
-            href={`/watch/${first.id}?lang=ko`}
+            href={`/watch/${encodeURIComponent(tasteWatchId)}`}
           >
-            먼저 맛보기 · {first.number}편 한국어
+            먼저 맛보기 · 0 안내
           </Link>
         ) : (
           <Link className="btn btn-soft btn-wide" href="/episodes">
