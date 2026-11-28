@@ -1020,7 +1020,8 @@ export function LivingRoomHome({
           </p>
         ) : (
           <p className="muted tiny">
-            구독 결제는 아직 준비 중일 수 있어요. 안내 화면으로만 가요.
+            구독 화면으로 가요. 결제가 준비되면 보호자 확인 뒤 부모 로그인·결제로
+            이어져요. 아직 설정 전이면 「준비 중」으로만 보여요.
           </p>
         )}
       </GuardianGate>
