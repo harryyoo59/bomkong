@@ -66,7 +66,9 @@ export async function fetchEmoticonsFromServer(
     .from("emoticon_items")
     .select("id,shelf,name,note,added_at,storage_path,mime_type")
     .eq("shelf", shelf)
-    .order("added_at", { ascending: false });
+    .order("added_at", { ascending: false })
+    // 기본 잘림 없이 보관함 전부를 읽기
+    .limit(1000);
 
   if (error) {
     throw new Error(error.message || "이모티콘 목록을 불러오지 못했어요.");

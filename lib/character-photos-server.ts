@@ -76,7 +76,9 @@ export async function fetchCharacterPhotosFromServer(
     .from("character_photos")
     .select("id,shelf,name,note,added_at,storage_path,mime_type")
     .eq("shelf", shelf)
-    .order("added_at", { ascending: false });
+    .order("added_at", { ascending: false })
+    // 기본 잘림 없이 보관함 전부 읽기
+    .limit(1000);
 
   if (error) {
     throw new Error(error.message || "보관함 목록을 불러오지 못했어요.");
