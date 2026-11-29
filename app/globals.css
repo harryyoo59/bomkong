@@ -1259,6 +1259,16 @@ label.form-row textarea {
   height: auto;
   aspect-ratio: 1 / 1;
   border-radius: 12px;
+  overflow: hidden;
+  background: #f3f5f8;
+}
+
+/* 이모티콘 사진 보관: 잘리지 않게 칸 안에 맞춤 (일부만 보이는 느낌 방지) */
+.character-photo-tile .admin-media-preview-media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #f3f5f8;
 }
 
 /* 관리자 이모티콘: 가로로 긴 스티커도 잘 보이게 (투명 배경 유지) */

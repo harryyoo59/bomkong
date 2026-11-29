@@ -280,13 +280,19 @@ export function CharacterPhotoShelf({
         return;
       }
 
+      // 인터넷 목록을 기준으로 전부 보여 줌 (이 기기만의 안 올린 것도 합침)
       const merged = filterCharacterItemsByMediaKind(
         mergeCharacterPhotoLists(local, remoteResult.items),
         mediaKind,
       );
-      if (merged.length > 0) {
-        replaceCharacterItemsForMediaKind(shelf, mediaKind, merged);
+      // 화면을 먼저 맞춘 뒤 기기 기억을 씀 — 기억 쓰기가 실패해도 전부 보이게
+      if (!cancelled) {
         setItems(merged);
+      }
+      try {
+        replaceCharacterItemsForMediaKind(shelf, mediaKind, merged);
+      } catch {
+        /* 기기 자리 부족 등 — 화면 목록은 이미 맞춤 */
       }
 
       for (const item of remoteResult.items) {

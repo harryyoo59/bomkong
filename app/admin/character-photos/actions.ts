@@ -115,6 +115,10 @@ export async function publishOneCharacterPhotoAction(
   }
 }
 
+/**
+ * 목록 읽기 — 공개 읽기 열쇠로 전부 가져옴.
+ * (관리자 문이 잠깐 풀려도, 이미 올린 사진은 갤러리에 다 보이게)
+ */
 export async function listCharacterPhotosAction(
   shelf: CharacterShelf,
   mediaKind: CharacterMediaKind = "photo",
@@ -122,13 +126,6 @@ export async function listCharacterPhotosAction(
   | { ok: true; items: CharacterPhotoItem[]; count: number }
   | { ok: false; message: string }
 > {
-  const gate = await requireAdminSession();
-  if (!gate.ok) {
-    return {
-      ok: false,
-      message: "관리자 문이 풀렸어요. 다시 들어간 뒤 확인해 주세요.",
-    };
-  }
   if (shelf !== "bomi" && shelf !== "kongi" && shelf !== "duo") {
     return { ok: false, message: "보관함 방을 찾지 못했어요." };
   }

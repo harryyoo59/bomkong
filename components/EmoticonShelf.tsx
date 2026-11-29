@@ -135,10 +135,16 @@ export function EmoticonShelf({ shelf }: Props) {
       }
 
       const merged = mergeEmoticonLists(local, remoteResult.items);
-      // 인터넷이 비어 있어도 이 기기 이모티콘은 그대로 둠
-      if (merged.length > 0) {
-        writeEmoticonStore(shelf, { items: merged });
+      // 인터넷 목록을 기준으로 전부 보여 줌 (화면 먼저, 기기 기억은 그다음)
+      if (!cancelled) {
         setItems(merged);
+      }
+      try {
+        if (merged.length > 0) {
+          writeEmoticonStore(shelf, { items: merged });
+        }
+      } catch {
+        /* 기기 자리 부족 등 — 화면 목록은 이미 맞춤 */
       }
 
       for (const item of remoteResult.items) {
