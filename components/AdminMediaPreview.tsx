@@ -409,10 +409,8 @@ export function AdminMediaPreview({
               className="admin-media-preview-dialog-media"
               src={`${mediaUrl.split("#")[0]}#t=0.1`}
               poster={dialogPoster || undefined}
-              muted
               playsInline
               controls
-              autoPlay
               preload="metadata"
             />
           )}
