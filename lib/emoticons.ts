@@ -7,9 +7,15 @@ export type EmoticonItem = {
   name: string;
   note: string;
   addedAt: string;
-  /** 인터넷에 올린 뒤 다른 기기에서 보는 주소 */
+  /** 로비 칸·크게 보기용 번호 아래 제목 (비면 번호만) */
+  title?: string;
+  /** 인터넷에 올린 뒤 다른 기기에서 보는 주소 (로비 그림) */
   publicUrl?: string;
   storagePath?: string;
+  /** 복사용 작은 그림 경로 (로비 그림과 별도) */
+  copyStoragePath?: string;
+  /** 복사용 그림 공개 주소 — 있으면 「복사」는 이걸 씀 */
+  copyPublicUrl?: string;
   /** image/png · image/gif 등 — 움직이는 GIF 복사·표시에 씀 */
   mimeType?: string;
 };
@@ -62,6 +68,18 @@ export function isMotionEmoticon(
 
 function normalizeItem(raw: Partial<EmoticonItem>): EmoticonItem | null {
   if (!raw || typeof raw.id !== "string" || !raw.id.trim()) return null;
+  const title =
+    typeof raw.title === "string" && raw.title.trim()
+      ? raw.title.trim()
+      : undefined;
+  const copyStoragePath =
+    typeof raw.copyStoragePath === "string" && raw.copyStoragePath.trim()
+      ? raw.copyStoragePath.trim()
+      : undefined;
+  const copyPublicUrl =
+    typeof raw.copyPublicUrl === "string" && raw.copyPublicUrl.trim()
+      ? raw.copyPublicUrl.trim()
+      : undefined;
   return {
     id: raw.id.trim(),
     name: typeof raw.name === "string" ? raw.name : "",
@@ -70,6 +88,7 @@ function normalizeItem(raw: Partial<EmoticonItem>): EmoticonItem | null {
       typeof raw.addedAt === "string" && raw.addedAt
         ? raw.addedAt
         : new Date().toISOString(),
+    title,
     publicUrl:
       typeof raw.publicUrl === "string" && raw.publicUrl.trim()
         ? raw.publicUrl.trim()
@@ -78,6 +97,8 @@ function normalizeItem(raw: Partial<EmoticonItem>): EmoticonItem | null {
       typeof raw.storagePath === "string" && raw.storagePath.trim()
         ? raw.storagePath.trim()
         : undefined,
+    copyStoragePath,
+    copyPublicUrl,
     mimeType:
       typeof raw.mimeType === "string" && raw.mimeType.trim()
         ? raw.mimeType.trim()
@@ -138,7 +159,7 @@ export function emoticonRoomKey(
 
 /**
  * 이 기기 + 인터넷 목록을 합침.
- * 같은 id면 이름·주소는 가능한 한 채우고, 어느 쪽도 버리지 않음.
+ * 이름·제목·복사용 경로는 서버(remote) 값을 우선 — 기기 옛 값이 덮지 않음.
  */
 export function mergeEmoticonLists(
   local: EmoticonItem[],
@@ -159,11 +180,15 @@ export function mergeEmoticonLists(
     }
     map.set(item.id, {
       id: item.id,
-      name: prev.name || item.name,
-      note: prev.note || item.note,
+      name: item.name || prev.name,
+      note: item.note || prev.note,
       addedAt: prev.addedAt || item.addedAt,
+      // 제목·복사용 경로는 서버(remote) 그대로 — 비어도 기기 옛 값으로 채우지 않음
+      title: item.title,
       publicUrl: item.publicUrl || prev.publicUrl,
       storagePath: item.storagePath || prev.storagePath,
+      copyStoragePath: item.copyStoragePath,
+      copyPublicUrl: item.copyPublicUrl,
       mimeType: item.mimeType || prev.mimeType,
     });
   }

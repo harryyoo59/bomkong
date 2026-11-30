@@ -1248,12 +1248,35 @@ label.form-row textarea {
   color: var(--muted);
 }
 
+.public-emoticon-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .public-emoticon-name {
   margin: 0;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.public-emoticon-title {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink, #1a1a1a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-emoticon-dialog-subtitle {
+  margin: -4px 0 8px;
+  text-align: center;
+  font-weight: 700;
 }
 
 @media (min-width: 520px) {
@@ -1339,6 +1362,24 @@ label.form-row textarea {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.emoticon-shelf-title {
+  font-weight: 700;
+  color: var(--ink, #1a1a1a);
+}
+
+.emoticon-shelf-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.emoticon-shelf-meta .input {
+  width: 100%;
+  min-width: 0;
 }
 
 .character-photo-actions {

@@ -5,6 +5,8 @@ import type { EmoticonItem, EmoticonShelf } from "@/lib/emoticons";
 import {
   deleteEmoticonOnServer,
   fetchEmoticonsFromServer,
+  updateEmoticonTitleOnServer,
+  uploadEmoticonCopyOnServer,
   upsertEmoticonOnServer,
 } from "@/lib/emoticons-server";
 
@@ -129,6 +131,94 @@ export async function removeEmoticonAction(
         err instanceof Error
           ? err.message
           : "인터넷에서 이모티콘을 빼지 못했어요.",
+    };
+  }
+}
+
+/** 번호 아래 제목만 고침 (로비 그림은 그대로) */
+export async function updateEmoticonTitleAction(
+  shelf: EmoticonShelf,
+  id: string,
+  title: string,
+): Promise<
+  | { ok: true; item: EmoticonItem }
+  | { ok: false; message: string }
+> {
+  const gate = await requireAdminSession();
+  if (!gate.ok) {
+    return {
+      ok: false,
+      message: "관리자 문이 풀렸어요. 다시 들어간 뒤 저장해 주세요.",
+    };
+  }
+  if (!id.trim()) {
+    return { ok: false, message: "이모티콘을 찾지 못했어요." };
+  }
+  try {
+    const item = await updateEmoticonTitleOnServer({
+      id: id.trim(),
+      shelf,
+      title,
+    });
+    return { ok: true, item };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error ? err.message : "제목을 저장하지 못했어요.",
+    };
+  }
+}
+
+/**
+ * 복사용 작은 그림만 올림.
+ * 로비에 보이는 storage_path 그림은 덮지 않음.
+ */
+export async function uploadEmoticonCopyAction(
+  formData: FormData,
+): Promise<
+  | { ok: true; item: EmoticonItem }
+  | { ok: false; message: string }
+> {
+  const gate = await requireAdminSession();
+  if (!gate.ok) {
+    return {
+      ok: false,
+      message:
+        "관리자 문이 풀렸어요. 다시 들어간 뒤 복사용 그림을 올려 주세요.",
+    };
+  }
+
+  const shelf = asShelf(formData.get("shelf"));
+  const id = String(formData.get("id") || "").trim();
+  const file = formData.get("file");
+
+  if (!shelf || !id) {
+    return { ok: false, message: "이모티콘 정보가 부족해요. 다시 해 주세요." };
+  }
+  if (!(file instanceof File) || file.size < 1) {
+    return { ok: false, message: "올릴 복사용 그림 파일이 없어요." };
+  }
+
+  try {
+    const bytes = await file.arrayBuffer();
+    if (bytes.byteLength < 1) {
+      return { ok: false, message: "복사용 그림 파일이 비어 있어요." };
+    }
+    const item = await uploadEmoticonCopyOnServer({
+      id,
+      shelf,
+      bytes,
+      mimeType: file.type || "image/png",
+    });
+    return { ok: true, item };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "복사용 그림을 올리지 못했어요. 다시 해 주세요.",
     };
   }
 }
