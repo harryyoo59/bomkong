@@ -217,7 +217,7 @@ export function mergeCharacterPhotoLists(
     }
     map.set(item.id, {
       id: item.id,
-      name: prev.name || item.name,
+      name: item.name || prev.name,
       note: prev.note || item.note,
       addedAt: prev.addedAt || item.addedAt,
       publicUrl: item.publicUrl || prev.publicUrl,
