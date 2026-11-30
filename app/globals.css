@@ -1192,15 +1192,20 @@ label.form-row textarea {
   min-width: 0;
 }
 
-/* 원본 파일은 36×36. 화면에서는 2배로 키워 보기 쉽게 (복사는 원본 그대로) */
+/* 손님 선택용 미리보기. 투명 그림이 하얗게 보이지 않게 옅은 칸 무늬 위에 둠 */
 .public-emoticon-thumb {
-  width: 72px;
-  height: 72px;
-  border-radius: 0;
-  overflow: visible;
-  background: transparent;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  overflow: hidden;
   display: grid;
   place-items: center;
+  background:
+    linear-gradient(45deg, #e8ebf0 25%, transparent 25%) 0 0 / 12px 12px,
+    linear-gradient(-45deg, #e8ebf0 25%, transparent 25%) 0 6px / 12px 12px,
+    linear-gradient(45deg, transparent 75%, #e8ebf0 75%) 6px -6px / 12px 12px,
+    linear-gradient(-45deg, transparent 75%, #e8ebf0 75%) -6px 0 / 12px 12px,
+    #f4f6f8;
 }
 
 .public-emoticon-thumb-btn {
@@ -1217,10 +1222,10 @@ label.form-row textarea {
 }
 
 .public-emoticon-thumb img {
-  width: 72px;
-  height: 72px;
-  max-width: 72px;
-  max-height: 72px;
+  width: 96px;
+  height: 96px;
+  max-width: 96px;
+  max-height: 96px;
   object-fit: contain;
   display: block;
   background: transparent;
