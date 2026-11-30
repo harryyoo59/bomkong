@@ -7,6 +7,8 @@ import {
   listEmoticonsAction,
   publishOneEmoticonAction,
   removeEmoticonAction,
+  updateEmoticonTitleAction,
+  uploadEmoticonCopyAction,
 } from "@/app/admin/emoticons/actions";
 import {
   deleteMediaPreview,
@@ -105,6 +107,8 @@ export function EmoticonShelf({ shelf }: Props) {
   const [previewTicks, setPreviewTicks] = useState<Record<string, number>>(
     {},
   );
+  const [titleDrafts, setTitleDrafts] = useState<Record<string, string>>({});
+  const [metaBusyId, setMetaBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -472,6 +476,79 @@ export function EmoticonShelf({ shelf }: Props) {
     }
   }
 
+  async function onSaveTitle(item: EmoticonItem) {
+    const nextTitle =
+      titleDrafts[item.id] !== undefined
+        ? titleDrafts[item.id]
+        : item.title || "";
+    setMetaBusyId(item.id);
+    try {
+      const result = await updateEmoticonTitleAction(
+        shelf,
+        item.id,
+        nextTitle,
+      );
+      if (!result.ok) {
+        tellResult(setMessage, result.message, true);
+        return;
+      }
+      const next = items.map((it) =>
+        it.id === item.id
+          ? {
+              ...it,
+              title: result.item.title,
+            }
+          : it,
+      );
+      persist(next);
+      setTitleDrafts((prev) => {
+        const copy = { ...prev };
+        delete copy[item.id];
+        return copy;
+      });
+      setMessage(
+        result.item.title
+          ? `제목을 「${result.item.title}」로 저장했어요.`
+          : "제목을 비워 두었어요.",
+      );
+    } finally {
+      setMetaBusyId(null);
+    }
+  }
+
+  async function onUploadCopy(item: EmoticonItem, file: File) {
+    if (!isImageFile(file)) {
+      tellResult(setMessage, "그림 파일만 올릴 수 있어요.", true);
+      return;
+    }
+    setMetaBusyId(item.id);
+    try {
+      const form = new FormData();
+      form.set("shelf", shelf);
+      form.set("id", item.id);
+      form.set("file", file);
+      const result = await uploadEmoticonCopyAction(form);
+      if (!result.ok) {
+        tellResult(setMessage, result.message, true);
+        return;
+      }
+      const next = items.map((it) =>
+        it.id === item.id
+          ? {
+              ...it,
+              copyStoragePath: result.item.copyStoragePath,
+              copyPublicUrl: result.item.copyPublicUrl,
+              title: result.item.title ?? it.title,
+            }
+          : it,
+      );
+      persist(next);
+      setMessage("복사용 그림을 올렸어요. 로비 그림은 그대로예요.");
+    } finally {
+      setMetaBusyId(null);
+    }
+  }
+
   if (!ready) {
     return <p className="muted">목록을 불러오는 중이에요…</p>;
   }
@@ -557,6 +634,58 @@ export function EmoticonShelf({ shelf }: Props) {
                 <p className="tiny muted character-photo-caption" title={item.name}>
                   {item.name}
                 </p>
+                {item.title?.trim() ? (
+                  <p
+                    className="tiny character-photo-caption emoticon-shelf-title"
+                    title={item.title}
+                  >
+                    {item.title}
+                  </p>
+                ) : null}
+                <label className="emoticon-shelf-meta">
+                  <span className="tiny muted">제목</span>
+                  <input
+                    type="text"
+                    className="input"
+                    value={
+                      titleDrafts[item.id] !== undefined
+                        ? titleDrafts[item.id]
+                        : item.title || ""
+                    }
+                    onChange={(e) =>
+                      setTitleDrafts((prev) => ({
+                        ...prev,
+                        [item.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="예: 음~~~"
+                    disabled={metaBusyId === item.id}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-soft btn-wide"
+                    disabled={metaBusyId === item.id}
+                    onClick={() => void onSaveTitle(item)}
+                  >
+                    {metaBusyId === item.id ? "저장 중…" : "제목 저장"}
+                  </button>
+                </label>
+                <label className="emoticon-shelf-meta">
+                  <span className="tiny muted">
+                    복사용 그림
+                    {item.copyStoragePath ? " · 있음" : " · 없음"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    disabled={metaBusyId === item.id}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) void onUploadCopy(item, file);
+                    }}
+                  />
+                </label>
                 <div className="character-photo-actions">
                   <button
                     type="button"

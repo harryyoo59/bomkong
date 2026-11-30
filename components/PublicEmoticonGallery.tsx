@@ -155,7 +155,8 @@ export function PublicEmoticonGallery() {
           {items.map((item) => {
             const src = item.publicUrl?.trim();
             const motion = isMotionEmoticon(item);
-            const title = item.name || who;
+            const nameLabel = item.name || who;
+            const subTitle = item.title?.trim() || "";
             return (
               <li key={item.id} className="public-emoticon-tile">
                 {src ? (
@@ -165,7 +166,7 @@ export function PublicEmoticonGallery() {
                     onClick={() => setPreview(item)}
                     aria-haspopup="dialog"
                     aria-controls={dialogId}
-                    aria-label={`${title} 크게 보기`}
+                    aria-label={`${nameLabel}${subTitle ? ` ${subTitle}` : ""} 크게 보기`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -180,9 +181,22 @@ export function PublicEmoticonGallery() {
                     <span className="public-emoticon-empty">없음</span>
                   </div>
                 )}
-                <p className="tiny muted public-emoticon-name" title={item.name}>
-                  {title}
-                </p>
+                <div className="public-emoticon-labels">
+                  <p
+                    className="tiny muted public-emoticon-name"
+                    title={item.name}
+                  >
+                    {nameLabel}
+                  </p>
+                  {subTitle ? (
+                    <p
+                      className="tiny public-emoticon-title"
+                      title={subTitle}
+                    >
+                      {subTitle}
+                    </p>
+                  ) : null}
+                </div>
                 {motion ? (
                   <button
                     type="button"
@@ -228,6 +242,11 @@ export function PublicEmoticonGallery() {
             <p className="admin-media-preview-dialog-title">
               {preview.name || who}
             </p>
+            {preview.title?.trim() ? (
+              <p className="tiny public-emoticon-dialog-subtitle">
+                {preview.title.trim()}
+              </p>
+            ) : null}
             {previewSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

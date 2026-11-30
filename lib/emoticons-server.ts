@@ -11,6 +11,8 @@ type EmoticonRow = {
   added_at: string;
   storage_path: string;
   mime_type: string;
+  title?: string | null;
+  copy_storage_path?: string | null;
 };
 
 function isShelf(value: string): value is EmoticonShelf {
@@ -24,6 +26,14 @@ export function emoticonPublicUrl(storagePath: string): string {
 
 function rowToItem(row: EmoticonRow): EmoticonItem | null {
   if (!row?.id || !isShelf(row.shelf)) return null;
+  const copyPath =
+    typeof row.copy_storage_path === "string" && row.copy_storage_path.trim()
+      ? row.copy_storage_path.trim()
+      : undefined;
+  const title =
+    typeof row.title === "string" && row.title.trim()
+      ? row.title.trim()
+      : undefined;
   return {
     id: row.id,
     name: typeof row.name === "string" ? row.name : "",
@@ -32,8 +42,11 @@ function rowToItem(row: EmoticonRow): EmoticonItem | null {
       typeof row.added_at === "string" && row.added_at
         ? row.added_at
         : new Date().toISOString(),
+    title,
     publicUrl: emoticonPublicUrl(row.storage_path),
     storagePath: row.storage_path,
+    copyStoragePath: copyPath,
+    copyPublicUrl: copyPath ? emoticonPublicUrl(copyPath) : undefined,
     mimeType:
       typeof row.mime_type === "string" && row.mime_type.trim()
         ? row.mime_type.trim()
@@ -58,13 +71,24 @@ export function emoticonStoragePath(
   return `${shelf}/${safeId}.${ext}`;
 }
 
+/** 로비 그림을 덮지 않는 복사용 경로 예: kongi/<id>-copy.png */
+export function emoticonCopyStoragePath(
+  shelf: EmoticonShelf,
+  id: string,
+): string {
+  const safeId = id.replace(/[^a-zA-Z0-9._-]/g, "_");
+  return `${shelf}/${safeId}-copy.png`;
+}
+
 export async function fetchEmoticonsFromServer(
   shelf: EmoticonShelf,
 ): Promise<EmoticonItem[]> {
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
     .from("emoticon_items")
-    .select("id,shelf,name,note,added_at,storage_path,mime_type")
+    .select(
+      "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path",
+    )
     .eq("shelf", shelf)
     .order("added_at", { ascending: false })
     // 기본 잘림 없이 보관함 전부를 읽기
@@ -84,9 +108,12 @@ export async function upsertEmoticonOnServer(input: {
   shelf: EmoticonShelf;
   name: string;
   note?: string;
+  title?: string;
   addedAt?: string;
   mimeType: string;
   bytes: ArrayBuffer | Uint8Array | Buffer;
+  /** 넣지 않으면 기존 제목·복사용 경로 유지 */
+  keepMeta?: boolean;
 }): Promise<EmoticonItem> {
   const supabase = createSupabaseServerClient();
   const mimeType = input.mimeType || "image/png";
@@ -118,6 +145,32 @@ export async function upsertEmoticonOnServer(input: {
       ? input.addedAt
       : new Date().toISOString();
 
+  let existingTitle: string | null = null;
+  let existingCopy: string | null = null;
+  if (input.keepMeta !== false) {
+    const { data: prev } = await supabase
+      .from("emoticon_items")
+      .select("title,copy_storage_path")
+      .eq("id", input.id)
+      .maybeSingle();
+    if (prev) {
+      existingTitle =
+        typeof prev.title === "string" && prev.title.trim()
+          ? prev.title.trim()
+          : null;
+      existingCopy =
+        typeof prev.copy_storage_path === "string" &&
+        prev.copy_storage_path.trim()
+          ? prev.copy_storage_path.trim()
+          : null;
+    }
+  }
+
+  const title =
+    input.title !== undefined
+      ? input.title.trim() || null
+      : existingTitle;
+
   const { error: upsertError } = await supabase.from("emoticon_items").upsert(
     {
       id: input.id,
@@ -127,6 +180,8 @@ export async function upsertEmoticonOnServer(input: {
       added_at: addedAt,
       storage_path: storagePath,
       mime_type: mimeType,
+      title,
+      copy_storage_path: existingCopy,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "id" },
@@ -143,10 +198,95 @@ export async function upsertEmoticonOnServer(input: {
     name: input.name || "",
     note: input.note || "",
     addedAt,
+    title: title || undefined,
     publicUrl: emoticonPublicUrl(storagePath),
     storagePath,
+    copyStoragePath: existingCopy || undefined,
+    copyPublicUrl: existingCopy ? emoticonPublicUrl(existingCopy) : undefined,
     mimeType,
   };
+}
+
+/** 제목만 고침 (로비 그림은 그대로) */
+export async function updateEmoticonTitleOnServer(input: {
+  id: string;
+  shelf: EmoticonShelf;
+  title: string;
+}): Promise<EmoticonItem> {
+  const supabase = createSupabaseServerClient();
+  const title = input.title.trim();
+  const { data, error } = await supabase
+    .from("emoticon_items")
+    .update({
+      title: title || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", input.id)
+    .eq("shelf", input.shelf)
+    .select(
+      "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path",
+    )
+    .maybeSingle();
+
+  if (error || !data) {
+    throw new Error(error?.message || "제목을 저장하지 못했어요.");
+  }
+  const item = rowToItem(data as EmoticonRow);
+  if (!item) throw new Error("제목을 저장하지 못했어요.");
+  return item;
+}
+
+/** 복사용 작은 그림만 올림 (로비 storage_path 는 덮지 않음) */
+export async function uploadEmoticonCopyOnServer(input: {
+  id: string;
+  shelf: EmoticonShelf;
+  bytes: ArrayBuffer | Uint8Array | Buffer;
+  mimeType?: string;
+}): Promise<EmoticonItem> {
+  const supabase = createSupabaseServerClient();
+  const mimeType = input.mimeType || "image/png";
+  const copyPath = emoticonCopyStoragePath(input.shelf, input.id);
+  const body =
+    input.bytes instanceof Buffer
+      ? input.bytes
+      : Buffer.from(
+          input.bytes instanceof ArrayBuffer
+            ? new Uint8Array(input.bytes)
+            : input.bytes,
+        );
+
+  const { error: uploadError } = await supabase.storage
+    .from(EMOTICON_FILES_BUCKET)
+    .upload(copyPath, body, {
+      contentType: mimeType,
+      upsert: true,
+    });
+
+  if (uploadError) {
+    throw new Error(
+      uploadError.message || "복사용 그림을 올리지 못했어요.",
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("emoticon_items")
+    .update({
+      copy_storage_path: copyPath,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", input.id)
+    .eq("shelf", input.shelf)
+    .select(
+      "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path",
+    )
+    .maybeSingle();
+
+  if (error || !data) {
+    throw new Error(error?.message || "복사용 그림 정보를 저장하지 못했어요.");
+  }
+  const item = rowToItem(data as EmoticonRow);
+  if (!item) throw new Error("복사용 그림 정보를 저장하지 못했어요.");
+  return item;
 }
 
 /** 한 장만 뺌. 목록 전체 삭제는 하지 않음. */
@@ -158,14 +298,18 @@ export async function deleteEmoticonOnServer(
   const supabase = createSupabaseServerClient();
 
   let path = storagePath?.trim() || "";
-  if (!path) {
-    const { data } = await supabase
-      .from("emoticon_items")
-      .select("storage_path,shelf")
-      .eq("id", id)
-      .maybeSingle();
-    if (data && data.shelf === shelf && typeof data.storage_path === "string") {
+  let copyPath = "";
+  const { data } = await supabase
+    .from("emoticon_items")
+    .select("storage_path,copy_storage_path,shelf")
+    .eq("id", id)
+    .maybeSingle();
+  if (data && data.shelf === shelf) {
+    if (!path && typeof data.storage_path === "string") {
       path = data.storage_path;
+    }
+    if (typeof data.copy_storage_path === "string") {
+      copyPath = data.copy_storage_path.trim();
     }
   }
 
@@ -179,7 +323,8 @@ export async function deleteEmoticonOnServer(
     throw new Error(error.message || "이모티콘 정보를 빼지 못했어요.");
   }
 
-  if (path) {
-    await supabase.storage.from(EMOTICON_FILES_BUCKET).remove([path]);
+  const toRemove = [path, copyPath].filter(Boolean);
+  if (toRemove.length > 0) {
+    await supabase.storage.from(EMOTICON_FILES_BUCKET).remove(toRemove);
   }
 }

@@ -36,9 +36,18 @@ async function blobToPng(blob: Blob): Promise<Blob> {
   }
 }
 
+/** 복사할 때: 복사용 그림이 있으면 그걸, 없으면 로비 그림 */
+function resolveCopyRemoteUrl(item: EmoticonItem): string {
+  const copy =
+    item.copyPublicUrl?.trim() ||
+    "";
+  if (copy) return copy;
+  return item.publicUrl?.trim() || "";
+}
+
 async function resolvePhotoBlob(item: EmoticonItem): Promise<Blob> {
-  // 기기 옛 미리보기보다 인터넷에 올린 최신 그림을 우선
-  const remote = item.publicUrl?.trim();
+  // 기기 옛 미리보기보다 인터넷에 올린 최신(복사용 우선) 그림을 씀
+  const remote = resolveCopyRemoteUrl(item);
   if (remote) {
     const res = await fetch(remote, { cache: "no-store" });
     if (!res.ok) {
@@ -48,7 +57,10 @@ async function resolvePhotoBlob(item: EmoticonItem): Promise<Blob> {
     if (!blob.size) {
       throw new Error("이모티콘이 비어 있어요.");
     }
-    await saveMediaPreview(item.id, blob, "photo", item.name || "photo");
+    // 로비 미리보기는 건드리지 않음 — 복사용 URL이면 캐시에 안 덮어씀
+    if (!item.copyPublicUrl?.trim() && !item.copyStoragePath?.trim()) {
+      await saveMediaPreview(item.id, blob, "photo", item.name || "photo");
+    }
     return blob;
   }
   const record = await getMediaPreview(item.id);
