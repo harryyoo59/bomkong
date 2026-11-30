@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { listPublicEmoticonsAction } from "@/app/emoticons/actions";
 import { copyEmoticonToClipboard } from "@/lib/emoticon-copy-client";
 import {
@@ -16,18 +16,28 @@ import {
 
 const SHELVES: EmoticonShelf[] = ["bomi", "kongi", "etc"];
 
+/** 그림 파일을 새로 바꿨을 때 옛 그림이 남지 않게 */
+function emoticonDisplayUrl(src: string): string {
+  const bare = src.split("?")[0];
+  return `${bare}?v=20261130-face`;
+}
+
 export function PublicEmoticonGallery() {
   const [shelf, setShelf] = useState<EmoticonShelf>("bomi");
   const [items, setItems] = useState<EmoticonItem[]>([]);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<EmoticonItem | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const dialogId = useId();
   const prefetchRef = useRef<Map<string, Promise<Blob>>>(new Map());
 
   useEffect(() => {
     let cancelled = false;
     setReady(false);
     setMessage("");
+    setPreview(null);
     prefetchRef.current = new Map();
     (async () => {
       const result = await listPublicEmoticonsAction(shelf);
@@ -46,6 +56,16 @@ export function PublicEmoticonGallery() {
       cancelled = true;
     };
   }, [shelf]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (preview) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [preview]);
 
   async function onCopy(item: EmoticonItem) {
     if (busyId) return;
@@ -96,14 +116,16 @@ export function PublicEmoticonGallery() {
   }
 
   const who = emoticonShelfLabel(shelf);
+  const previewSrc = preview?.publicUrl?.trim() || "";
 
   return (
     <section className="panel public-emoticon-panel" aria-label="이모티콘 목록">
       <p className="eyebrow">복사 · 공유</p>
       <h1 className="section-title">이모티콘 구매및 선물하기</h1>
       <p className="muted">
-        정지 그림은 「복사」, 움직이는 그림·영상은 「공유」로 카톡·메시지에 보낼 수
-        있어요. (결제는 아직 없어요.)
+        그림을 누르면 크게 볼 수 있어요. 정지 그림은 「복사」, 움직이는
+        그림·영상은 「공유」로 카톡·메시지에 보낼 수 있어요. (결제는 아직
+        없어요.)
       </p>
 
       <div className="public-emoticon-tabs" role="tablist" aria-label="누구 이모티콘">
@@ -133,18 +155,33 @@ export function PublicEmoticonGallery() {
           {items.map((item) => {
             const src = item.publicUrl?.trim();
             const motion = isMotionEmoticon(item);
+            const title = item.name || who;
             return (
               <li key={item.id} className="public-emoticon-tile">
-                <div className="public-emoticon-thumb" aria-hidden={!src}>
-                  {src ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={src} alt="" loading="lazy" decoding="async" />
-                  ) : (
+                {src ? (
+                  <button
+                    type="button"
+                    className="public-emoticon-thumb public-emoticon-thumb-btn"
+                    onClick={() => setPreview(item)}
+                    aria-haspopup="dialog"
+                    aria-controls={dialogId}
+                    aria-label={`${title} 크게 보기`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={emoticonDisplayUrl(src)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </button>
+                ) : (
+                  <div className="public-emoticon-thumb" aria-hidden>
                     <span className="public-emoticon-empty">없음</span>
-                  )}
-                </div>
+                  </div>
+                )}
                 <p className="tiny muted public-emoticon-name" title={item.name}>
-                  {item.name || who}
+                  {title}
                 </p>
                 {motion ? (
                   <button
@@ -176,6 +213,39 @@ export function PublicEmoticonGallery() {
           {message}
         </p>
       ) : null}
+
+      <dialog
+        id={dialogId}
+        ref={dialogRef}
+        className="admin-media-preview-dialog"
+        onClose={() => setPreview(null)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setPreview(null);
+        }}
+      >
+        {preview ? (
+          <div className="admin-media-preview-dialog-inner">
+            <p className="admin-media-preview-dialog-title">
+              {preview.name || who}
+            </p>
+            {previewSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={emoticonDisplayUrl(previewSrc)}
+                alt={preview.name || who}
+                className="admin-media-preview-dialog-media public-emoticon-dialog-media"
+              />
+            ) : null}
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={() => setPreview(null)}
+            >
+              닫기
+            </button>
+          </div>
+        ) : null}
+      </dialog>
     </section>
   );
 }
