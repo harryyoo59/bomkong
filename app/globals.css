@@ -1203,6 +1203,19 @@ label.form-row textarea {
   place-items: center;
 }
 
+.public-emoticon-thumb-btn {
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.public-emoticon-thumb-btn:focus-visible {
+  outline: 2px solid var(--accent, #f97316);
+  outline-offset: 2px;
+}
+
 .public-emoticon-thumb img {
   width: 72px;
   height: 72px;
@@ -1212,6 +1225,16 @@ label.form-row textarea {
   display: block;
   background: transparent;
   image-rendering: auto;
+  pointer-events: none;
+}
+
+.public-emoticon-dialog-media {
+  background:
+    linear-gradient(45deg, #eceff3 25%, transparent 25%) 0 0 / 16px 16px,
+    linear-gradient(-45deg, #eceff3 25%, transparent 25%) 0 8px / 16px 16px,
+    linear-gradient(45deg, transparent 75%, #eceff3 75%) 8px -8px / 16px 16px,
+    linear-gradient(-45deg, transparent 75%, #eceff3 75%) -8px 0 / 16px 16px,
+    #ffffff;
 }
 
 .public-emoticon-empty {
