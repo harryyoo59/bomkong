@@ -383,7 +383,7 @@ export function CharacterPhotoShelf({
   }, [shelf, mediaKind, canShare, kindLabel, unit]);
 
   function orderItems(list: CharacterPhotoItem[]): CharacterPhotoItem[] {
-    // 봄이: 봄01 → 끝 번 숫자 순
+    // 봄이: 큰 번호 위 · 봄01 아래 (콩이 칸과 같음)
     if (shelf === "bomi") return sortCharacterItemsBySequence(list, "봄");
     return list;
   }
