@@ -10,6 +10,7 @@ import { characterMediaKind } from "@/lib/character-photos";
 import {
   deleteCharacterPhotoOnServer,
   fetchCharacterPhotosFromServer,
+  renameCharacterPhotoOnServer,
   upsertCharacterPhotoOnServer,
 } from "@/lib/character-photos-server";
 
@@ -139,6 +140,39 @@ export async function listCharacterPhotosAction(
         err instanceof Error
           ? err.message
           : "인터넷 보관함 목록을 불러오지 못했어요.",
+    };
+  }
+}
+
+/** 긴 숫자 파일 이름을 봄23처럼 바꾼 뒤 인터넷 이름만 맞춤. */
+export async function renameCharacterPhotoAction(
+  shelf: CharacterShelf,
+  id: string,
+  name: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const gate = await requireAdminSession();
+  if (!gate.ok) {
+    return {
+      ok: false,
+      message: "관리자 문이 풀렸어요. 다시 들어간 뒤 이름을 바꿔 주세요.",
+    };
+  }
+  const nextName = name.trim();
+  if (!id.trim() || !nextName) {
+    return { ok: false, message: "바꿀 이름을 찾지 못했어요." };
+  }
+  try {
+    await renameCharacterPhotoOnServer({
+      shelf,
+      id: id.trim(),
+      name: nextName,
+    });
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error ? err.message : "인터넷 이름을 바꾸지 못했어요.",
     };
   }
 }

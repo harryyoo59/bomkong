@@ -231,3 +231,79 @@ export function mergeCharacterPhotoLists(
     return bt - at;
   });
 }
+
+/** 폰에서 온 긴 숫자 파일 이름 (예: 1000006300.png) */
+export function isPhoneDumpFileName(name: string): boolean {
+  return /^\d{7,}(\.[a-z0-9]+)?$/i.test((name || "").trim());
+}
+
+/** 봄01 · 봄23 처럼 붙인 번호 중 가장 큰 값. 없으면 0 */
+export function maxCharacterSequenceNumber(
+  items: CharacterPhotoItem[],
+  prefix: string,
+): number {
+  const re = new RegExp(`^${prefix}\\s*0*(\\d+)$`);
+  let max = 0;
+  for (const it of items) {
+    const match = (it.name || "").trim().match(re);
+    if (!match) continue;
+    const n = Number.parseInt(match[1] || "", 10);
+    if (Number.isFinite(n) && n > max) max = n;
+  }
+  return max;
+}
+
+export function formatCharacterSequenceName(
+  prefix: string,
+  n: number,
+): string {
+  if (!Number.isFinite(n) || n < 1) return `${prefix}01`;
+  return n < 10 ? `${prefix}0${n}` : `${prefix}${n}`;
+}
+
+/**
+ * 긴 숫자 파일 이름만 골라 접두+번호로 이어서 바꿈.
+ * 이미 봄23처럼 번호 있는 것은 그대로 둠.
+ */
+export function renamePhoneDumpNames(
+  items: CharacterPhotoItem[],
+  prefix: string,
+  /** 이 번호 다음부터 붙임. 예: 22면 봄23부터 */
+  startAfter?: number,
+): { items: CharacterPhotoItem[]; renamed: CharacterPhotoItem[] } {
+  const phoneItems = items
+    .filter((it) => isPhoneDumpFileName(it.name))
+    .slice()
+    .sort((a, b) => {
+      const an = Number.parseInt(a.name, 10) || 0;
+      const bn = Number.parseInt(b.name, 10) || 0;
+      if (an !== bn) return an - bn;
+      return (Date.parse(a.addedAt) || 0) - (Date.parse(b.addedAt) || 0);
+    });
+  if (phoneItems.length === 0) {
+    return { items, renamed: [] };
+  }
+
+  let next =
+    Math.max(
+      maxCharacterSequenceNumber(items, prefix),
+      typeof startAfter === "number" && Number.isFinite(startAfter)
+        ? startAfter
+        : 0,
+    ) + 1;
+  const renameMap = new Map<string, string>();
+  for (const it of phoneItems) {
+    renameMap.set(it.id, formatCharacterSequenceName(prefix, next));
+    next += 1;
+  }
+
+  const renamed: CharacterPhotoItem[] = [];
+  const nextItems = items.map((it) => {
+    const name = renameMap.get(it.id);
+    if (!name) return it;
+    const updated = { ...it, name };
+    renamed.push(updated);
+    return updated;
+  });
+  return { items: nextItems, renamed };
+}
