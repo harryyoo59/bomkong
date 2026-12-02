@@ -1171,6 +1171,38 @@ label.form-row textarea {
   gap: 8px;
 }
 
+.public-emoticon-sort {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.public-emoticon-sort-label {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.public-emoticon-sort-buttons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 420px) {
+  .public-emoticon-sort-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.public-emoticon-sort-btn {
+  min-height: 48px;
+  font-size: 1rem;
+  font-weight: 800;
+  width: 100%;
+}
+
 .public-emoticon-grid {
   list-style: none;
   margin: 4px 0 0;
@@ -1178,6 +1210,16 @@ label.form-row textarea {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+
+.public-emoticon-group-heading {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  padding: 4px 2px 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.01em;
 }
 
 .public-emoticon-tile {

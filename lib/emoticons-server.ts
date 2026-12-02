@@ -13,7 +13,13 @@ type EmoticonRow = {
   mime_type: string;
   title?: string | null;
   copy_storage_path?: string | null;
+  copy_count?: number | null;
+  content_group?: string | null;
+  group_order?: number | null;
 };
+
+const EMOTICON_SELECT =
+  "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path,copy_count,content_group,group_order";
 
 function isShelf(value: string): value is EmoticonShelf {
   return value === "bomi" || value === "kongi" || value === "etc";
@@ -34,6 +40,18 @@ function rowToItem(row: EmoticonRow): EmoticonItem | null {
     typeof row.title === "string" && row.title.trim()
       ? row.title.trim()
       : undefined;
+  const contentGroup =
+    typeof row.content_group === "string" && row.content_group.trim()
+      ? row.content_group.trim()
+      : undefined;
+  const copyCount =
+    typeof row.copy_count === "number" && Number.isFinite(row.copy_count)
+      ? Math.max(0, Math.floor(row.copy_count))
+      : 0;
+  const groupOrder =
+    typeof row.group_order === "number" && Number.isFinite(row.group_order)
+      ? Math.floor(row.group_order)
+      : undefined;
   return {
     id: row.id,
     name: typeof row.name === "string" ? row.name : "",
@@ -51,6 +69,9 @@ function rowToItem(row: EmoticonRow): EmoticonItem | null {
       typeof row.mime_type === "string" && row.mime_type.trim()
         ? row.mime_type.trim()
         : undefined,
+    copyCount,
+    contentGroup,
+    groupOrder,
   };
 }
 
@@ -86,9 +107,7 @@ export async function fetchEmoticonsFromServer(
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
     .from("emoticon_items")
-    .select(
-      "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path",
-    )
+    .select(EMOTICON_SELECT)
     .eq("shelf", shelf)
     .order("added_at", { ascending: false })
     // 기본 잘림 없이 보관함 전부를 읽기
@@ -147,10 +166,13 @@ export async function upsertEmoticonOnServer(input: {
 
   let existingTitle: string | null = null;
   let existingCopy: string | null = null;
+  let existingCopyCount = 0;
+  let existingGroup: string | null = null;
+  let existingGroupOrder: number | null = null;
   if (input.keepMeta !== false) {
     const { data: prev } = await supabase
       .from("emoticon_items")
-      .select("title,copy_storage_path")
+      .select("title,copy_storage_path,copy_count,content_group,group_order")
       .eq("id", input.id)
       .maybeSingle();
     if (prev) {
@@ -163,6 +185,19 @@ export async function upsertEmoticonOnServer(input: {
         prev.copy_storage_path.trim()
           ? prev.copy_storage_path.trim()
           : null;
+      if (typeof prev.copy_count === "number" && Number.isFinite(prev.copy_count)) {
+        existingCopyCount = Math.max(0, Math.floor(prev.copy_count));
+      }
+      existingGroup =
+        typeof prev.content_group === "string" && prev.content_group.trim()
+          ? prev.content_group.trim()
+          : null;
+      if (
+        typeof prev.group_order === "number" &&
+        Number.isFinite(prev.group_order)
+      ) {
+        existingGroupOrder = Math.floor(prev.group_order);
+      }
     }
   }
 
@@ -182,6 +217,9 @@ export async function upsertEmoticonOnServer(input: {
       mime_type: mimeType,
       title,
       copy_storage_path: existingCopy,
+      copy_count: existingCopyCount,
+      content_group: existingGroup,
+      group_order: existingGroupOrder,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "id" },
@@ -204,7 +242,25 @@ export async function upsertEmoticonOnServer(input: {
     copyStoragePath: existingCopy || undefined,
     copyPublicUrl: existingCopy ? emoticonPublicUrl(existingCopy) : undefined,
     mimeType,
+    copyCount: existingCopyCount,
+    contentGroup: existingGroup || undefined,
+    groupOrder: existingGroupOrder ?? undefined,
   };
+}
+
+/** 손님 「복사」 시 사용 횟수만 1 올림 */
+export async function incrementEmoticonCopyCountOnServer(
+  id: string,
+): Promise<number> {
+  const supabase = createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("increment_emoticon_copy_count", {
+    p_id: id.trim(),
+  });
+  if (error) {
+    throw new Error(error.message || "사용 횟수를 올리지 못했어요.");
+  }
+  const n = typeof data === "number" ? data : Number(data);
+  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
 }
 
 /** 제목만 고침 (로비 그림은 그대로) */
@@ -223,9 +279,7 @@ export async function updateEmoticonTitleOnServer(input: {
     })
     .eq("id", input.id)
     .eq("shelf", input.shelf)
-    .select(
-      "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path",
-    )
+    .select(EMOTICON_SELECT)
     .maybeSingle();
 
   if (error || !data) {
@@ -276,9 +330,7 @@ export async function uploadEmoticonCopyOnServer(input: {
     })
     .eq("id", input.id)
     .eq("shelf", input.shelf)
-    .select(
-      "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path",
-    )
+    .select(EMOTICON_SELECT)
     .maybeSingle();
 
   if (error || !data) {
