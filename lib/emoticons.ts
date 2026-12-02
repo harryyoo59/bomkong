@@ -183,15 +183,27 @@ export function emoticonRoomKey(
 /**
  * 이 기기 + 인터넷 목록을 합침.
  * 이름·제목·복사용 경로는 서버(remote) 값을 우선 — 기기 옛 값이 덮지 않음.
+ * 예전에 인터넷에 올렸다가 서버에서 빠진 것은 기기 목록에서도 뺌.
  */
 export function mergeEmoticonLists(
   local: EmoticonItem[],
   remote: EmoticonItem[],
 ): EmoticonItem[] {
+  const remoteIds = new Set(
+    remote
+      .map((row) => normalizeItem(row)?.id)
+      .filter((id): id is string => Boolean(id)),
+  );
   const map = new Map<string, EmoticonItem>();
   for (const row of local) {
     const item = normalizeItem(row);
-    if (item) map.set(item.id, item);
+    if (!item) continue;
+    const wasOnServer = Boolean(item.publicUrl || item.storagePath);
+    if (wasOnServer && !remoteIds.has(item.id)) {
+      // 서버에서 지운 이모티콘 — 기기 목록에서도 뺌
+      continue;
+    }
+    map.set(item.id, item);
   }
   for (const row of remote) {
     const item = normalizeItem(row);

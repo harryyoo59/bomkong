@@ -632,26 +632,36 @@ export function CharacterPhotoShelf({
 
     setShareBusy(true);
     let okCount = 0;
+    let removedEmpty = 0;
     const failNames: string[] = [];
-    const nextItems = [...items];
+    const nextItems: CharacterPhotoItem[] = [];
 
     try {
-      for (let i = 0; i < nextItems.length; i += 1) {
-        const item = nextItems[i];
+      for (const item of items) {
         if (item.publicUrl && item.storagePath) {
           okCount += 1;
+          nextItems.push(item);
           continue;
         }
         try {
           const saved = await publishOneItem(item);
           if (!saved) {
             failNames.push(item.name || item.id);
+            nextItems.push(item);
             continue;
           }
-          nextItems[i] = saved;
+          nextItems.push(saved);
           okCount += 1;
-        } catch {
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "";
+          // 이름만 있고 실제 파일이 없는 빈 칸 → 기기 목록에서 정리
+          if (msg.includes("없어요") || msg.includes("비어")) {
+            await deleteMediaPreview(item.id);
+            removedEmpty += 1;
+            continue;
+          }
           failNames.push(item.name || item.id);
+          nextItems.push(item);
         }
       }
 
@@ -661,7 +671,9 @@ export function CharacterPhotoShelf({
         setSharedOk(true);
         tellResult(
           setMessage,
-          `확인했어요. 인터넷에 ${countText(okCount)} 있어요. 다른 기기에서 새로고침 해 보세요.`,
+          removedEmpty > 0
+            ? `확인했어요. 인터넷에 ${countText(okCount)} 있어요. 파일 없는 빈 칸 ${removedEmpty}개는 기기에서 빼 두었어요.`
+            : `확인했어요. 인터넷에 ${countText(okCount)} 있어요. 다른 기기에서 새로고침 해 보세요.`,
           true,
         );
       } else if (okCount > 0) {
@@ -675,9 +687,11 @@ export function CharacterPhotoShelf({
         setSharedOk(false);
         tellResult(
           setMessage,
-          failNames.length > 0
-            ? `${kindLabel}을 올리지 못했어요. 관리자 문을 다시 연 뒤 한 번 더 해 주세요.`
-            : `${kindLabel}을 올리지 못했어요. 다시 해 주세요.`,
+          removedEmpty > 0 && failNames.length === 0
+            ? `파일 없는 빈 칸 ${removedEmpty}개는 기기에서 빼 두었어요. 올릴 ${kindLabel}이 더 없어요.`
+            : failNames.length > 0
+              ? `${kindLabel}을 올리지 못했어요. 관리자 문을 다시 연 뒤 한 번 더 해 주세요.`
+              : `${kindLabel}을 올리지 못했어요. 다시 해 주세요.`,
           true,
         );
       }
@@ -737,7 +751,7 @@ export function CharacterPhotoShelf({
           <p className="tiny muted">
             {sharedOk
               ? `새 ${kindLabel}은 넣을 때 자동으로 다른 기기에도 올라가요. 지금 인터넷과 같아요.`
-              : `새 ${kindLabel}은 넣을 때 자동으로 올라가요. 예전에 안 올린 것만 아래 「다시 맞추기」로 한 번 맞추면 돼요. 이미 있는 ${kindLabel}은 지우지 않아요.`}
+              : `새 ${kindLabel}은 넣을 때 자동으로 올라가요. 예전에 안 올린 것만 아래 「다시 맞추기」로 한 번 맞추면 돼요. 인터넷에서 뺀 ${kindLabel}은 기기 목록에서도 맞춰 빼요.`}
           </p>
           <p className="tiny muted">
             지금 이 기기 {kindLabel} {items.length}
