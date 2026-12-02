@@ -28,6 +28,7 @@ import {
   readCharacterPhotoStore,
   renamePhoneDumpNames,
   replaceCharacterItemsForMediaKind,
+  sortCharacterItemsBySequence,
   type CharacterMediaKind,
   type CharacterPhotoItem,
   type CharacterShelf,
@@ -277,7 +278,7 @@ export function CharacterPhotoShelf({
         }
       }
       if (!cancelled) {
-        setItems(local);
+        setItems(orderItems(local));
         setReady(true);
         setPendingFiles([]);
         setMessage("");
@@ -325,12 +326,13 @@ export function CharacterPhotoShelf({
         }
       }
 
+      const orderedMerged = orderItems(merged);
       // 화면을 먼저 맞춘 뒤 기기 기억을 씀 — 기억 쓰기가 실패해도 전부 보이게
       if (!cancelled) {
-        setItems(merged);
+        setItems(orderedMerged);
       }
       try {
-        replaceCharacterItemsForMediaKind(shelf, mediaKind, merged);
+        replaceCharacterItemsForMediaKind(shelf, mediaKind, orderedMerged);
       } catch {
         /* 기기 자리 부족 등 — 화면 목록은 이미 맞춤 */
       }
@@ -380,14 +382,21 @@ export function CharacterPhotoShelf({
     };
   }, [shelf, mediaKind, canShare, kindLabel, unit]);
 
+  function orderItems(list: CharacterPhotoItem[]): CharacterPhotoItem[] {
+    // 봄이: 봄01 → 끝 번 숫자 순
+    if (shelf === "bomi") return sortCharacterItemsBySequence(list, "봄");
+    return list;
+  }
+
   function persist(nextKindItems: CharacterPhotoItem[]) {
+    const ordered = orderItems(nextKindItems);
     replaceCharacterItemsForMediaKind(
       shelf,
       mediaKind,
-      nextKindItems,
-      nextKindItems.length === 0,
+      ordered,
+      ordered.length === 0,
     );
-    setItems(nextKindItems);
+    setItems(ordered);
   }
 
   async function publishOneItem(
@@ -525,7 +534,7 @@ export function CharacterPhotoShelf({
 
       let nextItems = items;
       if (added.length > 0) {
-        nextItems = [...added, ...items];
+        nextItems = orderItems([...items, ...added]);
         persist(nextItems);
         setSharedOk(false);
         setPreviewTicks((prev) => {

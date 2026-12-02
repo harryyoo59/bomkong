@@ -261,6 +261,34 @@ export function formatCharacterSequenceName(
   return n < 10 ? `${prefix}0${n}` : `${prefix}${n}`;
 }
 
+/** 봄01 → 1. 번호 없으면 null */
+export function characterSequenceNumber(
+  name: string,
+  prefix: string,
+): number | null {
+  const match = (name || "").trim().match(new RegExp(`^${prefix}\\s*0*(\\d+)$`));
+  if (!match) return null;
+  const n = Number.parseInt(match[1] || "", 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** 1번 → 끝 번 숫자 순. 번호 없는 이름은 뒤로, 같은 번호면 넣은 시각 순 */
+export function sortCharacterItemsBySequence(
+  items: CharacterPhotoItem[],
+  prefix: string,
+): CharacterPhotoItem[] {
+  return items.slice().sort((a, b) => {
+    const an = characterSequenceNumber(a.name, prefix);
+    const bn = characterSequenceNumber(b.name, prefix);
+    if (an != null && bn != null && an !== bn) return an - bn;
+    if (an != null && bn == null) return -1;
+    if (an == null && bn != null) return 1;
+    const at = Date.parse(a.addedAt) || 0;
+    const bt = Date.parse(b.addedAt) || 0;
+    return at - bt;
+  });
+}
+
 /**
  * 긴 숫자 파일 이름만 골라 접두+번호로 이어서 바꿈.
  * 이미 봄23처럼 번호 있는 것은 그대로 둠.
