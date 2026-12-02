@@ -234,7 +234,39 @@ export function mergeCharacterPhotoLists(
 
 /** 폰에서 온 긴 숫자 파일 이름 (예: 1000006300.png) */
 export function isPhoneDumpFileName(name: string): boolean {
-  return /^\d{7,}(\.[a-z0-9]+)?$/i.test((name || "").trim());
+  const bare = (name || "").trim().split(/[?#]/)[0] || "";
+  // 이미 봄23처럼 붙인 이름은 제외
+  if (/^[봄콩]\s*0*\d+$/.test(bare)) return false;
+  // 1000006300 / 1000006300.png / 잘린 표시 1000006300.p…
+  return /^\d{7,}(\.[a-z0-9.…]*)?$/i.test(bare);
+}
+
+/** 이미 쓰인 봄/콩 번호 모음 */
+export function usedCharacterSequenceNumbers(
+  items: CharacterPhotoItem[],
+  prefix: string,
+): Set<number> {
+  const used = new Set<number>();
+  for (const it of items) {
+    const n = characterSequenceNumber(it.name, prefix);
+    if (n != null) used.add(n);
+  }
+  return used;
+}
+
+/** 비어 있는 번호부터 순서대로 count개 (예: 26~35 빈자리 채움) */
+export function nextAvailableSequenceNumbers(
+  used: Set<number>,
+  count: number,
+): number[] {
+  const out: number[] = [];
+  let n = 1;
+  while (out.length < count) {
+    if (!used.has(n)) out.push(n);
+    n += 1;
+    if (n > 100000) break;
+  }
+  return out;
 }
 
 /** 봄01 · 봄23 처럼 붙인 번호 중 가장 큰 값. 없으면 0 */
@@ -293,14 +325,13 @@ export function sortCharacterItemsBySequence(
 }
 
 /**
- * 긴 숫자 파일 이름만 골라 접두+번호로 이어서 바꿈.
- * 이미 봄23처럼 번호 있는 것은 그대로 둠.
+ * 긴 숫자 파일 이름만 골라 접두+번호로 바꿈.
+ * 이미 봄23처럼 번호 있는 것은 그대로 두고,
+ * 비어 있는 번호(예: 26~35)부터 채워 붙임.
  */
 export function renamePhoneDumpNames(
   items: CharacterPhotoItem[],
   prefix: string,
-  /** 이 번호 다음부터 붙임. 예: 22면 봄23부터 */
-  startAfter?: number,
 ): { items: CharacterPhotoItem[]; renamed: CharacterPhotoItem[] } {
   const phoneItems = items
     .filter((it) => isPhoneDumpFileName(it.name))
@@ -315,18 +346,15 @@ export function renamePhoneDumpNames(
     return { items, renamed: [] };
   }
 
-  let next =
-    Math.max(
-      maxCharacterSequenceNumber(items, prefix),
-      typeof startAfter === "number" && Number.isFinite(startAfter)
-        ? startAfter
-        : 0,
-    ) + 1;
+  const used = usedCharacterSequenceNumbers(items, prefix);
+  const slots = nextAvailableSequenceNumbers(used, phoneItems.length);
   const renameMap = new Map<string, string>();
-  for (const it of phoneItems) {
-    renameMap.set(it.id, formatCharacterSequenceName(prefix, next));
-    next += 1;
-  }
+  phoneItems.forEach((it, idx) => {
+    const n = slots[idx];
+    if (n == null) return;
+    renameMap.set(it.id, formatCharacterSequenceName(prefix, n));
+    used.add(n);
+  });
 
   const renamed: CharacterPhotoItem[] = [];
   const nextItems = items.map((it) => {
