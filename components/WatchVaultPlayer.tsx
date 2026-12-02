@@ -56,7 +56,7 @@ export function WatchVaultPlayer({
       const url = buildYoutubePlayQueueUrl(ordered, found.id);
       setQueueUrl(url);
       // 안내·일반 편 모두 유튜브 이어보기 목록으로 열면
-      // 20 → 정기 구독 안내 → 21 이 자동으로 이어짐
+      // 43 → 정기 구독 안내 → 44 이 자동으로 이어짐
       if (url) {
         openYoutubePlayQueue(url);
       }

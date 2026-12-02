@@ -105,7 +105,7 @@ export function orderWatchItemsForResume(
 
 /**
  * 지금 영상 다음(재생 목록 순서 그대로).
- * 20번 뒤 구독 안내 고정 칸도 순서에 포함.
+ * 43번 뒤 구독 안내 고정 칸도 순서에 포함.
  * 끝이면 첫 영상으로.
  */
 export function nextWatchItemAfter(
@@ -128,7 +128,7 @@ function isPlayableNextWatchItem(item: WatchItem): boolean {
 /**
  * 다음에 열어 줄 영상.
  * 유튜브 주소 없는 칸은 건너뛰되, 「정기 구독 안내」는 반드시 끼움
- * (20번 다음 → 안내 → 21번). 한 바퀴 돌아 자기만 남으면 null.
+ * (43번 다음 → 안내 → 44번). 한 바퀴 돌아 자기만 남으면 null.
  */
 export function nextPlayableWatchItemAfter(
   items: WatchItem[],

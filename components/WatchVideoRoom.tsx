@@ -20,6 +20,7 @@ import {
   syncWatchMediaWithServer,
   watchSlotLabel,
   writeWatchMediaStore,
+  WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE,
   YOUTUBE_CHANNEL_BY_LANG,
   type WatchItem,
   type WatchLang,
@@ -593,7 +594,8 @@ export function WatchVideoRoom() {
                       <p className="tiny muted">{slot}</p>
                       {isGuide ? (
                         <p className="tiny muted">
-                          20번 뒤 고정 · 손님 안내 화면에 유튜브로 재생
+                          {WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE}번 뒤 고정 · 손님
+                          안내 화면에 유튜브로 재생
                           {resolved
                             ? ` · ${resolved}`
                             : " · 유튜브 주소를 넣어 주세요"}
@@ -636,8 +638,10 @@ export function WatchVideoRoom() {
                       {isGuide ? (
                         <>
                           <p className="tiny muted">
-                            20번 뒤에 번호 없이 고정이에요. 유튜브 주소를 넣으면
-                            손님 안내 화면에서 재생돼요.
+                            {WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE}번 뒤에 번호
+                            없이 고정이에요. 유튜브 주소를 넣으면 손님 안내
+                            화면에서 재생돼요. 다음 영상은{" "}
+                            {WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE + 1}번부터예요.
                           </p>
                           <label className="admin-inline-youtube">
                             유튜브 주소

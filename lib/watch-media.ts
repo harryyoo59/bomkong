@@ -58,8 +58,8 @@ export const EMPTY_WATCH_STORE: WatchMediaStore = {
   items: [],
 };
 
-/** 20번 뒤에 번호 없이 고정하는 「정기 구독 안내」칸 */
-export const WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE = 20;
+/** 43번 뒤에 번호 없이 고정하는 「정기 구독 안내」칸 · 다음 영상은 44부터 */
+export const WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE = 43;
 
 /**
  * 안내 칸이 실제 편 번호(29 등)를 차지하지 않도록 쓰는 안쪽 자리 번호.
@@ -86,10 +86,10 @@ export function watchSlotLabel(
   return `${item.episodeNumber}-${item.lang}`;
 }
 
-/** 재생 순서용 키: 일반 편은 번호·언어, 구독 안내는 20번 바로 뒤 */
+/** 재생 순서용 키: 일반 편은 번호·언어, 구독 안내는 43번 바로 뒤 */
 function watchPlayOrderKey(item: WatchItem): [number, number, string] {
   if (isWatchSubscribeGuide(item)) {
-    // 20-ko(0) → 20-en(1) → 안내(2) → 21-ko …
+    // 43-ko(0) → 43-en(1) → 안내(2) → 44-ko …
     return [WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE, 2, item.id];
   }
   return [item.episodeNumber, item.lang === "ko" ? 0 : 1, item.id];
@@ -103,12 +103,12 @@ export function compareWatchPlayOrder(a: WatchItem, b: WatchItem): number {
   return ka[2].localeCompare(kb[2]);
 }
 
-/** 재생·손님 목록 순서: 1-ko → 1-en → … → 20 뒤 구독 안내 → 21 … */
+/** 재생·손님 목록 순서: 1-ko → 1-en → … → 43 뒤 구독 안내 → 44 … */
 export function sortWatchItemsForPlay(items: WatchItem[]): WatchItem[] {
   return [...items].sort(compareWatchPlayOrder);
 }
 
-/** 관리자 목록용: 번호 큰 것이 위. 구독 안내는 20번 바로 위(21과 20 사이) */
+/** 관리자 목록용: 번호 큰 것이 위. 구독 안내는 43번 바로 위(44와 43 사이) */
 export function sortWatchItemsNumberDesc(items: WatchItem[]): WatchItem[] {
   return [...items].sort((a, b) => {
     const ka = watchPlayOrderKey(a);
@@ -296,9 +296,9 @@ export function watchYoutubeThumbUrl(youtubeUrl: string): string | null {
 
 /**
  * 지금 영상부터 재생 순서대로 유튜브 아이디 목록.
- * 1-ko → 1-en → 2-ko … → 20 뒤 「정기 구독 안내」→ 21 …
- * (주소 없는 칸은 건너뜀. 안내에 유튜브가 있으면 넣고 이어서 21번)
- * 안내 주소가 아직 없으면 그 앞에서 끊어서 21로 바로 넘어가지 않음.
+ * 1-ko → 1-en → 2-ko … → 43 뒤 「정기 구독 안내」→ 44 …
+ * (주소 없는 칸은 건너뜀. 안내에 유튜브가 있으면 넣고 이어서 44번)
+ * 안내 주소가 아직 없으면 그 앞에서 끊어서 44로 바로 넘어가지 않음.
  */
 export function collectPlayableYoutubeIdsFrom(
   items: WatchItem[],
@@ -317,7 +317,7 @@ export function collectPlayableYoutubeIdsFrom(
         ids.push(guideId);
         continue;
       }
-      // 안내 유튜브가 없으면 20 다음 21로 바로 넘기지 않음
+      // 안내 유튜브가 없으면 43 다음 44로 바로 넘기지 않음
       if (offset === 0) continue;
       break;
     }
