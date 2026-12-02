@@ -1,12 +1,14 @@
 import { createSupabaseServerClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
+  CHARACTER_PHOTOS_BUCKET,
+  characterPhotoStoragePath,
   filterCharacterItemsByMediaKind,
   type CharacterMediaKind,
   type CharacterPhotoItem,
   type CharacterShelf,
 } from "@/lib/character-photos";
 
-export const CHARACTER_PHOTOS_BUCKET = "character-photos";
+export { CHARACTER_PHOTOS_BUCKET, characterPhotoStoragePath };
 
 type CharacterPhotoRow = {
   id: string;
@@ -44,27 +46,6 @@ function rowToItem(row: CharacterPhotoRow): CharacterPhotoItem | null {
         ? row.mime_type.trim()
         : "image/jpeg",
   };
-}
-
-export function characterPhotoStoragePath(
-  shelf: CharacterShelf,
-  id: string,
-  mimeType: string,
-): string {
-  const safeId = id.replace(/[^a-zA-Z0-9._-]/g, "_");
-  let ext = "jpg";
-  const mime = (mimeType || "").toLowerCase();
-  if (mime.includes("png")) ext = "png";
-  else if (mime.includes("webp")) ext = "webp";
-  else if (mime.includes("gif")) ext = "gif";
-  else if (mime.includes("avif")) ext = "avif";
-  else if (mime.includes("heic")) ext = "heic";
-  else if (mime.includes("mp4") || mime === "video/mp4") ext = "mp4";
-  else if (mime.includes("webm")) ext = "webm";
-  else if (mime.includes("quicktime") || mime.includes("mov")) ext = "mov";
-  else if (mime.includes("m4v")) ext = "m4v";
-  else if (mime.startsWith("video/")) ext = "mp4";
-  return `${shelf}/${safeId}.${ext}`;
 }
 
 export async function fetchCharacterPhotosFromServer(
@@ -128,6 +109,59 @@ export async function upsertCharacterPhotoOnServer(input: {
     throw new Error(uploadError.message || "파일을 인터넷에 올리지 못했어요.");
   }
 
+  const addedAt =
+    input.addedAt && input.addedAt.trim()
+      ? input.addedAt
+      : new Date().toISOString();
+
+  const { error: upsertError } = await supabase.from("character_photos").upsert(
+    {
+      id: input.id,
+      shelf: input.shelf,
+      name: input.name || "",
+      note: input.note || "",
+      added_at: addedAt,
+      storage_path: storagePath,
+      mime_type: mimeType,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "id" },
+  );
+
+  if (upsertError) {
+    throw new Error(upsertError.message || "보관함 정보를 저장하지 못했어요.");
+  }
+
+  return {
+    id: input.id,
+    name: input.name || "",
+    note: input.note || "",
+    addedAt,
+    publicUrl: characterPhotoPublicUrl(storagePath),
+    storagePath,
+    mimeType,
+  };
+}
+
+/**
+ * 파일은 이미 인터넷에 올린 뒤, 목록 정보만 맞춤.
+ * (기기에서 바로 올린 큰 사진·영상용)
+ */
+export async function upsertCharacterPhotoMetaOnServer(input: {
+  id: string;
+  shelf: CharacterShelf;
+  name: string;
+  note?: string;
+  addedAt?: string;
+  mimeType: string;
+  storagePath: string;
+}): Promise<CharacterPhotoItem> {
+  const supabase = createSupabaseServerClient();
+  const mimeType = input.mimeType || "image/jpeg";
+  const storagePath = input.storagePath.trim();
+  if (!storagePath) {
+    throw new Error("파일 위치가 없어요.");
+  }
   const addedAt =
     input.addedAt && input.addedAt.trim()
       ? input.addedAt

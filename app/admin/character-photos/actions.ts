@@ -11,6 +11,7 @@ import {
   deleteCharacterPhotoOnServer,
   fetchCharacterPhotosFromServer,
   renameCharacterPhotoOnServer,
+  upsertCharacterPhotoMetaOnServer,
   upsertCharacterPhotoOnServer,
 } from "@/lib/character-photos-server";
 
@@ -140,6 +141,85 @@ export async function listCharacterPhotosAction(
         err instanceof Error
           ? err.message
           : "인터넷 보관함 목록을 불러오지 못했어요.",
+    };
+  }
+}
+
+/**
+ * 파일은 기기에서 이미 올렸고, 목록 정보만 맞춤.
+ * (큰 사진이 막히지 않게)
+ */
+export async function publishCharacterPhotoMetaAction(input: {
+  shelf: CharacterShelf;
+  id: string;
+  name: string;
+  note?: string;
+  addedAt?: string;
+  mediaKind?: CharacterMediaKind;
+  storagePath: string;
+  mimeType?: string;
+}): Promise<
+  | { ok: true; item: CharacterPhotoItem }
+  | { ok: false; message: string }
+> {
+  const gate = await requireAdminSession();
+  if (!gate.ok) {
+    return {
+      ok: false,
+      message:
+        "관리자 문이 풀렸어요. 거실 문을 다섯 번 눌러 다시 들어간 뒤, 한 번 더 올려 주세요.",
+    };
+  }
+
+  const shelf = input.shelf;
+  const expectedKind = input.mediaKind || "photo";
+  const id = String(input.id || "").trim();
+  const name = String(input.name || "").trim();
+  const storagePath = String(input.storagePath || "").trim();
+  const mimeType =
+    String(input.mimeType || "").trim() ||
+    (expectedKind === "video" ? "video/mp4" : "image/jpeg");
+
+  if (!shelf || (shelf !== "bomi" && shelf !== "kongi" && shelf !== "duo")) {
+    return { ok: false, message: "보관함 정보가 부족해요. 다시 해 주세요." };
+  }
+  if (!id || !storagePath) {
+    return { ok: false, message: "보관함 정보가 부족해요. 다시 해 주세요." };
+  }
+
+  const detected = characterMediaKind({
+    mimeType,
+    name: name || storagePath,
+    storagePath,
+  });
+  if (detected !== expectedKind) {
+    return {
+      ok: false,
+      message:
+        expectedKind === "video"
+          ? "이 칸에는 동영상만 넣을 수 있어요."
+          : "이 칸에는 사진만 넣을 수 있어요.",
+    };
+  }
+
+  try {
+    const item = await upsertCharacterPhotoMetaOnServer({
+      id,
+      shelf,
+      name: name || (expectedKind === "video" ? "video" : "photo"),
+      note: input.note || "",
+      addedAt: input.addedAt,
+      mimeType,
+      storagePath,
+    });
+    return { ok: true, item };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "인터넷에 올리지 못했어요. 다시 해 주세요.",
     };
   }
 }

@@ -5,10 +5,10 @@ import { AdminEmptyText } from "@/components/AdminEmptyText";
 import { AdminMediaPreview } from "@/components/AdminMediaPreview";
 import {
   listCharacterPhotosAction,
-  publishOneCharacterPhotoAction,
   removeCharacterPhotoAction,
   renameCharacterPhotoAction,
 } from "@/app/admin/character-photos/actions";
+import { publishCharacterPhotoWithFile } from "@/lib/character-photos-client";
 import {
   deleteMediaPreview,
   getMediaPreview,
@@ -410,34 +410,8 @@ export function CharacterPhotoShelf({
 
   async function publishOneItem(
     item: CharacterPhotoItem,
-  ): Promise<CharacterPhotoItem | null> {
-    const blob = await resolveMediaBlob(item, mediaKind);
-    const fallbackMime =
-      mediaKind === "video"
-        ? "video/mp4"
-        : "image/jpeg";
-    const file = new File(
-      [blob],
-      item.name || (mediaKind === "video" ? "clip.mp4" : "photo.jpg"),
-      { type: blob.type || item.mimeType || fallbackMime },
-    );
-    const form = new FormData();
-    form.set("shelf", shelf);
-    form.set("id", item.id);
-    form.set("name", item.name || file.name);
-    form.set("note", item.note || "");
-    form.set("addedAt", item.addedAt || new Date().toISOString());
-    form.set("mediaKind", mediaKind);
-    form.set("file", file);
-
-    const result = await publishOneCharacterPhotoAction(form);
-    if (!result.ok) return null;
-    return {
-      ...item,
-      publicUrl: result.item.publicUrl,
-      storagePath: result.item.storagePath,
-      mimeType: result.item.mimeType || file.type || fallbackMime,
-    };
+  ): Promise<CharacterPhotoItem> {
+    return publishCharacterPhotoWithFile(shelf, item, mediaKind);
   }
 
   function onPickFiles(fileList: FileList | null) {
@@ -571,10 +545,6 @@ export function CharacterPhotoShelf({
           const idx = published.findIndex((it) => it.id === localItem.id);
           try {
             const saved = await publishOneItem(localItem);
-            if (!saved) {
-              autoFail += 1;
-              continue;
-            }
             if (idx >= 0) published[idx] = saved;
             autoOk += 1;
           } catch {
@@ -645,26 +615,31 @@ export function CharacterPhotoShelf({
 
     setShareBusy(true);
     let okCount = 0;
+    let removedEmpty = 0;
     const failNames: string[] = [];
-    const nextItems = [...items];
+    const nextItems: CharacterPhotoItem[] = [];
 
     try {
-      for (let i = 0; i < nextItems.length; i += 1) {
-        const item = nextItems[i];
+      for (const item of items) {
         if (item.publicUrl && item.storagePath) {
           okCount += 1;
+          nextItems.push(item);
           continue;
         }
         try {
           const saved = await publishOneItem(item);
-          if (!saved) {
-            failNames.push(item.name || item.id);
+          nextItems.push(saved);
+          okCount += 1;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "";
+          // 이름만 있고 실제 파일이 없는 빈 칸 → 기기 목록에서 정리
+          if (msg.includes("없어요") || msg.includes("비어")) {
+            await deleteMediaPreview(item.id);
+            removedEmpty += 1;
             continue;
           }
-          nextItems[i] = saved;
-          okCount += 1;
-        } catch {
           failNames.push(item.name || item.id);
+          nextItems.push(item);
         }
       }
 
@@ -674,7 +649,9 @@ export function CharacterPhotoShelf({
         setSharedOk(true);
         tellResult(
           setMessage,
-          `확인했어요. 인터넷에 ${countText(okCount)} 있어요. 다른 기기에서 새로고침 해 보세요.`,
+          removedEmpty > 0
+            ? `확인했어요. 인터넷에 ${countText(okCount)} 있어요. 파일 없는 빈 칸 ${removedEmpty}개는 기기에서 빼 두었어요.`
+            : `확인했어요. 인터넷에 ${countText(okCount)} 있어요. 다른 기기에서 새로고침 해 보세요.`,
           true,
         );
       } else if (okCount > 0) {
@@ -688,9 +665,11 @@ export function CharacterPhotoShelf({
         setSharedOk(false);
         tellResult(
           setMessage,
-          failNames.length > 0
-            ? `${kindLabel}을 올리지 못했어요. 관리자 문을 다시 연 뒤 한 번 더 해 주세요.`
-            : `${kindLabel}을 올리지 못했어요. 다시 해 주세요.`,
+          removedEmpty > 0 && failNames.length === 0
+            ? `파일 없는 빈 칸 ${removedEmpty}개는 기기에서 빼 두었어요. 올릴 ${kindLabel}이 더 없어요.`
+            : failNames.length > 0
+              ? `${kindLabel}을 올리지 못했어요. 관리자 문을 다시 연 뒤 한 번 더 해 주세요.`
+              : `${kindLabel}을 올리지 못했어요. 다시 해 주세요.`,
           true,
         );
       }
