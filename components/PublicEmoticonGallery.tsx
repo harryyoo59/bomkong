@@ -223,7 +223,9 @@ export function PublicEmoticonGallery() {
             const src = item.publicUrl?.trim();
             const motion = isMotionEmoticon(item);
             const nameLabel = item.name || who;
-            const subTitle = item.title?.trim() || "";
+            // 목록에는 제목 첫 줄만 (줄바꿈이 있으면 겹쳐 보이므로)
+            const listTitle =
+              (item.title || "").split(/\r?\n/)[0]?.trim() || "";
             return (
               <li key={item.id} className="public-emoticon-tile">
                 {src ? (
@@ -233,7 +235,7 @@ export function PublicEmoticonGallery() {
                     onClick={() => setPreview(item)}
                     aria-haspopup="dialog"
                     aria-controls={dialogId}
-                    aria-label={`${nameLabel}${subTitle ? ` ${subTitle}` : ""} 크게 보기`}
+                    aria-label={`${nameLabel}${listTitle ? ` ${listTitle}` : ""} 크게 보기`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -255,12 +257,12 @@ export function PublicEmoticonGallery() {
                   >
                     {nameLabel}
                   </p>
-                  {subTitle ? (
+                  {listTitle ? (
                     <p
                       className="tiny public-emoticon-title"
-                      title={subTitle}
+                      title={listTitle}
                     >
-                      {subTitle}
+                      {listTitle}
                     </p>
                   ) : null}
                 </div>
