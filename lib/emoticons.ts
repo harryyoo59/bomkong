@@ -18,6 +18,12 @@ export type EmoticonItem = {
   copyPublicUrl?: string;
   /** image/png · image/gif 등 — 움직이는 GIF 복사·표시에 씀 */
   mimeType?: string;
+  /** 「복사」누른 횟수 (자주 쓰는 순) */
+  copyCount?: number;
+  /** 같은 내용 그룹 이름 */
+  contentGroup?: string;
+  /** 그룹 나열 순서 (작을수록 앞) */
+  groupOrder?: number;
 };
 
 export type EmoticonStore = {
@@ -80,6 +86,20 @@ function normalizeItem(raw: Partial<EmoticonItem>): EmoticonItem | null {
     typeof raw.copyPublicUrl === "string" && raw.copyPublicUrl.trim()
       ? raw.copyPublicUrl.trim()
       : undefined;
+  const copyCountRaw = raw.copyCount;
+  const copyCount =
+    typeof copyCountRaw === "number" && Number.isFinite(copyCountRaw)
+      ? Math.max(0, Math.floor(copyCountRaw))
+      : undefined;
+  const contentGroup =
+    typeof raw.contentGroup === "string" && raw.contentGroup.trim()
+      ? raw.contentGroup.trim()
+      : undefined;
+  const groupOrderRaw = raw.groupOrder;
+  const groupOrder =
+    typeof groupOrderRaw === "number" && Number.isFinite(groupOrderRaw)
+      ? Math.floor(groupOrderRaw)
+      : undefined;
   return {
     id: raw.id.trim(),
     name: typeof raw.name === "string" ? raw.name : "",
@@ -103,6 +123,9 @@ function normalizeItem(raw: Partial<EmoticonItem>): EmoticonItem | null {
       typeof raw.mimeType === "string" && raw.mimeType.trim()
         ? raw.mimeType.trim()
         : undefined,
+    copyCount,
+    contentGroup,
+    groupOrder,
   };
 }
 
@@ -183,13 +206,16 @@ export function mergeEmoticonLists(
       name: item.name || prev.name,
       note: item.note || prev.note,
       addedAt: prev.addedAt || item.addedAt,
-      // 제목·복사용 경로는 서버(remote) 그대로 — 비어도 기기 옛 값으로 채우지 않음
+      // 제목·복사용 경로·정렬 값은 서버(remote) 그대로 — 비어도 기기 옛 값으로 채우지 않음
       title: item.title,
       publicUrl: item.publicUrl || prev.publicUrl,
       storagePath: item.storagePath || prev.storagePath,
       copyStoragePath: item.copyStoragePath,
       copyPublicUrl: item.copyPublicUrl,
       mimeType: item.mimeType || prev.mimeType,
+      copyCount: item.copyCount ?? prev.copyCount,
+      contentGroup: item.contentGroup,
+      groupOrder: item.groupOrder,
     });
   }
   return Array.from(map.values()).sort((a, b) => {

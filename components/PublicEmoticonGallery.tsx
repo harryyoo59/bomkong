@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { listPublicEmoticonsAction } from "@/app/emoticons/actions";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  listPublicEmoticonsAction,
+  recordEmoticonCopyAction,
+} from "@/app/emoticons/actions";
 import { copyEmoticonToClipboard } from "@/lib/emoticon-copy-client";
 import {
   prefetchEmoticonBlobs,
   shareEmoticonFile,
 } from "@/lib/emoticon-share-client";
+import {
+  buildEmoticonSortRows,
+  EMOTICON_SORT_OPTIONS,
+  readEmoticonSortMode,
+  writeEmoticonSortMode,
+  type EmoticonSortMode,
+} from "@/lib/emoticon-sort";
 import {
   emoticonShelfLabel,
   isMotionEmoticon,
@@ -29,9 +39,14 @@ export function PublicEmoticonGallery() {
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [preview, setPreview] = useState<EmoticonItem | null>(null);
+  const [sortMode, setSortMode] = useState<EmoticonSortMode>("number");
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const dialogId = useId();
   const prefetchRef = useRef<Map<string, Promise<Blob>>>(new Map());
+
+  useEffect(() => {
+    setSortMode(readEmoticonSortMode());
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,15 +82,33 @@ export function PublicEmoticonGallery() {
     }
   }, [preview]);
 
+  const sortRows = useMemo(
+    () => buildEmoticonSortRows(items, sortMode),
+    [items, sortMode],
+  );
+
+  function onPickSort(mode: EmoticonSortMode) {
+    setSortMode(mode);
+    writeEmoticonSortMode(mode);
+  }
+
   async function onCopy(item: EmoticonItem) {
     if (busyId) return;
     setBusyId(item.id);
     setMessage("");
     try {
       await copyEmoticonToClipboard(item, item.name || "emoticon");
-      setMessage(
-        "복사했어요. 카톡이나 메시지 창에 붙여 넣으면 돼요.",
-      );
+      setMessage("복사했어요. 카톡이나 메시지 창에 붙여 넣으면 돼요.");
+      const recorded = await recordEmoticonCopyAction(item.id);
+      if (recorded.ok) {
+        setItems((prev) =>
+          prev.map((row) =>
+            row.id === item.id
+              ? { ...row, copyCount: recorded.copyCount }
+              : row,
+          ),
+        );
+      }
     } catch (err) {
       setMessage(
         err instanceof Error
@@ -143,6 +176,29 @@ export function PublicEmoticonGallery() {
         ))}
       </div>
 
+      <div
+        className="public-emoticon-sort"
+        role="group"
+        aria-label="정렬 방식"
+      >
+        <p className="public-emoticon-sort-label">정렬</p>
+        <div className="public-emoticon-sort-buttons">
+          {EMOTICON_SORT_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`btn public-emoticon-sort-btn${
+                sortMode === opt.id ? " btn-primary" : " btn-soft"
+              }`}
+              aria-pressed={sortMode === opt.id}
+              onClick={() => onPickSort(opt.id)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {!ready ? (
         <p className="muted">{who} 이모티콘을 불러오는 중이에요…</p>
       ) : items.length === 0 ? (
@@ -152,7 +208,18 @@ export function PublicEmoticonGallery() {
         </p>
       ) : (
         <ul className="public-emoticon-grid" aria-label={`${who} 이모티콘`}>
-          {items.map((item) => {
+          {sortRows.map((row) => {
+            if (row.kind === "group") {
+              return (
+                <li
+                  key={row.key}
+                  className="public-emoticon-group-heading"
+                >
+                  <span>{row.label}</span>
+                </li>
+              );
+            }
+            const item = row.item;
             const src = item.publicUrl?.trim();
             const motion = isMotionEmoticon(item);
             const nameLabel = item.name || who;
