@@ -162,6 +162,28 @@ export async function upsertCharacterPhotoOnServer(input: {
   };
 }
 
+/** 이름만 바꿈. 파일·주소는 그대로. */
+export async function renameCharacterPhotoOnServer(input: {
+  shelf: CharacterShelf;
+  id: string;
+  name: string;
+}): Promise<void> {
+  const supabase = createSupabaseServerClient();
+  const name = (input.name || "").trim();
+  const { error } = await supabase
+    .from("character_photos")
+    .update({
+      name,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", input.id)
+    .eq("shelf", input.shelf);
+
+  if (error) {
+    throw new Error(error.message || "이름을 바꾸지 못했어요.");
+  }
+}
+
 /** 한 장만 뺌. 목록 전체 삭제는 하지 않음. */
 export async function deleteCharacterPhotoOnServer(
   shelf: CharacterShelf,

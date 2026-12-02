@@ -7,6 +7,7 @@ import {
   listCharacterPhotosAction,
   publishOneCharacterPhotoAction,
   removeCharacterPhotoAction,
+  renameCharacterPhotoAction,
 } from "@/app/admin/character-photos/actions";
 import {
   deleteMediaPreview,
@@ -20,9 +21,12 @@ import {
   characterPhotoRoomKey,
   characterShelfLabel,
   filterCharacterItemsByMediaKind,
+  formatCharacterSequenceName,
   makeCharacterPhotoId,
+  maxCharacterSequenceNumber,
   mergeCharacterPhotoLists,
   readCharacterPhotoStore,
+  renamePhoneDumpNames,
   replaceCharacterItemsForMediaKind,
   type CharacterMediaKind,
   type CharacterPhotoItem,
@@ -256,7 +260,22 @@ export function CharacterPhotoShelf({
 
     async function boot() {
       const localAll = readCharacterPhotoStore(shelf).items;
-      const local = filterCharacterItemsByMediaKind(localAll, mediaKind);
+      let local = filterCharacterItemsByMediaKind(localAll, mediaKind);
+      if (shelf === "bomi") {
+        const localRenamed = renamePhoneDumpNames(
+          local,
+          "봄",
+          maxCharacterSequenceNumber(localAll, "봄"),
+        );
+        if (localRenamed.renamed.length > 0) {
+          local = localRenamed.items;
+          try {
+            replaceCharacterItemsForMediaKind(shelf, mediaKind, local);
+          } catch {
+            /* 자리 부족이어도 화면에는 바뀐 이름 보이게 */
+          }
+        }
+      }
       if (!cancelled) {
         setItems(local);
         setReady(true);
@@ -281,10 +300,31 @@ export function CharacterPhotoShelf({
       }
 
       // 인터넷 목록을 기준으로 전부 보여 줌 (이 기기만의 안 올린 것도 합침)
-      const merged = filterCharacterItemsByMediaKind(
+      let merged = filterCharacterItemsByMediaKind(
         mergeCharacterPhotoLists(local, remoteResult.items),
         mediaKind,
       );
+
+      let renamedCount = 0;
+      if (shelf === "bomi") {
+        const shelfMax = maxCharacterSequenceNumber(
+          mergeCharacterPhotoLists(
+            readCharacterPhotoStore(shelf).items,
+            remoteResult.items,
+          ),
+          "봄",
+        );
+        const renamed = renamePhoneDumpNames(merged, "봄", shelfMax);
+        merged = renamed.items;
+        renamedCount = renamed.renamed.length;
+        if (renamed.renamed.length > 0) {
+          for (const item of renamed.renamed) {
+            if (!item.storagePath && !item.publicUrl) continue;
+            await renameCharacterPhotoAction(shelf, item.id, item.name);
+          }
+        }
+      }
+
       // 화면을 먼저 맞춘 뒤 기기 기억을 씀 — 기억 쓰기가 실패해도 전부 보이게
       if (!cancelled) {
         setItems(merged);
@@ -308,7 +348,13 @@ export function CharacterPhotoShelf({
         return copy;
       });
 
-      if (remoteResult.count === 0 && merged.length > 0) {
+      if (renamedCount > 0) {
+        const first =
+          maxCharacterSequenceNumber(merged, "봄") - renamedCount + 1;
+        setMessage(
+          `긴 숫자 이름을 ${formatCharacterSequenceName("봄", first)}부터 ${renamedCount}개 이어서 바꿨어요.`,
+        );
+      } else if (remoteResult.count === 0 && merged.length > 0) {
         setSharedOk(false);
         setMessage(
           `이 기기에 ${countText(merged.length)} 있어요. 아직 인터넷에는 없어요. 아래 「다시 맞추기」를 한 번만 눌러 주세요. 앞으로 새 ${kindLabel}은 자동으로 올라가요.`,
@@ -439,10 +485,20 @@ export function CharacterPhotoShelf({
         }
       }
 
+      let nextSeq =
+        shelf === "bomi"
+          ? maxCharacterSequenceNumber(
+              readCharacterPhotoStore(shelf).items,
+              "봄",
+            ) + 1
+          : 0;
       for (const snap of snapshots) {
         const item: CharacterPhotoItem = {
           id: makeCharacterPhotoId(shelf),
-          name: snap.name,
+          name:
+            shelf === "bomi"
+              ? formatCharacterSequenceName("봄", nextSeq++)
+              : snap.name,
           note: "",
           addedAt: new Date().toISOString(),
           mimeType: snap.mimeType,
