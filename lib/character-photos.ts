@@ -31,6 +31,31 @@ export const EMPTY_CHARACTER_PHOTO_STORE: CharacterPhotoStore = {
   items: [],
 };
 
+/** 인터넷 파일 보관함 이름 */
+export const CHARACTER_PHOTOS_BUCKET = "character-photos";
+
+/** 보관함 안 파일 경로 (확장자는 종류에 맞춤) */
+export function characterPhotoStoragePath(
+  shelf: CharacterShelf,
+  id: string,
+  mimeType: string,
+): string {
+  const safeId = id.replace(/[^a-zA-Z0-9._-]/g, "_");
+  let ext = "jpg";
+  const mime = (mimeType || "").toLowerCase();
+  if (mime.includes("png")) ext = "png";
+  else if (mime.includes("webp")) ext = "webp";
+  else if (mime.includes("gif")) ext = "gif";
+  else if (mime.includes("avif")) ext = "avif";
+  else if (mime.includes("heic")) ext = "heic";
+  else if (mime.includes("mp4") || mime === "video/mp4") ext = "mp4";
+  else if (mime.includes("webm")) ext = "webm";
+  else if (mime.includes("quicktime") || mime.includes("mov")) ext = "mov";
+  else if (mime.includes("m4v")) ext = "m4v";
+  else if (mime.startsWith("video/")) ext = "mp4";
+  return `${shelf}/${safeId}.${ext}`;
+}
+
 export function characterShelfLabel(shelf: CharacterShelf): string {
   if (shelf === "bomi") return "봄이";
   if (shelf === "kongi") return "콩이";
