@@ -272,7 +272,10 @@ export function characterSequenceNumber(
   return Number.isFinite(n) ? n : null;
 }
 
-/** 1번 → 끝 번 숫자 순. 번호 없는 이름은 뒤로, 같은 번호면 넣은 시각 순 */
+/**
+ * 큰 번호가 위 · 1번이 아래 (콩이 칸과 같음).
+ * 번호 없는 이름은 맨 아래, 같은 번호면 나중에 넣은 것이 위.
+ */
 export function sortCharacterItemsBySequence(
   items: CharacterPhotoItem[],
   prefix: string,
@@ -280,12 +283,12 @@ export function sortCharacterItemsBySequence(
   return items.slice().sort((a, b) => {
     const an = characterSequenceNumber(a.name, prefix);
     const bn = characterSequenceNumber(b.name, prefix);
-    if (an != null && bn != null && an !== bn) return an - bn;
+    if (an != null && bn != null && an !== bn) return bn - an;
     if (an != null && bn == null) return -1;
     if (an == null && bn != null) return 1;
     const at = Date.parse(a.addedAt) || 0;
     const bt = Date.parse(b.addedAt) || 0;
-    return at - bt;
+    return bt - at;
   });
 }
 
