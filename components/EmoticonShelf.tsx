@@ -33,10 +33,11 @@ type Props = {
   shelf: EmoticonShelf;
 };
 
-/** 봄이·콩이·기타 이모티콘 다른 기기 공유 (넣을 때 자동 올리기) */
+/** 봄이·콩이·봄이콩이·기타 이모티콘 다른 기기 공유 (넣을 때 자동 올리기) */
 const SHARE_ENABLED: Record<EmoticonShelf, boolean> = {
   bomi: true,
   kongi: true,
+  bomkong: true,
   etc: true,
 };
 

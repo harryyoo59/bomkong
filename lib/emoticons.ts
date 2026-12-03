@@ -1,6 +1,6 @@
-/** 로고 관리 아래 · 봄이·콩이·기타 이모티콘 보관 */
+/** 로고 관리 아래 · 봄이·콩이·봄이콩이·기타 이모티콘 보관 */
 
-export type EmoticonShelf = "bomi" | "kongi" | "etc";
+export type EmoticonShelf = "bomi" | "kongi" | "bomkong" | "etc";
 
 export type EmoticonItem = {
   id: string;
@@ -33,6 +33,7 @@ export type EmoticonStore = {
 const STORAGE_KEYS: Record<EmoticonShelf, string> = {
   bomi: "bomkong_emoticons_bomi_v1",
   kongi: "bomkong_emoticons_kongi_v1",
+  bomkong: "bomkong_emoticons_bomkong_v1",
   etc: "bomkong_emoticons_etc_v1",
 };
 
@@ -43,11 +44,17 @@ export const EMPTY_EMOTICON_STORE: EmoticonStore = {
 export function emoticonShelfLabel(shelf: EmoticonShelf): string {
   if (shelf === "bomi") return "봄이";
   if (shelf === "kongi") return "콩이";
+  if (shelf === "bomkong") return "봄이콩이";
   return "기타";
 }
 
 export function isEmoticonShelf(value: string): value is EmoticonShelf {
-  return value === "bomi" || value === "kongi" || value === "etc";
+  return (
+    value === "bomi" ||
+    value === "kongi" ||
+    value === "bomkong" ||
+    value === "etc"
+  );
 }
 
 export function isGifEmoticon(
@@ -174,9 +181,14 @@ export function makeEmoticonId(shelf: EmoticonShelf): string {
 
 export function emoticonRoomKey(
   shelf: EmoticonShelf,
-): "bomi-emoticons" | "kongi-emoticons" | "etc-emoticons" {
+):
+  | "bomi-emoticons"
+  | "kongi-emoticons"
+  | "bomkong-emoticons"
+  | "etc-emoticons" {
   if (shelf === "bomi") return "bomi-emoticons";
   if (shelf === "kongi") return "kongi-emoticons";
+  if (shelf === "bomkong") return "bomkong-emoticons";
   return "etc-emoticons";
 }
 

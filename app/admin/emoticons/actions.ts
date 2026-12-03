@@ -11,7 +11,14 @@ import {
 } from "@/lib/emoticons-server";
 
 function asShelf(value: FormDataEntryValue | null): EmoticonShelf | null {
-  if (value === "bomi" || value === "kongi" || value === "etc") return value;
+  if (
+    value === "bomi" ||
+    value === "kongi" ||
+    value === "bomkong" ||
+    value === "etc"
+  ) {
+    return value;
+  }
   return null;
 }
 
@@ -88,7 +95,12 @@ export async function listEmoticonsAction(
   | { ok: true; items: EmoticonItem[]; count: number }
   | { ok: false; message: string }
 > {
-  if (shelf !== "bomi" && shelf !== "kongi" && shelf !== "etc") {
+  if (
+    shelf !== "bomi" &&
+    shelf !== "kongi" &&
+    shelf !== "bomkong" &&
+    shelf !== "etc"
+  ) {
     return { ok: false, message: "이모티콘 방을 찾지 못했어요." };
   }
   try {
