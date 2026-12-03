@@ -52,6 +52,7 @@ export const ROOM_KEYS = [
   "emoticons",
   "bomi-emoticons",
   "kongi-emoticons",
+  "bomkong-emoticons",
   "etc-emoticons",
   "unreleased",
   "unreleased-ko",
@@ -82,6 +83,7 @@ export const ROOM_LABELS: Record<RoomKey, string> = {
   emoticons: "이모티콘 제작",
   "bomi-emoticons": "봄이 이모티콘",
   "kongi-emoticons": "콩이 이모티콘",
+  "bomkong-emoticons": "봄이콩이 이모티콘",
   "etc-emoticons": "기타 이모티콘 보관",
   unreleased: "미공개 영상실",
   "unreleased-ko": "미공개 영상실 · 한국어",
@@ -343,7 +345,7 @@ export const DEFAULT_ROOMS: Record<RoomKey, RoomCopy> = {
     eyebrow: "관리자실 · 로고 관리 아래",
     title: "이모티콘 제작",
     intro:
-      "봄이·콩이·기타 이모티콘을 따로 모아 둬요. 아래 문 중 하나를 눌러 들어가세요.",
+      "봄이·콩이·봄이콩이·기타 이모티콘을 따로 모아 둬요. 아래 문 중 하나를 눌러 들어가세요.",
     empty: "",
   },
   "bomi-emoticons": {
@@ -359,6 +361,13 @@ export const DEFAULT_ROOMS: Record<RoomKey, RoomCopy> = {
     intro:
       "콩이 이모티콘을 갤러리처럼 모아 두는 방이에요. 여러 장을 한 번에 넣을 수 있어요.",
     empty: "아직 넣어 둔 콩이 이모티콘이 없어요.",
+  },
+  "bomkong-emoticons": {
+    eyebrow: "관리자실 · 이모티콘 제작 · 봄이콩이",
+    title: "봄이콩이 이모티콘",
+    intro:
+      "봄이와 콩이가 함께 나오는 이모티콘을 모아 두는 방이에요. 여러 장을 한 번에 넣을 수 있어요.",
+    empty: "아직 넣어 둔 봄이콩이 이모티콘이 없어요.",
   },
   "etc-emoticons": {
     eyebrow: "관리자실 · 이모티콘 제작 · 기타",

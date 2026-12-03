@@ -22,7 +22,12 @@ const EMOTICON_SELECT =
   "id,shelf,name,note,added_at,storage_path,mime_type,title,copy_storage_path,copy_count,content_group,group_order";
 
 function isShelf(value: string): value is EmoticonShelf {
-  return value === "bomi" || value === "kongi" || value === "etc";
+  return (
+    value === "bomi" ||
+    value === "kongi" ||
+    value === "bomkong" ||
+    value === "etc"
+  );
 }
 
 export function emoticonPublicUrl(storagePath: string): string {

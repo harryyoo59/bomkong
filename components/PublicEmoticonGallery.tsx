@@ -24,7 +24,7 @@ import {
   type EmoticonShelf,
 } from "@/lib/emoticons";
 
-const SHELVES: EmoticonShelf[] = ["bomi", "kongi", "etc"];
+const SHELVES: EmoticonShelf[] = ["bomi", "kongi", "bomkong", "etc"];
 
 /** 그림 파일을 새로 바꿨을 때 옛 그림이 남지 않게 */
 function emoticonDisplayUrl(src: string): string {
