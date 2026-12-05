@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmoticonCheckoutPanel } from "@/components/EmoticonCheckoutPanel";
+import { EmoticonGiftPanel } from "@/components/EmoticonGiftPanel";
 import { PublicEmoticonGallery } from "@/components/PublicEmoticonGallery";
 import { SiteShell } from "@/components/SiteShell";
 import {
@@ -77,6 +78,13 @@ export default async function EmoticonsPage({ searchParams }: Props) {
           monthlyLabel={monthlyLabel}
           yearlyLabel={yearlyLabel}
           emoticonUntilLabel={formatUntilLabel(member?.emoticon_paid_until)}
+        />
+      </section>
+
+      <section className="panel stub-card">
+        <EmoticonGiftPanel
+          monthlyLabel={monthlyLabel}
+          yearlyLabel={yearlyLabel}
         />
       </section>
 
