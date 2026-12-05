@@ -145,26 +145,24 @@ export function EmoticonGiftPanel({
             {method === "kakao" ? "카카오톡으로" : "문자로"} 보낼게요. 이제{" "}
             <strong>결제</strong>만 하면, 결제 후 지인 명단이 열려요.
           </p>
-          <button
-            type="button"
-            className="btn btn-primary btn-wide"
-            disabled={busy}
-            onClick={() => choosePlan("monthly")}
-          >
-            {busy && plan === "monthly"
-              ? "여는 중…"
-              : `월 ${monthlyLabel} · 결제하기`}
-          </button>
-          <button
-            type="button"
-            className="btn btn-soft btn-wide"
-            disabled={busy}
-            onClick={() => choosePlan("yearly")}
-          >
-            {busy && plan === "yearly"
-              ? "여는 중…"
-              : `년 ${yearlyLabel} · 결제하기`}
-          </button>
+          <div className="guardian-actions lobby-share-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy}
+              onClick={() => choosePlan("monthly")}
+            >
+              {busy && plan === "monthly" ? "…" : monthlyLabel}
+            </button>
+            <button
+              type="button"
+              className="btn btn-soft"
+              disabled={busy}
+              onClick={() => choosePlan("yearly")}
+            >
+              {busy && plan === "yearly" ? "…" : yearlyLabel}
+            </button>
+          </div>
           <button
             type="button"
             className="btn btn-soft btn-wide"
