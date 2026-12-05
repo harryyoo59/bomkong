@@ -1,13 +1,32 @@
 /** Stripe 정기구독 설정 — 키 값은 코드에 넣지 않음. 호스팅 환경변수만 씀. */
 
-export function getStripeSecretKey(): string | null {
-  const v = process.env.STRIPE_SECRET_KEY?.trim();
+function cleanEnv(raw: string | undefined): string | null {
+  const v = raw?.trim().replace(/^["']|["']$/g, "");
   return v || null;
 }
 
+export function getStripeSecretKey(): string | null {
+  return cleanEnv(process.env.STRIPE_SECRET_KEY);
+}
+
+/** 비밀키 형태가 이상하면 이유를 돌려 줌 (값은 노출하지 않음) */
+export function getStripeSecretKeyIssue():
+  | null
+  | "missing"
+  | "publishable"
+  | "test"
+  | "invalid" {
+  const v = getStripeSecretKey();
+  if (!v) return "missing";
+  if (v.startsWith("pk_")) return "publishable";
+  if (v.startsWith("sk_test_")) return "test";
+  if (v.startsWith("rk_")) return "invalid";
+  if (!v.startsWith("sk_live_") && !v.startsWith("sk_")) return "invalid";
+  return null;
+}
+
 export function getStripePriceId(): string | null {
-  const v = process.env.STRIPE_PRICE_ID?.trim();
-  return v || null;
+  return cleanEnv(process.env.STRIPE_PRICE_ID);
 }
 
 export function getStripeWebhookSecret(): string | null {
