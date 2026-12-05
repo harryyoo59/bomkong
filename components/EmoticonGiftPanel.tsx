@@ -19,9 +19,9 @@ type Props = {
   yearlyLabel: string;
 };
 
-type Step = "pick_plan" | "pick_friend";
+type Step = "pick_friend" | "pick_plan";
 
-/** 이모티콘 선물하기 — 지인 먼저 정하고 결제 */
+/** 이모티콘 선물 — 지인 알리기(받을 분) 먼저 → 그다음 결제 */
 export function EmoticonGiftPanel({
   checkoutReady,
   parentLoggedIn,
@@ -29,17 +29,40 @@ export function EmoticonGiftPanel({
   yearlyLabel,
 }: Props) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("pick_plan");
+  const [step, setStep] = useState<Step>("pick_friend");
+  const [method, setMethod] = useState<EmoticonGiftSendMethod | null>(null);
+  const [phone, setPhone] = useState("");
   const [plan, setPlan] = useState<EmoticonPlan | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
-  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  async function startGiftCheckout(
-    next: EmoticonPlan,
-    method: EmoticonGiftSendMethod,
-  ) {
+  function chooseFriend(next: EmoticonGiftSendMethod) {
+    setMessage(null);
+    setMethod(next);
+    saveEmoticonGiftSendIntent({ method: next, phone: phone.trim() });
+    setStep("pick_plan");
+  }
+
+  function choosePlan(next: EmoticonPlan) {
+    setMessage(null);
+    if (!checkoutReady) {
+      setMessage(
+        "아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 선물할 수 있어요.",
+      );
+      return;
+    }
+    if (!method) {
+      setMessage("받을 보내는 방법(문자·카톡)을 먼저 골라 주세요.");
+      setStep("pick_friend");
+      return;
+    }
+    setPlan(next);
+    setGateOpen(true);
+  }
+
+  async function startGiftCheckout(next: EmoticonPlan) {
+    if (!method) return;
     setBusy(true);
     setMessage(null);
     saveEmoticonGiftSendIntent({ method, phone: phone.trim() });
@@ -58,26 +81,9 @@ export function EmoticonGiftPanel({
       setMessage("결제 창을 열지 못했어요. 잠시 후 다시 해 주세요.");
     } finally {
       setBusy(false);
+      setGateOpen(false);
+      setPlan(null);
     }
-  }
-
-  function choosePlan(next: EmoticonPlan) {
-    setMessage(null);
-    if (!checkoutReady) {
-      setMessage(
-        "아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 선물할 수 있어요.",
-      );
-      return;
-    }
-    setPlan(next);
-    setGateOpen(true);
-  }
-
-  function resetToPlan() {
-    setStep("pick_plan");
-    setPlan(null);
-    setPhone("");
-    setMessage(null);
   }
 
   return (
@@ -85,40 +91,14 @@ export function EmoticonGiftPanel({
       <p className="eyebrow">선물하기</p>
       <h2 className="section-title">친구에게 선물</h2>
 
-      {step === "pick_plan" ? (
-        <>
-          <p className="tiny muted">
-            먼저 월·년을 고르고, <strong>받을 지인</strong>을 정한 뒤 결제해요.
-            받는 분은 로그인 없이 그 기간 동안 이모티콘을 쓸 수 있어요.
-          </p>
-          <button
-            type="button"
-            className="btn btn-primary btn-wide"
-            disabled={busy}
-            onClick={() => choosePlan("monthly")}
-          >
-            {`월 ${monthlyLabel} · 선물하기`}
-          </button>
-          <button
-            type="button"
-            className="btn btn-soft btn-wide"
-            disabled={busy}
-            onClick={() => choosePlan("yearly")}
-          >
-            {`년 ${yearlyLabel} · 선물하기`}
-          </button>
-        </>
-      ) : (
+      {step === "pick_friend" ? (
         <div className="guardian-card lobby-share-card" style={{ marginTop: 8 }}>
-          <p className="eyebrow">1단계 · 지인</p>
-          <h3 className="section-title">누구에게 보낼까요?</h3>
+          <p className="eyebrow">지인에게 알리기</p>
+          <h3 id="emoticon-gift-share-title" className="section-title">
+            어떻게 보낼까요?
+          </h3>
           <div className="guardian-body">
-            <p>
-              {plan === "yearly"
-                ? `년 ${yearlyLabel} 선물`
-                : `월 ${monthlyLabel} 선물`}
-              이에요. 받을 분을 정한 뒤 결제해요.
-            </p>
+            <p>폰에 저장된 전화번호나 카카오톡으로 보낼 수 있어요</p>
             <label className="lobby-share-phone-label">
               새로운 전화 번호
               <input
@@ -136,44 +116,68 @@ export function EmoticonGiftPanel({
               />
             </label>
             <p className="muted tiny">
-              「카카오톡으로 결제」를 누르면 결제 후 카톡에서 지인을 고를 수
-              있어요. 「문자로 결제」는 번호를 넣거나, 비워 두고 결제 후 문자
-              앱에서 고를 수 있어요.
+              「카카오톡으로」또는 번호를 넣고 「문자로」를 눌러 주세요. 고르면
+              다음에서 결제해요. 결제 후 지인 명단이 열려요.
             </p>
           </div>
           <div className="guardian-actions lobby-share-actions">
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || !plan}
-              onClick={() => {
-                if (!plan) return;
-                void startGiftCheckout(plan, "sms");
-              }}
+              disabled={busy}
+              onClick={() => chooseFriend("sms")}
             >
-              {busy ? "여는 중…" : "문자로 결제"}
-            </button>
-            <button
-              type="button"
-              className="btn btn-soft"
-              disabled={busy || !plan}
-              onClick={() => {
-                if (!plan) return;
-                void startGiftCheckout(plan, "kakao");
-              }}
-            >
-              {busy ? "여는 중…" : "카카오톡으로 결제"}
+              문자로
             </button>
             <button
               type="button"
               className="btn btn-soft"
               disabled={busy}
-              onClick={resetToPlan}
+              onClick={() => chooseFriend("kakao")}
             >
-              뒤로
+              카카오톡으로
             </button>
           </div>
         </div>
+      ) : (
+        <>
+          <p className="tiny muted">
+            {method === "kakao" ? "카카오톡으로" : "문자로"} 보낼게요. 이제{" "}
+            <strong>결제</strong>만 하면, 결제 후 지인 명단이 열려요.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary btn-wide"
+            disabled={busy}
+            onClick={() => choosePlan("monthly")}
+          >
+            {busy && plan === "monthly"
+              ? "여는 중…"
+              : `월 ${monthlyLabel} · 결제하기`}
+          </button>
+          <button
+            type="button"
+            className="btn btn-soft btn-wide"
+            disabled={busy}
+            onClick={() => choosePlan("yearly")}
+          >
+            {busy && plan === "yearly"
+              ? "여는 중…"
+              : `년 ${yearlyLabel} · 결제하기`}
+          </button>
+          <button
+            type="button"
+            className="btn btn-soft btn-wide"
+            disabled={busy}
+            onClick={() => {
+              setStep("pick_friend");
+              setPlan(null);
+              setMessage(null);
+            }}
+          >
+            지인 보내는 방법 다시 고르기
+          </button>
+        </>
       )}
 
       {!checkoutReady ? (
@@ -197,7 +201,9 @@ export function EmoticonGiftPanel({
         title="이모티콘 선물 · 보호자 확인"
         confirmLabel={
           parentLoggedIn
-            ? "보호자 확인 · 받을 분 정하기"
+            ? plan === "yearly"
+              ? "보호자 확인 · 년 결제"
+              : "보호자 확인 · 월 결제"
             : "보호자 확인 · 부모 로그인"
         }
         onCancel={() => {
@@ -205,8 +211,9 @@ export function EmoticonGiftPanel({
           setPlan(null);
         }}
         onConfirm={() => {
+          const next = plan;
           setGateOpen(false);
-          if (!plan) return;
+          if (!next) return;
           if (!checkoutReady) {
             setMessage(
               "아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 선물할 수 있어요.",
@@ -219,7 +226,7 @@ export function EmoticonGiftPanel({
             router.push("/parent-login?next=/emoticons");
             return;
           }
-          setStep("pick_friend");
+          void startGiftCheckout(next);
         }}
       >
         <p>
@@ -227,9 +234,10 @@ export function EmoticonGiftPanel({
         </p>
         <p className="muted tiny">
           {plan === "yearly"
-            ? `년 ${yearlyLabel} 선물입니다.`
-            : `월 ${monthlyLabel} 선물입니다.`}{" "}
-          다음에서 받을 분을 정한 뒤 결제해요.
+            ? `년 ${yearlyLabel} 선물 결제입니다.`
+            : `월 ${monthlyLabel} 선물 결제입니다.`}{" "}
+          결제 후 {method === "kakao" ? "카카오톡" : "문자"}에서 지인을 골라
+          보내요.
         </p>
       </GuardianGate>
     </div>
