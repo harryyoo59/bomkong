@@ -412,6 +412,11 @@ span.btn.is-disabled {
   color: #1d6b3b;
 }
 
+.badge-locked {
+  background: #ffe8e8;
+  color: #9a1d1d;
+}
+
 .badge-wait {
   background: #fff0d8;
   color: #9a5b00;
