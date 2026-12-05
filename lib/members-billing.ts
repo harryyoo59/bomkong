@@ -162,3 +162,37 @@ export async function applyEmoticonBilling(input: {
     throw new Error(`apply_emoticon_billing failed: ${text}`);
   }
 }
+
+/** 선물하기: 이메일로 이미 가입된 회원 id 찾기 */
+export async function findMemberIdByEmail(
+  email: string,
+): Promise<string | null> {
+  const want = email.trim().toLowerCase();
+  if (want.length < 3 || !want.includes("@")) return null;
+  const secret = getBillingAppSecret();
+  if (!secret) {
+    throw new Error("billing secret missing");
+  }
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/rpc/find_member_id_by_email`,
+    {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        p_secret: secret,
+        p_email: want,
+      }),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`find_member_id_by_email failed: ${text}`);
+  }
+  const data = (await res.json()) as string | null;
+  if (typeof data !== "string" || !data.trim()) return null;
+  return data.trim();
+}

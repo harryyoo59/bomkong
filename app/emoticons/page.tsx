@@ -85,6 +85,8 @@ export default async function EmoticonsPage({ searchParams }: Props) {
 
       <section className="panel stub-card">
         <EmoticonGiftPanel
+          checkoutReady={checkoutReady}
+          parentLoggedIn={Boolean(parent)}
           monthlyLabel={monthlyLabel}
           yearlyLabel={yearlyLabel}
         />
