@@ -2,6 +2,8 @@
 
 export const PARENT_AUTH_CALLBACK_PATH = "/auth/callback";
 export const PARENT_AUTH_CONFIRM_PATH = "/auth/confirm";
+/** 메일 링크 타고 온 뒤 새 비밀번호 정하는 화면 */
+export const PARENT_RESET_PASSWORD_PATH = "/parent-reset-password";
 
 export function getSiteOrigin(): string {
   if (typeof window !== "undefined" && window.location?.origin) {
@@ -32,6 +34,11 @@ export function parentAuthConfirmUrl(nextPath = "/"): string {
   const url = new URL(PARENT_AUTH_CONFIRM_PATH, origin);
   url.searchParams.set("next", next);
   return url.toString();
+}
+
+/** 비밀번호 찾기 메일 → 돌아와서 새 비밀번호 정하기 */
+export function parentPasswordResetRedirectUrl(): string {
+  return parentAuthCallbackUrl(PARENT_RESET_PASSWORD_PATH);
 }
 
 export function safeNextPath(raw: string | null | undefined): string {
