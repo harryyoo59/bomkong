@@ -97,26 +97,24 @@ export function EmoticonCheckoutPanel({
           ? "구독이 끝나면 아래 중 하나로 이모티콘만 이어 쓸 수 있어요."
           : "정기 구독 없이 이모티콘만 쓰려면 아래 중 하나를 고르세요."}
       </p>
-      <button
-        type="button"
-        className="btn btn-primary btn-wide"
-        disabled={busy}
-        onClick={() => choosePlan("monthly")}
-      >
-        {busy && plan === "monthly"
-          ? "여는 중…"
-          : `월 ${monthlyLabel} · 이모티콘 이용`}
-      </button>
-      <button
-        type="button"
-        className="btn btn-soft btn-wide"
-        disabled={busy}
-        onClick={() => choosePlan("yearly")}
-      >
-        {busy && plan === "yearly"
-          ? "여는 중…"
-          : `년 ${yearlyLabel} · 이모티콘 이용`}
-      </button>
+      <div className="guardian-actions lobby-share-actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={() => choosePlan("monthly")}
+        >
+          {busy && plan === "monthly" ? "…" : monthlyLabel}
+        </button>
+        <button
+          type="button"
+          className="btn btn-soft"
+          disabled={busy}
+          onClick={() => choosePlan("yearly")}
+        >
+          {busy && plan === "yearly" ? "…" : yearlyLabel}
+        </button>
+      </div>
       {!checkoutReady && !videoSubscribed ? (
         <p className="tiny muted center-text">
           결제 연결이 끝나면 이 버튼으로 바로 이용할 수 있어요.
