@@ -89,7 +89,7 @@ export function EmoticonGiftPanel({
   return (
     <div className="subscribe-checkout">
       <p className="eyebrow">선물하기</p>
-      <h2 className="section-title">친구에게 선물</h2>
+      <h2 className="section-title">지인에게 선물</h2>
 
       {step === "pick_friend" ? (
         <div className="guardian-card lobby-share-card" style={{ marginTop: 8 }}>
