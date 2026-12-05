@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { loadSubscriptionManageInfoAction } from "@/app/subscribe/actions";
 import { SiteShell } from "@/components/SiteShell";
 import { SubscribeCheckoutPanel } from "@/components/SubscribeCheckoutPanel";
 import {
@@ -50,6 +51,9 @@ export default async function SubscribePage({ searchParams }: Props) {
   const member = parent ? await fetchMemberById(parent.id) : null;
   const alreadySubscribed = isMemberSubscriptionActive(member);
   const priceLabel = `${STRIPE_MONTHLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
+  const manageInfo = alreadySubscribed
+    ? await loadSubscriptionManageInfoAction()
+    : null;
 
   return (
     <SiteShell title="정기 구독">
@@ -122,6 +126,8 @@ export default async function SubscribePage({ searchParams }: Props) {
           parentLoggedIn={Boolean(parent)}
           alreadySubscribed={alreadySubscribed}
           priceLabel={priceLabel}
+          cancelAtPeriodEnd={manageInfo?.cancelAtPeriodEnd ?? false}
+          paidUntilLabel={manageInfo?.paidUntilLabel ?? null}
         />
 
         {tasteWatchId ? (
