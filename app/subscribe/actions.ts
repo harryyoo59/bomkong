@@ -1,5 +1,6 @@
 "use server";
 
+import { fetchMemberById } from "@/lib/members-billing";
 import { getParentSession } from "@/lib/parent-auth-server";
 import { getSiteOrigin } from "@/lib/parent-auth";
 import {
@@ -129,6 +130,147 @@ export async function createSubscriptionCheckoutAction(): Promise<CheckoutResult
       ok: false,
       code: "error",
       message: stripeCheckoutErrorMessage(err),
+    };
+  }
+}
+
+export type ManageResult =
+  | { ok: true; message: string; cancelAtPeriodEnd: boolean; paidUntilLabel: string | null }
+  | { ok: false; code: "need_login" | "not_ready" | "error"; message: string };
+
+function formatPaidUntilLabel(unixSeconds: number | null | undefined): string | null {
+  if (!unixSeconds) return null;
+  try {
+    return new Date(unixSeconds * 1000).toLocaleDateString("ko-KR", {
+      timeZone: "Australia/Sydney",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** 구독 중일 때 해지 예약 여부·이용 만료일 */
+export async function loadSubscriptionManageInfoAction(): Promise<{
+  cancelAtPeriodEnd: boolean;
+  paidUntilLabel: string | null;
+} | null> {
+  const user = await getParentSession();
+  if (!user) return null;
+  const member = await fetchMemberById(user.id);
+  const subId = member?.stripe_subscription_id?.trim();
+  if (!subId) {
+    if (member?.paid_until) {
+      const ms = Date.parse(member.paid_until);
+      return {
+        cancelAtPeriodEnd: false,
+        paidUntilLabel: Number.isFinite(ms)
+          ? new Date(ms).toLocaleDateString("ko-KR", {
+              timeZone: "Australia/Sydney",
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            })
+          : null,
+      };
+    }
+    return null;
+  }
+  const stripe = getStripe();
+  if (!stripe) return null;
+  try {
+    const sub = await stripe.subscriptions.retrieve(subId);
+    return {
+      cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+      paidUntilLabel: formatPaidUntilLabel(sub.current_period_end),
+    };
+  } catch (err) {
+    console.error("loadSubscriptionManageInfoAction", err);
+    return null;
+  }
+}
+
+/** 해지: 다음 결제는 막고, 이미 낸 달은 만료일까지 이용 */
+export async function cancelSubscriptionAtPeriodEndAction(): Promise<ManageResult> {
+  const user = await getParentSession();
+  if (!user) {
+    return {
+      ok: false,
+      code: "need_login",
+      message: "부모 로그인 후 해지할 수 있어요.",
+    };
+  }
+  const member = await fetchMemberById(user.id);
+  const subId = member?.stripe_subscription_id?.trim();
+  const stripe = getStripe();
+  if (!stripe || !subId) {
+    return {
+      ok: false,
+      code: "not_ready",
+      message: "연결된 구독을 찾지 못했어요. 잠시 후 다시 해 주세요.",
+    };
+  }
+  try {
+    const sub = await stripe.subscriptions.update(subId, {
+      cancel_at_period_end: true,
+    });
+    const paidUntilLabel = formatPaidUntilLabel(sub.current_period_end);
+    return {
+      ok: true,
+      cancelAtPeriodEnd: true,
+      paidUntilLabel,
+      message: paidUntilLabel
+        ? `해지 예약했어요. ${paidUntilLabel}까지는 그대로 이용할 수 있어요. 다음 달부터는 돈이 나가지 않아요.`
+        : "해지 예약했어요. 이미 낸 달은 만료일까지 이용할 수 있어요. 다음 달부터는 돈이 나가지 않아요.",
+    };
+  } catch (err) {
+    console.error("cancelSubscriptionAtPeriodEndAction", err);
+    return {
+      ok: false,
+      code: "error",
+      message: "해지를 예약하지 못했어요. 잠시 후 다시 해 주세요.",
+    };
+  }
+}
+
+/** 만료 전에 해지 예약 취소 → 다시 자동 연장 */
+export async function resumeSubscriptionAction(): Promise<ManageResult> {
+  const user = await getParentSession();
+  if (!user) {
+    return {
+      ok: false,
+      code: "need_login",
+      message: "부모 로그인 후 다시 이어갈 수 있어요.",
+    };
+  }
+  const member = await fetchMemberById(user.id);
+  const subId = member?.stripe_subscription_id?.trim();
+  const stripe = getStripe();
+  if (!stripe || !subId) {
+    return {
+      ok: false,
+      code: "not_ready",
+      message: "연결된 구독을 찾지 못했어요. 잠시 후 다시 해 주세요.",
+    };
+  }
+  try {
+    const sub = await stripe.subscriptions.update(subId, {
+      cancel_at_period_end: false,
+    });
+    return {
+      ok: true,
+      cancelAtPeriodEnd: false,
+      paidUntilLabel: formatPaidUntilLabel(sub.current_period_end),
+      message: "해지 예약을 취소했어요. 다음 달에도 자동으로 이어져요.",
+    };
+  } catch (err) {
+    console.error("resumeSubscriptionAction", err);
+    return {
+      ok: false,
+      code: "error",
+      message: "다시 이어가지 못했어요. 잠시 후 다시 해 주세요.",
     };
   }
 }
