@@ -3,18 +3,21 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
-import { safeNextPath } from "@/lib/parent-auth";
+import {
+  parentPasswordResetRedirectUrl,
+  safeNextPath,
+} from "@/lib/parent-auth";
 
 type Props = {
   nextPath?: string;
   initialError?: string | null;
 };
 
-type Mode = "login" | "signup";
+type Mode = "login" | "signup" | "forgot";
 
 /**
  * 소설가와 같이: 이메일+비밀번호로 같은 화면에서 바로 가입/로그인.
- * 구글·애플은 당분간 안 켬.
+ * 비밀번호 찾기도 여기서. 구글·애플은 당분간 안 켬.
  */
 export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const router = useRouter();
@@ -47,6 +50,9 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     if (text.includes("email not confirmed")) {
       return "메일 확인이 아직 켜져 있어요. 사장님께 말씀해 주시면 바로 풀어 드릴게요.";
     }
+    if (text.includes("rate limit") || text.includes("too many")) {
+      return "요청이 너무 많아요. 잠시 뒤에 다시 해 주세요.";
+    }
     return raw || "처리하지 못했어요. 다시 해 주세요.";
   }
 
@@ -59,6 +65,32 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       setMessage("이메일 주소를 확인해 주세요.");
       return;
     }
+
+    if (mode === "forgot") {
+      setBusy(true);
+      setMessage("");
+      const supabase = createParentAuthBrowserClient();
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(
+          trimmedEmail,
+          { redirectTo: parentPasswordResetRedirectUrl() },
+        );
+        if (error) {
+          setMessage(friendlyAuthError(error.message));
+          setBusy(false);
+          return;
+        }
+        setMessage(
+          "비밀번호 바꾸는 메일을 보냈어요. 메일함을 확인해 주세요. (스팸함도 봐 주세요.)",
+        );
+        setBusy(false);
+      } catch {
+        setMessage("메일을 보내지 못했어요. 다시 해 주세요.");
+        setBusy(false);
+      }
+      return;
+    }
+
     if (password.length < 6) {
       setMessage("비밀번호는 6자 이상으로 해 주세요.");
       return;
@@ -152,6 +184,17 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         >
           가입하기
         </button>
+        <button
+          type="button"
+          className={`btn btn-soft${mode === "forgot" ? " is-active" : ""}`}
+          onClick={() => {
+            setMode("forgot");
+            setMessage("");
+          }}
+          disabled={busy}
+        >
+          비밀번호 찾기
+        </button>
       </div>
 
       <form className="admin-form" onSubmit={(e) => void onSubmit(e)}>
@@ -166,17 +209,25 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             disabled={busy}
           />
         </label>
-        <label>
-          비밀번호
-          <input
-            type="password"
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            value={password}
-            onChange={(ev) => setPassword(ev.target.value)}
-            placeholder="6자 이상"
-            disabled={busy}
-          />
-        </label>
+        {mode !== "forgot" ? (
+          <label>
+            비밀번호
+            <input
+              type="password"
+              autoComplete={
+                mode === "signup" ? "new-password" : "current-password"
+              }
+              value={password}
+              onChange={(ev) => setPassword(ev.target.value)}
+              placeholder="6자 이상"
+              disabled={busy}
+            />
+          </label>
+        ) : (
+          <p className="tiny muted" style={{ margin: "0.25rem 0 0.75rem" }}>
+            가입한 이메일을 넣으면, 비밀번호 바꾸는 메일을 보내 드려요.
+          </p>
+        )}
         {mode === "signup" ? (
           <label>
             비밀번호 확인
@@ -201,7 +252,13 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
           className="btn btn-primary btn-wide"
           disabled={busy}
         >
-          {busy ? "처리 중…" : mode === "signup" ? "가입하기" : "접속하기"}
+          {busy
+            ? "처리 중…"
+            : mode === "signup"
+              ? "가입하기"
+              : mode === "forgot"
+                ? "바꾸는 메일 받기"
+                : "접속하기"}
         </button>
       </form>
 
