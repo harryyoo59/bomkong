@@ -62,8 +62,9 @@ export default async function SubscribePage({ searchParams }: Props) {
         <h1 className="section-title">왜 사이트에서 구독하나요?</h1>
         <p>
           유튜브는 관심은 끌지만, 알고리즘 때문에 봄이콩이만 이어서 보기
-          어려워요. 사이트에서는 <strong>한국어 → 같은 편 영어 → 다음
-          한국어</strong>로 계속 볼 수 있어요.
+          어려워요. 사이트에서는 1~43편은 맛보기로 볼 수 있고, 구독하면{" "}
+          <strong>44편부터 한국어 영상</strong>을 이어서 보며{" "}
+          <strong>그 편의 영어 단어</strong>도 배워요. (영어 전체 편은 43편까지예요.)
         </p>
       </section>
 
@@ -80,14 +81,13 @@ export default async function SubscribePage({ searchParams }: Props) {
           <div className="compare-card compare-card-on">
             <p className="compare-label">이 사이트</p>
             <ul className="mini-list tight">
-              <li>한·영 짝으로 이어 보기</li>
+              <li>한국어 영상 + 영어 단어</li>
               <li>봄이콩이만 이어서</li>
             </ul>
           </div>
         </div>
         <p className="muted tiny compare-foot">
-          한 편마다 단어 하나. 한국어판은 영어 단어, 영어판은 한국어 단어를
-          배워요.
+          44편부터는 한국어 버전만 나와요. 한 편마다 영어 단어 하나를 배워요.
         </p>
       </section>
 
@@ -105,9 +105,9 @@ export default async function SubscribePage({ searchParams }: Props) {
           </p>
         </div>
         <ul className="benefit-list">
-          <li>한→영 이어보기로 자연스럽게 단어 익히기</li>
+          <li>44편부터 한국어 영상 + 영어 단어 배우기</li>
           <li>유튜브보다 봄이콩이만 이어서 보기</li>
-          <li>나중에 구독 전용 편도 열릴 예정</li>
+          <li>구독하면 44편부터 계속 볼 수 있어요</li>
         </ul>
 
         {pay === "success" ? (
