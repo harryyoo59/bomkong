@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { GoodsBuyPanel } from "@/components/GoodsBuyPanel";
+import { requireParentPage } from "@/lib/require-parent-page";
+
+export const dynamic = "force-dynamic";
 
 const GOODS = [
   { id: "doll", name: "봄이콩이 인형", note: "캐릭터 인형" },
@@ -11,7 +14,8 @@ const GOODS = [
   { id: "sticker", name: "스티커", note: "로고·얼굴" },
 ] as const;
 
-export default function GoodsPage() {
+export default async function GoodsPage() {
+  await requireParentPage("/goods");
   return (
     <SiteShell title="상품">
       <section className="panel stub-card">
