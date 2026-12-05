@@ -9,6 +9,7 @@ import {
   fetchMemberById,
   isEmoticonAccessActive,
 } from "@/lib/members-billing";
+import { getActiveEmoticonGiftAccess } from "@/lib/emoticon-gifts";
 import { getParentSession } from "@/lib/parent-auth-server";
 
 const NEED_PAY_MESSAGE =
@@ -17,6 +18,9 @@ const NEED_PAY_MESSAGE =
 async function assertEmoticonUseAllowed(): Promise<
   { ok: true } | { ok: false; message: string }
 > {
+  const gift = await getActiveEmoticonGiftAccess();
+  if (gift) return { ok: true };
+
   const user = await getParentSession();
   if (!user) {
     return { ok: false, message: "부모 로그인 후 이용할 수 있어요." };
@@ -28,7 +32,7 @@ async function assertEmoticonUseAllowed(): Promise<
   return { ok: true };
 }
 
-/** 손님용: 관리자실에 올린 이모티콘 목록 (부모 로그인 방) */
+/** 손님용: 관리자실에 올린 이모티콘 목록 (부모 로그인 방 · 또는 선물 링크) */
 export async function listPublicEmoticonsAction(
   shelf: EmoticonShelf,
 ): Promise<

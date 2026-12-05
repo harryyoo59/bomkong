@@ -15,7 +15,7 @@ type Props = {
   yearlyLabel: string;
 };
 
-/** 이모티콘 선물하기 — 받는 분(성인·가입 회원) 이메일 + 월/년 결제 */
+/** 이모티콘 선물하기 — 결제 후 로그인 없이 쓰는 링크 */
 export function EmoticonGiftPanel({
   checkoutReady,
   parentLoggedIn,
@@ -23,7 +23,6 @@ export function EmoticonGiftPanel({
   yearlyLabel,
 }: Props) {
   const router = useRouter();
-  const [recipientEmail, setRecipientEmail] = useState("");
   const [plan, setPlan] = useState<EmoticonPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -32,10 +31,7 @@ export function EmoticonGiftPanel({
     setBusy(true);
     setMessage(null);
     try {
-      const result = await createEmoticonGiftCheckoutAction(
-        next,
-        recipientEmail,
-      );
+      const result = await createEmoticonGiftCheckoutAction(next);
       if (result.ok) {
         window.location.href = result.url;
         return;
@@ -62,11 +58,6 @@ export function EmoticonGiftPanel({
       );
       return;
     }
-    if (!recipientEmail.trim()) {
-      setPlan(null);
-      setMessage("받는 분의 이메일을 먼저 적어 주세요.");
-      return;
-    }
     setPlan(next);
   }
 
@@ -75,24 +66,9 @@ export function EmoticonGiftPanel({
       <p className="eyebrow">선물하기</p>
       <h2 className="section-title">친구에게 선물</h2>
       <p className="tiny muted">
-        이미 가입한 성인 친구에게 이모티콘 이용을 선물할 수 있어요. 구독 중이어도
-        보낼 수 있어요.
+        결제하면 <strong>선물 링크</strong>가 생겨요. 받는 분은 로그인 없이 그
+        기간 동안 이모티콘을 쓸 수 있어요.
       </p>
-      <div className="admin-form">
-        <label htmlFor="emoticon-gift-email">
-          받는 분 이메일
-          <input
-            id="emoticon-gift-email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="친구@example.com"
-            value={recipientEmail}
-            disabled={busy}
-            onChange={(e) => setRecipientEmail(e.target.value)}
-          />
-        </label>
-      </div>
       <button
         type="button"
         className="btn btn-primary btn-wide"
@@ -164,10 +140,8 @@ export function EmoticonGiftPanel({
           {plan === "yearly"
             ? `년 ${yearlyLabel} 선물입니다.`
             : `월 ${monthlyLabel} 선물입니다.`}{" "}
-          받는 분(
-          {recipientEmail.trim() || "이메일"}
-          )에게 이모티콘 이용이 열려요. 원하지 않으면 결제 창에서 취소할 수
-          있어요.
+          결제 후 생기는 링크를 친구에게 보내 주세요. 원하지 않으면 결제 창에서
+          취소할 수 있어요.
         </p>
       </GuardianGate>
     </div>

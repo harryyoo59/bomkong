@@ -6,6 +6,10 @@ import {
   type MemberBillingStatus,
 } from "@/lib/members-billing";
 import {
+  applyEmoticonGiftBilling,
+  applyEmoticonGiftBillingBySubscription,
+} from "@/lib/emoticon-gifts";
+import {
   getStripeEmoticonMonthlyPriceId,
   getStripeEmoticonYearlyPriceId,
   getStripeWebhookSecret,
@@ -20,8 +24,18 @@ function memberIdFromObject(obj: {
   metadata?: Stripe.Metadata | null;
 } | null): string {
   if (!obj) return "";
-  if (obj.client_reference_id) return String(obj.client_reference_id).trim();
   if (obj.metadata?.member_id) return String(obj.metadata.member_id).trim();
+  if (obj.client_reference_id) return String(obj.client_reference_id).trim();
+  return "";
+}
+
+function giftIdFromObject(obj: {
+  client_reference_id?: string | null;
+  metadata?: Stripe.Metadata | null;
+} | null): string {
+  if (!obj) return "";
+  if (obj.metadata?.gift_id) return String(obj.metadata.gift_id).trim();
+  if (obj.client_reference_id) return String(obj.client_reference_id).trim();
   return "";
 }
 
@@ -49,15 +63,6 @@ function subscriptionLooksEmoticon(sub: Stripe.Subscription): boolean {
   const priceId = sub.items?.data?.[0]?.price?.id;
   if (!priceId) return false;
   return priceId === monthly || priceId === yearly;
-}
-
-/** 선물은 결제자(보내는 분) Stripe 고객번호를 받는 분 회원에 쓰지 않음 */
-function customerIdForEmoticonApply(
-  kind: "emoticon" | "emoticon_gift" | null,
-  customerId: string | null,
-): string | null {
-  if (kind === "emoticon_gift") return null;
-  return customerId;
 }
 
 function statusFromSubscription(sub: Stripe.Subscription): MemberBillingStatus {
@@ -108,6 +113,33 @@ async function markEmoticonBilling(input: {
   });
 }
 
+async function markGiftBilling(input: {
+  giftId: string;
+  status: MemberBillingStatus;
+  customerId?: string | null;
+  subscriptionId?: string | null;
+  paidUntil?: string | null;
+}) {
+  if (input.giftId) {
+    await applyEmoticonGiftBilling({
+      giftId: input.giftId,
+      billingStatus: input.status,
+      customerId: input.customerId,
+      subscriptionId: input.subscriptionId,
+      paidUntil: input.paidUntil,
+    });
+    return;
+  }
+  if (input.subscriptionId) {
+    await applyEmoticonGiftBillingBySubscription({
+      subscriptionId: input.subscriptionId,
+      billingStatus: input.status,
+      customerId: input.customerId,
+      paidUntil: input.paidUntil,
+    });
+  }
+}
+
 export async function POST(request: Request) {
   const stripe = getStripe();
   const whSecret = getStripeWebhookSecret();
@@ -136,15 +168,7 @@ export async function POST(request: Request) {
     if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       if (session.mode === "subscription") {
-        const memberId = memberIdFromObject(session);
         const sessionKind = emoticonKindOf(session.metadata);
-        const email =
-          (session.metadata?.email as string | undefined) ||
-          (sessionKind === "emoticon_gift"
-            ? null
-            : session.customer_details?.email || session.customer_email) ||
-          null;
-        const emoticonCheckout = sessionKind !== null;
         const rawCustomerId = session.customer
           ? String(session.customer)
           : null;
@@ -153,32 +177,58 @@ export async function POST(request: Request) {
             String(session.subscription),
           );
           const subKind = emoticonKindOf(sub.metadata) || sessionKind;
-          const useEmoticon =
-            emoticonCheckout || subscriptionLooksEmoticon(sub);
-          const payload = {
-            memberId,
-            status: "paid" as const,
-            customerId: useEmoticon
-              ? customerIdForEmoticonApply(subKind, rawCustomerId)
-              : rawCustomerId,
-            subscriptionId: String(sub.id),
-            paidUntil: paidUntilIso(sub),
-            email,
-          };
-          if (useEmoticon) await markEmoticonBilling(payload);
-          else await markVideoBilling(payload);
+          if (subKind === "emoticon_gift" || sessionKind === "emoticon_gift") {
+            await markGiftBilling({
+              giftId: giftIdFromObject(session) || giftIdFromObject(sub),
+              status: "paid",
+              customerId: rawCustomerId,
+              subscriptionId: String(sub.id),
+              paidUntil: paidUntilIso(sub),
+            });
+          } else {
+            const memberId = memberIdFromObject(session);
+            const email =
+              (session.metadata?.email as string | undefined) ||
+              session.customer_details?.email ||
+              session.customer_email ||
+              null;
+            const useEmoticon =
+              sessionKind === "emoticon" || subscriptionLooksEmoticon(sub);
+            const payload = {
+              memberId,
+              status: "paid" as const,
+              customerId: rawCustomerId,
+              subscriptionId: String(sub.id),
+              paidUntil: paidUntilIso(sub),
+              email,
+            };
+            if (useEmoticon) await markEmoticonBilling(payload);
+            else await markVideoBilling(payload);
+          }
+        } else if (sessionKind === "emoticon_gift") {
+          await markGiftBilling({
+            giftId: giftIdFromObject(session),
+            status: "paid",
+            customerId: rawCustomerId,
+            subscriptionId: null,
+            paidUntil: null,
+          });
         } else {
+          const memberId = memberIdFromObject(session);
+          const email =
+            (session.metadata?.email as string | undefined) ||
+            session.customer_details?.email ||
+            session.customer_email ||
+            null;
           const payload = {
             memberId,
             status: "paid" as const,
-            customerId: emoticonCheckout
-              ? customerIdForEmoticonApply(sessionKind, rawCustomerId)
-              : rawCustomerId,
+            customerId: rawCustomerId,
             subscriptionId: null,
             paidUntil: null,
             email,
           };
-          if (emoticonCheckout) await markEmoticonBilling(payload);
+          if (sessionKind === "emoticon") await markEmoticonBilling(payload);
           else await markVideoBilling(payload);
         }
       }
@@ -190,22 +240,29 @@ export async function POST(request: Request) {
         const sub = await stripe.subscriptions.retrieve(
           String(invoice.subscription),
         );
-        const memberId = memberIdFromObject(sub);
         const kind = emoticonKindOf(sub.metadata);
         const rawCustomerId = sub.customer ? String(sub.customer) : null;
-        const useEmoticon = subscriptionLooksEmoticon(sub);
-        const payload = {
-          memberId,
-          status: "paid" as const,
-          customerId: useEmoticon
-            ? customerIdForEmoticonApply(kind, rawCustomerId)
-            : rawCustomerId,
-          subscriptionId: String(sub.id),
-          paidUntil: paidUntilIso(sub),
-          email: (sub.metadata?.email as string | undefined) || null,
-        };
-        if (useEmoticon) await markEmoticonBilling(payload);
-        else await markVideoBilling(payload);
+        if (kind === "emoticon_gift") {
+          await markGiftBilling({
+            giftId: giftIdFromObject(sub),
+            status: "paid",
+            customerId: rawCustomerId,
+            subscriptionId: String(sub.id),
+            paidUntil: paidUntilIso(sub),
+          });
+        } else {
+          const memberId = memberIdFromObject(sub);
+          const payload = {
+            memberId,
+            status: "paid" as const,
+            customerId: rawCustomerId,
+            subscriptionId: String(sub.id),
+            paidUntil: paidUntilIso(sub),
+            email: (sub.metadata?.email as string | undefined) || null,
+          };
+          if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+          else await markVideoBilling(payload);
+        }
       }
     }
 
@@ -215,63 +272,84 @@ export async function POST(request: Request) {
         const sub = await stripe.subscriptions.retrieve(
           String(invoice.subscription),
         );
-        const memberId = memberIdFromObject(sub);
         const kind = emoticonKindOf(sub.metadata);
         const rawCustomerId = sub.customer ? String(sub.customer) : null;
-        const useEmoticon = subscriptionLooksEmoticon(sub);
-        const payload = {
-          memberId,
-          status: "past_due" as const,
-          customerId: useEmoticon
-            ? customerIdForEmoticonApply(kind, rawCustomerId)
-            : rawCustomerId,
-          subscriptionId: String(sub.id),
-          paidUntil: paidUntilIso(sub),
-          email: (sub.metadata?.email as string | undefined) || null,
-        };
-        if (useEmoticon) await markEmoticonBilling(payload);
-        else await markVideoBilling(payload);
+        if (kind === "emoticon_gift") {
+          await markGiftBilling({
+            giftId: giftIdFromObject(sub),
+            status: "past_due",
+            customerId: rawCustomerId,
+            subscriptionId: String(sub.id),
+            paidUntil: paidUntilIso(sub),
+          });
+        } else {
+          const memberId = memberIdFromObject(sub);
+          const payload = {
+            memberId,
+            status: "past_due" as const,
+            customerId: rawCustomerId,
+            subscriptionId: String(sub.id),
+            paidUntil: paidUntilIso(sub),
+            email: (sub.metadata?.email as string | undefined) || null,
+          };
+          if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+          else await markVideoBilling(payload);
+        }
       }
     }
 
     if (event.type === "customer.subscription.updated") {
       const sub = event.data.object as Stripe.Subscription;
-      const memberId = memberIdFromObject(sub);
       const kind = emoticonKindOf(sub.metadata);
       const rawCustomerId = sub.customer ? String(sub.customer) : null;
-      const useEmoticon = subscriptionLooksEmoticon(sub);
-      const payload = {
-        memberId,
-        status: statusFromSubscription(sub),
-        customerId: useEmoticon
-          ? customerIdForEmoticonApply(kind, rawCustomerId)
-          : rawCustomerId,
-        subscriptionId: String(sub.id),
-        paidUntil: paidUntilIso(sub),
-        email: (sub.metadata?.email as string | undefined) || null,
-      };
-      if (useEmoticon) await markEmoticonBilling(payload);
-      else await markVideoBilling(payload);
+      if (kind === "emoticon_gift") {
+        await markGiftBilling({
+          giftId: giftIdFromObject(sub),
+          status: statusFromSubscription(sub),
+          customerId: rawCustomerId,
+          subscriptionId: String(sub.id),
+          paidUntil: paidUntilIso(sub),
+        });
+      } else {
+        const memberId = memberIdFromObject(sub);
+        const payload = {
+          memberId,
+          status: statusFromSubscription(sub),
+          customerId: rawCustomerId,
+          subscriptionId: String(sub.id),
+          paidUntil: paidUntilIso(sub),
+          email: (sub.metadata?.email as string | undefined) || null,
+        };
+        if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+        else await markVideoBilling(payload);
+      }
     }
 
     if (event.type === "customer.subscription.deleted") {
       const sub = event.data.object as Stripe.Subscription;
-      const memberId = memberIdFromObject(sub);
       const kind = emoticonKindOf(sub.metadata);
       const rawCustomerId = sub.customer ? String(sub.customer) : null;
-      const useEmoticon = subscriptionLooksEmoticon(sub);
-      const payload = {
-        memberId,
-        status: "canceled" as const,
-        customerId: useEmoticon
-          ? customerIdForEmoticonApply(kind, rawCustomerId)
-          : rawCustomerId,
-        subscriptionId: String(sub.id),
-        paidUntil: null,
-        email: (sub.metadata?.email as string | undefined) || null,
-      };
-      if (useEmoticon) await markEmoticonBilling(payload);
-      else await markVideoBilling(payload);
+      if (kind === "emoticon_gift") {
+        await markGiftBilling({
+          giftId: giftIdFromObject(sub),
+          status: "canceled",
+          customerId: rawCustomerId,
+          subscriptionId: String(sub.id),
+          paidUntil: null,
+        });
+      } else {
+        const memberId = memberIdFromObject(sub);
+        const payload = {
+          memberId,
+          status: "canceled" as const,
+          customerId: rawCustomerId,
+          subscriptionId: String(sub.id),
+          paidUntil: null,
+          email: (sub.metadata?.email as string | undefined) || null,
+        };
+        if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+        else await markVideoBilling(payload);
+      }
     }
   } catch (err) {
     console.error("stripe webhook handler failed", err);

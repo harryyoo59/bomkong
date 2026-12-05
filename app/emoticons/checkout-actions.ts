@@ -2,7 +2,10 @@
 
 import { getParentSession } from "@/lib/parent-auth-server";
 import { getSiteOrigin } from "@/lib/parent-auth";
-import { findMemberIdByEmail } from "@/lib/members-billing";
+import {
+  createEmoticonGiftRecord,
+  makeEmoticonGiftIds,
+} from "@/lib/emoticon-gifts";
 import {
   getStripeEmoticonMonthlyPriceId,
   getStripeEmoticonYearlyPriceId,
@@ -21,13 +24,7 @@ export type EmoticonGiftCheckoutResult =
   | { ok: true; url: string }
   | {
       ok: false;
-      code:
-        | "not_ready"
-        | "need_login"
-        | "invalid_email"
-        | "not_found"
-        | "self"
-        | "error";
+      code: "not_ready" | "need_login" | "error";
       message: string;
     };
 
@@ -141,22 +138,9 @@ export async function createEmoticonCheckoutAction(
   }
 }
 
-function normalizeGiftEmail(raw: string): string {
-  return raw.trim().toLowerCase();
-}
-
-function looksLikeEmail(email: string): boolean {
-  if (email.length < 3 || email.length > 120) return false;
-  const at = email.indexOf("@");
-  if (at < 1) return false;
-  if (email.indexOf(".", at) < at + 2) return false;
-  return true;
-}
-
-/** 이모티콘 선물 · 받는 분(성인·가입 회원) 이메일로 결제 창 */
+/** 이모티콘 선물 · 결제 후 로그인 없이 쓰는 링크 발급 */
 export async function createEmoticonGiftCheckoutAction(
   plan: EmoticonPlan,
-  recipientEmailRaw: string,
 ): Promise<EmoticonGiftCheckoutResult> {
   if (!isEmoticonCheckoutConfigured()) {
     return {
@@ -184,54 +168,6 @@ export async function createEmoticonGiftCheckoutAction(
     };
   }
 
-  const recipientEmail = normalizeGiftEmail(recipientEmailRaw);
-  if (!looksLikeEmail(recipientEmail)) {
-    return {
-      ok: false,
-      code: "invalid_email",
-      message: "받는 분 이메일을 다시 확인해 주세요.",
-    };
-  }
-
-  const gifterEmail =
-    typeof user.email === "string" ? user.email.trim().toLowerCase() : "";
-  if (gifterEmail && gifterEmail === recipientEmail) {
-    return {
-      ok: false,
-      code: "self",
-      message: "본인에게는 선물할 수 없어요. 위쪽에서 직접 이용을 골라 주세요.",
-    };
-  }
-
-  let recipientId: string | null = null;
-  try {
-    recipientId = await findMemberIdByEmail(recipientEmail);
-  } catch (err) {
-    console.error("createEmoticonGiftCheckoutAction lookup", err);
-    return {
-      ok: false,
-      code: "error",
-      message: "받는 분을 찾지 못했어요. 잠시 후 다시 해 주세요.",
-    };
-  }
-
-  if (!recipientId) {
-    return {
-      ok: false,
-      code: "not_found",
-      message:
-        "그 이메일로 가입된 회원이 없어요. 받는 분이 먼저 부모로 가입해야 해요.",
-    };
-  }
-
-  if (recipientId === user.id) {
-    return {
-      ok: false,
-      code: "self",
-      message: "본인에게는 선물할 수 없어요. 위쪽에서 직접 이용을 골라 주세요.",
-    };
-  }
-
   const stripe = getStripe();
   const priceId = priceIdForPlan(plan);
   if (!stripe || !priceId) {
@@ -245,21 +181,39 @@ export async function createEmoticonGiftCheckoutAction(
     };
   }
 
+  const { id: giftId, token } = makeEmoticonGiftIds();
+  try {
+    await createEmoticonGiftRecord({
+      id: giftId,
+      token,
+      gifterMemberId: user.id,
+      plan,
+    });
+  } catch (err) {
+    console.error("createEmoticonGiftCheckoutAction create gift", err);
+    return {
+      ok: false,
+      code: "error",
+      message: "선물 준비를 못 했어요. 잠시 후 다시 해 주세요.",
+    };
+  }
+
   const origin = getSiteOrigin();
+  const gifterEmail =
+    typeof user.email === "string" ? user.email.trim() : "";
 
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${origin}/emoticons?pay=success&session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/emoticons?pay=gift_success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/emoticons?pay=cancel`,
-      client_reference_id: recipientId,
+      client_reference_id: giftId,
       customer_email: gifterEmail || undefined,
       metadata: {
         kind: "emoticon_gift",
         plan,
-        member_id: recipientId,
-        email: recipientEmail.slice(0, 120),
+        gift_id: giftId,
         gifter_member_id: user.id,
         gifter_email: gifterEmail.slice(0, 120),
       },
@@ -267,8 +221,7 @@ export async function createEmoticonGiftCheckoutAction(
         metadata: {
           kind: "emoticon_gift",
           plan,
-          member_id: recipientId,
-          email: recipientEmail.slice(0, 120),
+          gift_id: giftId,
           gifter_member_id: user.id,
           gifter_email: gifterEmail.slice(0, 120),
         },

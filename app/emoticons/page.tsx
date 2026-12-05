@@ -1,8 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { EmoticonCheckoutPanel } from "@/components/EmoticonCheckoutPanel";
+import { EmoticonGiftLinkCard } from "@/components/EmoticonGiftLinkCard";
 import { EmoticonGiftPanel } from "@/components/EmoticonGiftPanel";
 import { PublicEmoticonGallery } from "@/components/PublicEmoticonGallery";
 import { SiteShell } from "@/components/SiteShell";
+import {
+  applyEmoticonGiftBilling,
+  emoticonGiftShareUrl,
+  fetchEmoticonGiftById,
+  getActiveEmoticonGiftAccess,
+  isEmoticonGiftActive,
+} from "@/lib/emoticon-gifts";
 import {
   fetchMemberById,
   isEmoticonAccessActive,
@@ -10,17 +19,21 @@ import {
   isMemberSubscriptionActive,
 } from "@/lib/members-billing";
 import { getParentSession } from "@/lib/parent-auth-server";
-import { requireParentPage } from "@/lib/require-parent-page";
 import {
   EMOTICON_MONTHLY_DISPLAY_KRW,
   EMOTICON_YEARLY_DISPLAY_KRW,
   isEmoticonCheckoutConfigured,
 } from "@/lib/stripe-config";
+import { getStripe } from "@/lib/stripe-server";
 
 export const dynamic = "force-dynamic";
 
 type Props = {
-  searchParams?: Promise<{ pay?: string; session_id?: string }>;
+  searchParams?: Promise<{
+    pay?: string;
+    session_id?: string;
+    gift?: string;
+  }>;
 };
 
 function formatUntilLabel(iso: string | null | undefined): string | null {
@@ -39,58 +52,172 @@ function formatUntilLabel(iso: string | null | undefined): string | null {
   }
 }
 
+async function resolveGiftShareFromSession(
+  sessionId: string,
+): Promise<{ url: string; untilLabel: string | null } | null> {
+  const stripe = getStripe();
+  if (!stripe || !sessionId.trim()) return null;
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId.trim());
+    if (String(session.metadata?.kind || "") !== "emoticon_gift") return null;
+    const giftId =
+      String(session.metadata?.gift_id || "").trim() ||
+      String(session.client_reference_id || "").trim();
+    if (!giftId) return null;
+
+    // 웹훅이 늦을 때: 결제 성공 화면에서 선물 이용을 바로 열어 둠
+    if (session.status === "complete" && session.subscription) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(
+          String(session.subscription),
+        );
+        const paidUntil = sub.current_period_end
+          ? new Date(sub.current_period_end * 1000).toISOString()
+          : null;
+        await applyEmoticonGiftBilling({
+          giftId,
+          billingStatus: "paid",
+          customerId: session.customer ? String(session.customer) : null,
+          subscriptionId: String(sub.id),
+          paidUntil,
+        });
+      } catch (syncErr) {
+        console.error("resolveGiftShareFromSession sync", syncErr);
+      }
+    }
+
+    const gift = await fetchEmoticonGiftById(giftId);
+    if (!gift?.token) return null;
+    return {
+      url: emoticonGiftShareUrl(gift.token),
+      untilLabel: formatUntilLabel(gift.paid_until),
+    };
+  } catch (err) {
+    console.error("resolveGiftShareFromSession", err);
+    return null;
+  }
+}
+
 export default async function EmoticonsPage({ searchParams }: Props) {
-  await requireParentPage("/emoticons");
   const params = (await searchParams) ?? {};
   const pay = typeof params.pay === "string" ? params.pay : null;
+  const giftParam = typeof params.gift === "string" ? params.gift : null;
+  const sessionId =
+    typeof params.session_id === "string" ? params.session_id : null;
+
   const parent = await getParentSession();
+  const giftAccess = await getActiveEmoticonGiftAccess();
+  const giftNoticeOnly =
+    giftParam === "expired" || giftParam === "invalid";
+
+  if (!parent && !giftAccess && !giftNoticeOnly) {
+    redirect(`/parent-login?next=${encodeURIComponent("/emoticons")}`);
+  }
+
   const member = parent ? await fetchMemberById(parent.id) : null;
   const videoSubscribed = isMemberSubscriptionActive(member);
   const emoticonPaid = !videoSubscribed && isEmoticonOnlyPaid(member);
-  const canUseEmoticons = isEmoticonAccessActive(member);
+  const memberCanUse = isEmoticonAccessActive(member);
+  const canUseEmoticons = memberCanUse || Boolean(giftAccess);
   const checkoutReady = isEmoticonCheckoutConfigured();
   const monthlyLabel = `${EMOTICON_MONTHLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
   const yearlyLabel = `${EMOTICON_YEARLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
+  const isGiftGuest = Boolean(giftAccess) && !parent;
+
+  const giftShare =
+    pay === "gift_success" && sessionId && parent
+      ? await resolveGiftShareFromSession(sessionId)
+      : null;
 
   return (
     <SiteShell title="이모티콘">
-      <section className="panel stub-card">
-        <p className="eyebrow">부모용</p>
-        <h1 className="section-title">이모티콘 이용</h1>
-        <p>
-          정기 구독(영상) 중이면 구독 기간 동안 이모티콘은{" "}
-          <strong>무료</strong>예요. 구독 없이 이모티콘만 쓰려면 월{" "}
-          {monthlyLabel} 또는 년 {yearlyLabel}이에요.
-        </p>
-        {pay === "success" ? (
+      {isGiftGuest ? (
+        <section className="panel stub-card">
+          <p className="eyebrow">선물로 이용 중</p>
+          <h1 className="section-title">이모티콘</h1>
           <p className="status-box status-box-info tiny" role="status">
-            결제가 끝났어요. 이용 반영까지 잠시 걸릴 수 있어요.
+            {giftAccess && isEmoticonGiftActive(giftAccess)
+              ? formatUntilLabel(giftAccess.paid_until)
+                ? `선물로 이용 중이에요. (이용 ~ ${formatUntilLabel(giftAccess.paid_until)})`
+                : "선물로 이용 중이에요."
+              : "선물로 이용 중이에요."}
           </p>
-        ) : null}
-        {pay === "cancel" ? (
-          <p className="status-box status-box-warn tiny" role="status">
-            결제를 취소했어요. 언제든 다시 시작할 수 있어요.
-          </p>
-        ) : null}
-        <EmoticonCheckoutPanel
-          checkoutReady={checkoutReady}
-          parentLoggedIn={Boolean(parent)}
-          videoSubscribed={videoSubscribed}
-          emoticonPaid={Boolean(emoticonPaid)}
-          monthlyLabel={monthlyLabel}
-          yearlyLabel={yearlyLabel}
-          emoticonUntilLabel={formatUntilLabel(member?.emoticon_paid_until)}
-        />
-      </section>
+          {giftParam === "ok" ? (
+            <p className="tiny muted">선물 링크가 열렸어요. 바로 쓸 수 있어요.</p>
+          ) : null}
+        </section>
+      ) : (
+        <>
+          <section className="panel stub-card">
+            <p className="eyebrow">부모용</p>
+            <h1 className="section-title">이모티콘 이용</h1>
+            <p>
+              정기 구독(영상) 중이면 구독 기간 동안 이모티콘은{" "}
+              <strong>무료</strong>예요. 구독 없이 이모티콘만 쓰려면 월{" "}
+              {monthlyLabel} 또는 년 {yearlyLabel}이에요.
+            </p>
+            {pay === "success" ? (
+              <p className="status-box status-box-info tiny" role="status">
+                결제가 끝났어요. 이용 반영까지 잠시 걸릴 수 있어요.
+              </p>
+            ) : null}
+            {pay === "gift_success" ? (
+              giftShare ? (
+                <EmoticonGiftLinkCard
+                  shareUrl={giftShare.url}
+                  untilLabel={giftShare.untilLabel}
+                />
+              ) : (
+                <p className="status-box status-box-info tiny" role="status">
+                  선물 결제가 끝났어요. 링크 준비까지 잠시 걸릴 수 있어요. 이
+                  화면을 새로고침해 보세요.
+                </p>
+              )
+            ) : null}
+            {pay === "cancel" ? (
+              <p className="status-box status-box-warn tiny" role="status">
+                결제를 취소했어요. 언제든 다시 시작할 수 있어요.
+              </p>
+            ) : null}
+            {giftAccess && !memberCanUse ? (
+              <p className="status-box status-box-info tiny" role="status">
+                {formatUntilLabel(giftAccess.paid_until)
+                  ? `이 기기에서 선물로도 이용 중이에요. (이용 ~ ${formatUntilLabel(giftAccess.paid_until)})`
+                  : "이 기기에서 선물로도 이용 중이에요."}
+              </p>
+            ) : null}
+            <EmoticonCheckoutPanel
+              checkoutReady={checkoutReady}
+              parentLoggedIn={Boolean(parent)}
+              videoSubscribed={videoSubscribed}
+              emoticonPaid={Boolean(emoticonPaid)}
+              monthlyLabel={monthlyLabel}
+              yearlyLabel={yearlyLabel}
+              emoticonUntilLabel={formatUntilLabel(member?.emoticon_paid_until)}
+            />
+          </section>
 
-      <section className="panel stub-card">
-        <EmoticonGiftPanel
-          checkoutReady={checkoutReady}
-          parentLoggedIn={Boolean(parent)}
-          monthlyLabel={monthlyLabel}
-          yearlyLabel={yearlyLabel}
-        />
-      </section>
+          <section className="panel stub-card">
+            <EmoticonGiftPanel
+              checkoutReady={checkoutReady}
+              parentLoggedIn={Boolean(parent)}
+              monthlyLabel={monthlyLabel}
+              yearlyLabel={yearlyLabel}
+            />
+          </section>
+        </>
+      )}
+
+      {giftParam === "expired" ? (
+        <p className="status-box status-box-warn tiny" role="status">
+          이 선물 링크는 끝났거나 아직 쓸 수 없어요.
+        </p>
+      ) : null}
+      {giftParam === "invalid" ? (
+        <p className="status-box status-box-warn tiny" role="status">
+          선물 링크를 찾지 못했어요. 링크를 다시 확인해 주세요.
+        </p>
+      ) : null}
 
       <PublicEmoticonGallery canUse={canUseEmoticons} />
 
