@@ -31,14 +31,24 @@ export function getStripePriceId(): string | null {
   return cleanEnv(process.env.STRIPE_PRICE_ID);
 }
 
+/** live 기본값 — 환경변수가 있으면 그걸 우선 */
+const EMOTICON_MONTHLY_PRICE_FALLBACK = "price_1UjF9DQ7No2R1FbRfzMmcYG2";
+const EMOTICON_YEARLY_PRICE_FALLBACK = "price_1UjF9EQ7No2R1FbRnM2QdPLk";
+
 /** 이모티콘만 이용 · 월 정액 */
 export function getStripeEmoticonMonthlyPriceId(): string | null {
-  return cleanEnv(process.env.STRIPE_EMOTICON_MONTHLY_PRICE_ID);
+  return (
+    cleanEnv(process.env.STRIPE_EMOTICON_MONTHLY_PRICE_ID) ||
+    EMOTICON_MONTHLY_PRICE_FALLBACK
+  );
 }
 
-/** 이모티콘만 이용 · 연 정액 */
+/** 이모티콘만 이용 · 년 정액 */
 export function getStripeEmoticonYearlyPriceId(): string | null {
-  return cleanEnv(process.env.STRIPE_EMOTICON_YEARLY_PRICE_ID);
+  return (
+    cleanEnv(process.env.STRIPE_EMOTICON_YEARLY_PRICE_ID) ||
+    EMOTICON_YEARLY_PRICE_FALLBACK
+  );
 }
 
 export function isEmoticonCheckoutConfigured(): boolean {
