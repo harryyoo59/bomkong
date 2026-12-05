@@ -76,17 +76,14 @@ export function EmoticonCheckoutPanel({
     );
   }
 
-  if (!checkoutReady) {
-    return (
-      <div className="subscribe-checkout">
-        <button type="button" className="btn btn-primary btn-wide" disabled>
-          이모티콘 결제 · 준비 중
-        </button>
-        <p className="tiny muted center-text">
-          결제가 아직 준비 중이에요. 설정이 끝나면 여기서 이용할 수 있어요.
-        </p>
-      </div>
-    );
+  function choosePlan(next: EmoticonPlan) {
+    setMessage(null);
+    if (!checkoutReady) {
+      setPlan(null);
+      setMessage("아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 이용할 수 있어요.");
+      return;
+    }
+    setPlan(next);
   }
 
   return (
@@ -98,10 +95,7 @@ export function EmoticonCheckoutPanel({
         type="button"
         className="btn btn-primary btn-wide"
         disabled={busy}
-        onClick={() => {
-          setMessage(null);
-          setPlan("monthly");
-        }}
+        onClick={() => choosePlan("monthly")}
       >
         {busy && plan === "monthly"
           ? "여는 중…"
@@ -111,15 +105,17 @@ export function EmoticonCheckoutPanel({
         type="button"
         className="btn btn-soft btn-wide"
         disabled={busy}
-        onClick={() => {
-          setMessage(null);
-          setPlan("yearly");
-        }}
+        onClick={() => choosePlan("yearly")}
       >
         {busy && plan === "yearly"
           ? "여는 중…"
           : `연 ${yearlyLabel} · 이모티콘 이용`}
       </button>
+      {!checkoutReady ? (
+        <p className="tiny muted center-text">
+          결제 연결이 끝나면 이 버튼으로 바로 이용할 수 있어요.
+        </p>
+      ) : null}
       {!parentLoggedIn ? (
         <p className="tiny muted center-text">
           보호자 확인 뒤, 부모 로그인이 필요해요.
@@ -146,6 +142,12 @@ export function EmoticonCheckoutPanel({
           const next = plan;
           setPlan(null);
           if (!next) return;
+          if (!checkoutReady) {
+            setMessage(
+              "아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 이용할 수 있어요.",
+            );
+            return;
+          }
           if (!parentLoggedIn) {
             router.push("/parent-login?next=/emoticons");
             return;
