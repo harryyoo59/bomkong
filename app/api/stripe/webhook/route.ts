@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import {
+  applyEmoticonBilling,
   applyMemberBilling,
   type MemberBillingStatus,
 } from "@/lib/members-billing";
-import { getStripeWebhookSecret } from "@/lib/stripe-config";
+import {
+  getStripeEmoticonMonthlyPriceId,
+  getStripeEmoticonYearlyPriceId,
+  getStripeWebhookSecret,
+} from "@/lib/stripe-config";
 import { getStripe } from "@/lib/stripe-server";
 
 export const runtime = "nodejs";
@@ -25,7 +30,30 @@ function paidUntilIso(sub: Stripe.Subscription): string | null {
   return new Date(sub.current_period_end * 1000).toISOString();
 }
 
-async function markBilling(input: {
+function isEmoticonKind(meta: Stripe.Metadata | null | undefined): boolean {
+  return String(meta?.kind || "").trim() === "emoticon";
+}
+
+function subscriptionLooksEmoticon(sub: Stripe.Subscription): boolean {
+  if (isEmoticonKind(sub.metadata)) return true;
+  const monthly = getStripeEmoticonMonthlyPriceId();
+  const yearly = getStripeEmoticonYearlyPriceId();
+  const priceId = sub.items?.data?.[0]?.price?.id;
+  if (!priceId) return false;
+  return priceId === monthly || priceId === yearly;
+}
+
+function statusFromSubscription(sub: Stripe.Subscription): MemberBillingStatus {
+  const statusRaw = String(sub.status || "");
+  if (statusRaw === "active" || statusRaw === "trialing") return "paid";
+  if (statusRaw === "past_due" || statusRaw === "unpaid") return "past_due";
+  if (statusRaw === "canceled" || statusRaw === "incomplete_expired")
+    return "canceled";
+  if (statusRaw === "incomplete") return "none";
+  return "past_due";
+}
+
+async function markVideoBilling(input: {
   memberId: string;
   status: MemberBillingStatus;
   customerId?: string | null;
@@ -35,6 +63,25 @@ async function markBilling(input: {
 }) {
   if (!input.memberId) return;
   await applyMemberBilling({
+    memberId: input.memberId,
+    billingStatus: input.status,
+    customerId: input.customerId,
+    subscriptionId: input.subscriptionId,
+    paidUntil: input.paidUntil,
+    email: input.email,
+  });
+}
+
+async function markEmoticonBilling(input: {
+  memberId: string;
+  status: MemberBillingStatus;
+  customerId?: string | null;
+  subscriptionId?: string | null;
+  paidUntil?: string | null;
+  email?: string | null;
+}) {
+  if (!input.memberId) return;
+  await applyEmoticonBilling({
     memberId: input.memberId,
     billingStatus: input.status,
     customerId: input.customerId,
@@ -78,27 +125,34 @@ export async function POST(request: Request) {
           session.customer_details?.email ||
           session.customer_email ||
           null;
+        const emoticonCheckout = isEmoticonKind(session.metadata);
         if (session.subscription) {
           const sub = await stripe.subscriptions.retrieve(
             String(session.subscription),
           );
-          await markBilling({
+          const useEmoticon =
+            emoticonCheckout || subscriptionLooksEmoticon(sub);
+          const payload = {
             memberId,
-            status: "paid",
+            status: "paid" as const,
             customerId: session.customer ? String(session.customer) : null,
             subscriptionId: String(sub.id),
             paidUntil: paidUntilIso(sub),
             email,
-          });
+          };
+          if (useEmoticon) await markEmoticonBilling(payload);
+          else await markVideoBilling(payload);
         } else {
-          await markBilling({
+          const payload = {
             memberId,
-            status: "paid",
+            status: "paid" as const,
             customerId: session.customer ? String(session.customer) : null,
             subscriptionId: null,
             paidUntil: null,
             email,
-          });
+          };
+          if (emoticonCheckout) await markEmoticonBilling(payload);
+          else await markVideoBilling(payload);
         }
       }
     }
@@ -110,14 +164,16 @@ export async function POST(request: Request) {
           String(invoice.subscription),
         );
         const memberId = memberIdFromObject(sub);
-        await markBilling({
+        const payload = {
           memberId,
-          status: "paid",
+          status: "paid" as const,
           customerId: sub.customer ? String(sub.customer) : null,
           subscriptionId: String(sub.id),
           paidUntil: paidUntilIso(sub),
           email: (sub.metadata?.email as string | undefined) || null,
-        });
+        };
+        if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+        else await markVideoBilling(payload);
       }
     }
 
@@ -128,54 +184,47 @@ export async function POST(request: Request) {
           String(invoice.subscription),
         );
         const memberId = memberIdFromObject(sub);
-        await markBilling({
+        const payload = {
           memberId,
-          status: "past_due",
+          status: "past_due" as const,
           customerId: sub.customer ? String(sub.customer) : null,
           subscriptionId: String(sub.id),
           paidUntil: paidUntilIso(sub),
           email: (sub.metadata?.email as string | undefined) || null,
-        });
+        };
+        if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+        else await markVideoBilling(payload);
       }
     }
 
     if (event.type === "customer.subscription.updated") {
       const sub = event.data.object as Stripe.Subscription;
       const memberId = memberIdFromObject(sub);
-      const statusRaw = String(sub.status || "");
-      let status: MemberBillingStatus = "none";
-      if (statusRaw === "active" || statusRaw === "trialing") status = "paid";
-      else if (statusRaw === "past_due" || statusRaw === "unpaid")
-        status = "past_due";
-      else if (
-        statusRaw === "canceled" ||
-        statusRaw === "incomplete_expired"
-      )
-        status = "canceled";
-      else if (statusRaw === "incomplete") status = "none";
-      else status = "past_due";
-
-      await markBilling({
+      const payload = {
         memberId,
-        status,
+        status: statusFromSubscription(sub),
         customerId: sub.customer ? String(sub.customer) : null,
         subscriptionId: String(sub.id),
         paidUntil: paidUntilIso(sub),
         email: (sub.metadata?.email as string | undefined) || null,
-      });
+      };
+      if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+      else await markVideoBilling(payload);
     }
 
     if (event.type === "customer.subscription.deleted") {
       const sub = event.data.object as Stripe.Subscription;
       const memberId = memberIdFromObject(sub);
-      await markBilling({
+      const payload = {
         memberId,
-        status: "canceled",
+        status: "canceled" as const,
         customerId: sub.customer ? String(sub.customer) : null,
         subscriptionId: String(sub.id),
         paidUntil: null,
         email: (sub.metadata?.email as string | undefined) || null,
-      });
+      };
+      if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
+      else await markVideoBilling(payload);
     }
   } catch (err) {
     console.error("stripe webhook handler failed", err);

@@ -1,0 +1,169 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { GuardianGate } from "@/components/GuardianGate";
+import {
+  createEmoticonCheckoutAction,
+  type EmoticonPlan,
+} from "@/app/emoticons/checkout-actions";
+
+type Props = {
+  checkoutReady: boolean;
+  parentLoggedIn: boolean;
+  videoSubscribed: boolean;
+  emoticonPaid: boolean;
+  monthlyLabel: string;
+  yearlyLabel: string;
+  emoticonUntilLabel?: string | null;
+};
+
+export function EmoticonCheckoutPanel({
+  checkoutReady,
+  parentLoggedIn,
+  videoSubscribed,
+  emoticonPaid,
+  monthlyLabel,
+  yearlyLabel,
+  emoticonUntilLabel = null,
+}: Props) {
+  const router = useRouter();
+  const [plan, setPlan] = useState<EmoticonPlan | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function startCheckout(next: EmoticonPlan) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const result = await createEmoticonCheckoutAction(next);
+      if (result.ok) {
+        window.location.href = result.url;
+        return;
+      }
+      if (result.code === "need_login") {
+        router.push("/parent-login?next=/emoticons");
+        return;
+      }
+      setMessage(result.message);
+    } catch {
+      setMessage("결제 창을 열지 못했어요. 잠시 후 다시 해 주세요.");
+    } finally {
+      setBusy(false);
+      setPlan(null);
+    }
+  }
+
+  if (videoSubscribed) {
+    return (
+      <div className="subscribe-checkout">
+        <p className="status-box status-box-info tiny" role="status">
+          정기 구독 중이라 이모티콘은 구독 기간 동안 무료예요.
+        </p>
+      </div>
+    );
+  }
+
+  if (emoticonPaid) {
+    return (
+      <div className="subscribe-checkout">
+        <p className="status-box status-box-info tiny" role="status">
+          {emoticonUntilLabel
+            ? `이모티콘 이용 중이에요. (이용 ~ ${emoticonUntilLabel})`
+            : "이모티콘 이용 중이에요."}
+        </p>
+      </div>
+    );
+  }
+
+  if (!checkoutReady) {
+    return (
+      <div className="subscribe-checkout">
+        <button type="button" className="btn btn-primary btn-wide" disabled>
+          이모티콘 결제 · 준비 중
+        </button>
+        <p className="tiny muted center-text">
+          결제가 아직 준비 중이에요. 설정이 끝나면 여기서 이용할 수 있어요.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="subscribe-checkout">
+      <p className="tiny muted center-text">
+        정기 구독 없이 이모티콘만 쓰려면 아래 중 하나를 고르세요.
+      </p>
+      <button
+        type="button"
+        className="btn btn-primary btn-wide"
+        disabled={busy}
+        onClick={() => {
+          setMessage(null);
+          setPlan("monthly");
+        }}
+      >
+        {busy && plan === "monthly"
+          ? "여는 중…"
+          : `월 ${monthlyLabel} · 이모티콘 이용`}
+      </button>
+      <button
+        type="button"
+        className="btn btn-soft btn-wide"
+        disabled={busy}
+        onClick={() => {
+          setMessage(null);
+          setPlan("yearly");
+        }}
+      >
+        {busy && plan === "yearly"
+          ? "여는 중…"
+          : `연 ${yearlyLabel} · 이모티콘 이용`}
+      </button>
+      {!parentLoggedIn ? (
+        <p className="tiny muted center-text">
+          보호자 확인 뒤, 부모 로그인이 필요해요.
+        </p>
+      ) : null}
+      {message ? (
+        <p className="status-box status-box-warn tiny" role="status">
+          {message}
+        </p>
+      ) : null}
+
+      <GuardianGate
+        open={plan !== null}
+        title="이모티콘 이용 · 보호자 확인"
+        confirmLabel={
+          parentLoggedIn
+            ? plan === "yearly"
+              ? "보호자 확인 · 연 결제로"
+              : "보호자 확인 · 월 결제로"
+            : "보호자 확인 · 부모 로그인"
+        }
+        onCancel={() => setPlan(null)}
+        onConfirm={() => {
+          const next = plan;
+          setPlan(null);
+          if (!next) return;
+          if (!parentLoggedIn) {
+            router.push("/parent-login?next=/emoticons");
+            return;
+          }
+          void startCheckout(next);
+        }}
+      >
+        <p>
+          아이 혼자 결제하지 않도록, 보호자가 확인한 뒤에만 다음으로 가요.
+        </p>
+        <p className="muted tiny">
+          {plan === "yearly"
+            ? `연 ${yearlyLabel} 이용권입니다.`
+            : `월 ${monthlyLabel} 이용권입니다.`}{" "}
+          정기 구독(영상)과는 별도예요. 원하지 않으면 결제 창에서 취소할 수
+          있어요.
+        </p>
+      </GuardianGate>
+    </div>
+  );
+}

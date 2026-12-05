@@ -31,6 +31,26 @@ export function getStripePriceId(): string | null {
   return cleanEnv(process.env.STRIPE_PRICE_ID);
 }
 
+/** 이모티콘만 이용 · 월 정액 */
+export function getStripeEmoticonMonthlyPriceId(): string | null {
+  return cleanEnv(process.env.STRIPE_EMOTICON_MONTHLY_PRICE_ID);
+}
+
+/** 이모티콘만 이용 · 연 정액 */
+export function getStripeEmoticonYearlyPriceId(): string | null {
+  return cleanEnv(process.env.STRIPE_EMOTICON_YEARLY_PRICE_ID);
+}
+
+export function isEmoticonCheckoutConfigured(): boolean {
+  return Boolean(
+    getStripeSecretKey() &&
+      (getStripeEmoticonMonthlyPriceId() || getStripeEmoticonYearlyPriceId()),
+  );
+}
+
+export const EMOTICON_MONTHLY_DISPLAY_KRW = 1000;
+export const EMOTICON_YEARLY_DISPLAY_KRW = 10000;
+
 export function getStripeWebhookSecret(): string | null {
   const v = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   return v || null;
