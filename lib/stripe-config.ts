@@ -19,10 +19,12 @@ export function getStripeSecretKeyIssue():
   const v = getStripeSecretKey();
   if (!v) return "missing";
   if (v.startsWith("pk_")) return "publishable";
-  if (v.startsWith("sk_test_")) return "test";
-  if (v.startsWith("rk_")) return "invalid";
-  if (!v.startsWith("sk_live_") && !v.startsWith("sk_")) return "invalid";
-  return null;
+  if (v.startsWith("sk_test_") || v.startsWith("rk_test_")) return "test";
+  // Stripe 새 화면에서 만드는 제한 키(rk_live_)도 실제 결제용으로 허용
+  if (v.startsWith("sk_live_") || v.startsWith("rk_live_") || v.startsWith("sk_")) {
+    return null;
+  }
+  return "invalid";
 }
 
 export function getStripePriceId(): string | null {
