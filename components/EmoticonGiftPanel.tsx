@@ -66,8 +66,8 @@ export function EmoticonGiftPanel({
       <p className="eyebrow">선물하기</p>
       <h2 className="section-title">친구에게 선물</h2>
       <p className="tiny muted">
-        결제하면 <strong>선물 링크</strong>가 생겨요. 받는 분은 로그인 없이 그
-        기간 동안 이모티콘을 쓸 수 있어요.
+        결제하면 바로 <strong>문자·카카오톡</strong>으로 보낼 수 있어요. 받는
+        분은 로그인 없이 그 기간 동안 이모티콘을 쓸 수 있어요.
       </p>
       <button
         type="button"
@@ -140,8 +140,8 @@ export function EmoticonGiftPanel({
           {plan === "yearly"
             ? `년 ${yearlyLabel} 선물입니다.`
             : `월 ${monthlyLabel} 선물입니다.`}{" "}
-          결제 후 생기는 링크를 친구에게 보내 주세요. 원하지 않으면 결제 창에서
-          취소할 수 있어요.
+          결제 후 문자나 카카오톡으로 바로 보낼 수 있어요. 원하지 않으면 결제
+          창에서 취소할 수 있어요.
         </p>
       </GuardianGate>
     </div>

@@ -169,7 +169,7 @@ export default async function EmoticonsPage({ searchParams }: Props) {
                 />
               ) : (
                 <p className="status-box status-box-info tiny" role="status">
-                  선물 결제가 끝났어요. 링크 준비까지 잠시 걸릴 수 있어요. 이
+                  선물 결제가 끝났어요. 보내기 준비까지 잠시 걸릴 수 있어요. 이
                   화면을 새로고침해 보세요.
                 </p>
               )
