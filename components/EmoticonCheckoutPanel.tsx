@@ -54,17 +54,7 @@ export function EmoticonCheckoutPanel({
     }
   }
 
-  if (videoSubscribed) {
-    return (
-      <div className="subscribe-checkout">
-        <p className="status-box status-box-info tiny" role="status">
-          정기 구독 중이라 이모티콘은 구독 기간 동안 무료예요.
-        </p>
-      </div>
-    );
-  }
-
-  if (emoticonPaid) {
+  if (emoticonPaid && !videoSubscribed) {
     return (
       <div className="subscribe-checkout">
         <p className="status-box status-box-info tiny" role="status">
@@ -78,9 +68,18 @@ export function EmoticonCheckoutPanel({
 
   function choosePlan(next: EmoticonPlan) {
     setMessage(null);
+    if (videoSubscribed) {
+      setPlan(null);
+      setMessage(
+        "정기 구독 중이라 이미 무료예요. 따로 결제할 필요 없어요.",
+      );
+      return;
+    }
     if (!checkoutReady) {
       setPlan(null);
-      setMessage("아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 이용할 수 있어요.");
+      setMessage(
+        "아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 이용할 수 있어요.",
+      );
       return;
     }
     setPlan(next);
@@ -88,8 +87,15 @@ export function EmoticonCheckoutPanel({
 
   return (
     <div className="subscribe-checkout">
+      {videoSubscribed ? (
+        <p className="status-box status-box-info tiny" role="status">
+          정기 구독 중이라 이모티콘은 구독 기간 동안 무료예요.
+        </p>
+      ) : null}
       <p className="tiny muted center-text">
-        정기 구독 없이 이모티콘만 쓰려면 아래 중 하나를 고르세요.
+        {videoSubscribed
+          ? "구독이 끝나면 아래 중 하나로 이모티콘만 이어 쓸 수 있어요."
+          : "정기 구독 없이 이모티콘만 쓰려면 아래 중 하나를 고르세요."}
       </p>
       <button
         type="button"
@@ -111,7 +117,7 @@ export function EmoticonCheckoutPanel({
           ? "여는 중…"
           : `연 ${yearlyLabel} · 이모티콘 이용`}
       </button>
-      {!checkoutReady ? (
+      {!checkoutReady && !videoSubscribed ? (
         <p className="tiny muted center-text">
           결제 연결이 끝나면 이 버튼으로 바로 이용할 수 있어요.
         </p>
@@ -142,6 +148,12 @@ export function EmoticonCheckoutPanel({
           const next = plan;
           setPlan(null);
           if (!next) return;
+          if (videoSubscribed) {
+            setMessage(
+              "정기 구독 중이라 이미 무료예요. 따로 결제할 필요 없어요.",
+            );
+            return;
+          }
           if (!checkoutReady) {
             setMessage(
               "아직 결제 준비 중이에요. 설정이 끝나면 이 버튼으로 이용할 수 있어요.",
