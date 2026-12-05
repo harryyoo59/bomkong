@@ -32,7 +32,12 @@ function emoticonDisplayUrl(src: string): string {
   return `${bare}?v=20261201-thumb`;
 }
 
-export function PublicEmoticonGallery() {
+type Props = {
+  /** 정기 구독 또는 이모티콘 결제 중이면 true */
+  canUse?: boolean;
+};
+
+export function PublicEmoticonGallery({ canUse = false }: Props) {
   const [shelf, setShelf] = useState<EmoticonShelf>("bomi");
   const [items, setItems] = useState<EmoticonItem[]>([]);
   const [ready, setReady] = useState(false);
@@ -40,9 +45,14 @@ export function PublicEmoticonGallery() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [preview, setPreview] = useState<EmoticonItem | null>(null);
   const [sortMode, setSortMode] = useState<EmoticonSortMode>("number");
+  const [useAllowed, setUseAllowed] = useState(canUse);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const dialogId = useId();
   const prefetchRef = useRef<Map<string, Promise<Blob>>>(new Map());
+
+  useEffect(() => {
+    setUseAllowed(canUse);
+  }, [canUse]);
 
   useEffect(() => {
     setSortMode(readEmoticonSortMode());
@@ -63,8 +73,13 @@ export function PublicEmoticonGallery() {
         setReady(true);
         return;
       }
+      setUseAllowed(result.canUse);
       setItems(result.items);
-      prefetchRef.current = prefetchEmoticonBlobs(result.items);
+      if (result.canUse) {
+        prefetchRef.current = prefetchEmoticonBlobs(result.items);
+      } else {
+        prefetchRef.current = new Map();
+      }
       setReady(true);
     })();
     return () => {
@@ -94,6 +109,12 @@ export function PublicEmoticonGallery() {
 
   async function onCopy(item: EmoticonItem) {
     if (busyId) return;
+    if (!useAllowed) {
+      setMessage(
+        "이모티콘을 쓰려면 정기 구독하거나 이모티콘 이용 결제가 필요해요.",
+      );
+      return;
+    }
     setBusyId(item.id);
     setMessage("");
     try {
@@ -108,6 +129,8 @@ export function PublicEmoticonGallery() {
               : row,
           ),
         );
+      } else {
+        setMessage(recorded.message);
       }
     } catch (err) {
       setMessage(
@@ -122,6 +145,12 @@ export function PublicEmoticonGallery() {
 
   async function onShare(item: EmoticonItem) {
     if (busyId) return;
+    if (!useAllowed) {
+      setMessage(
+        "이모티콘을 쓰려면 정기 구독하거나 이모티콘 이용 결제가 필요해요.",
+      );
+      return;
+    }
     setBusyId(item.id);
     setMessage("");
     try {
@@ -157,9 +186,15 @@ export function PublicEmoticonGallery() {
       <h1 className="section-title">이모티콘 구매및 선물하기</h1>
       <p className="muted">
         그림을 누르면 크게 볼 수 있어요. 정지 그림은 「복사」, 움직이는
-        그림·영상은 「공유」로 카톡·메시지에 보낼 수 있어요. (결제는 아직
-        없어요.)
+        그림·영상은 「공유」로 카톡·메시지에 보낼 수 있어요.
       </p>
+      {!useAllowed ? (
+        <p className="status-box status-box-warn tiny" role="status">
+          지금은 구경만 할 수 있어요. 복사·공유는 정기 구독 중이거나
+          이모티콘 이용 결제를 한 뒤에 열려요. 위쪽에서 이용을 시작해
+          주세요.
+        </p>
+      ) : null}
 
       <div className="public-emoticon-tabs" role="tablist" aria-label="누구 이모티콘">
         {SHELVES.map((id) => (
@@ -270,19 +305,27 @@ export function PublicEmoticonGallery() {
                   <button
                     type="button"
                     className="btn btn-primary btn-wide"
-                    disabled={Boolean(busyId) || !src}
+                    disabled={Boolean(busyId) || !src || !useAllowed}
                     onClick={() => void onShare(item)}
                   >
-                    {busyId === item.id ? "공유 중…" : "공유"}
+                    {busyId === item.id
+                      ? "공유 중…"
+                      : useAllowed
+                        ? "공유"
+                        : "이용 결제 후 공유"}
                   </button>
                 ) : (
                   <button
                     type="button"
                     className="btn btn-primary btn-wide"
-                    disabled={Boolean(busyId) || !src}
+                    disabled={Boolean(busyId) || !src || !useAllowed}
                     onClick={() => void onCopy(item)}
                   >
-                    {busyId === item.id ? "복사 중…" : "복사"}
+                    {busyId === item.id
+                      ? "복사 중…"
+                      : useAllowed
+                        ? "복사"
+                        : "이용 결제 후 복사"}
                   </button>
                 )}
               </li>

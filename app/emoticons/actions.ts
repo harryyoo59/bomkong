@@ -5,12 +5,34 @@ import {
   fetchEmoticonsFromServer,
   incrementEmoticonCopyCountOnServer,
 } from "@/lib/emoticons-server";
+import {
+  fetchMemberById,
+  isEmoticonAccessActive,
+} from "@/lib/members-billing";
+import { getParentSession } from "@/lib/parent-auth-server";
 
-/** 손님용: 관리자실에 올린 이모티콘 목록 (로그인 없이 읽기) */
+const NEED_PAY_MESSAGE =
+  "이모티콘을 쓰려면 정기 구독하거나 이모티콘 이용 결제가 필요해요.";
+
+async function assertEmoticonUseAllowed(): Promise<
+  { ok: true } | { ok: false; message: string }
+> {
+  const user = await getParentSession();
+  if (!user) {
+    return { ok: false, message: "부모 로그인 후 이용할 수 있어요." };
+  }
+  const member = await fetchMemberById(user.id);
+  if (!isEmoticonAccessActive(member)) {
+    return { ok: false, message: NEED_PAY_MESSAGE };
+  }
+  return { ok: true };
+}
+
+/** 손님용: 관리자실에 올린 이모티콘 목록 (부모 로그인 방) */
 export async function listPublicEmoticonsAction(
   shelf: EmoticonShelf,
 ): Promise<
-  | { ok: true; items: EmoticonItem[]; count: number }
+  | { ok: true; items: EmoticonItem[]; count: number; canUse: boolean }
   | { ok: false; message: string }
 > {
   if (
@@ -21,9 +43,11 @@ export async function listPublicEmoticonsAction(
   ) {
     return { ok: false, message: "이모티콘 방을 찾지 못했어요." };
   }
+  const access = await assertEmoticonUseAllowed();
+  const canUse = access.ok;
   try {
     const items = await fetchEmoticonsFromServer(shelf);
-    return { ok: true, items, count: items.length };
+    return { ok: true, items, count: items.length, canUse };
   } catch (err) {
     return {
       ok: false,
@@ -35,10 +59,14 @@ export async function listPublicEmoticonsAction(
   }
 }
 
-/** 손님 「복사」 후 사용 횟수 +1 (실패해도 복사는 이미 된 상태) */
+/** 손님 「복사」 후 사용 횟수 +1 — 이용 권한 있을 때만 */
 export async function recordEmoticonCopyAction(
   id: string,
 ): Promise<{ ok: true; copyCount: number } | { ok: false; message: string }> {
+  const access = await assertEmoticonUseAllowed();
+  if (!access.ok) {
+    return { ok: false, message: access.message };
+  }
   const trimmed = String(id || "").trim();
   if (!trimmed) {
     return { ok: false, message: "이모티콘을 찾지 못했어요." };

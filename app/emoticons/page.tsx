@@ -5,6 +5,7 @@ import { PublicEmoticonGallery } from "@/components/PublicEmoticonGallery";
 import { SiteShell } from "@/components/SiteShell";
 import {
   fetchMemberById,
+  isEmoticonAccessActive,
   isEmoticonOnlyPaid,
   isMemberSubscriptionActive,
 } from "@/lib/members-billing";
@@ -46,6 +47,7 @@ export default async function EmoticonsPage({ searchParams }: Props) {
   const member = parent ? await fetchMemberById(parent.id) : null;
   const videoSubscribed = isMemberSubscriptionActive(member);
   const emoticonPaid = !videoSubscribed && isEmoticonOnlyPaid(member);
+  const canUseEmoticons = isEmoticonAccessActive(member);
   const checkoutReady = isEmoticonCheckoutConfigured();
   const monthlyLabel = `${EMOTICON_MONTHLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
   const yearlyLabel = `${EMOTICON_YEARLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
@@ -88,7 +90,7 @@ export default async function EmoticonsPage({ searchParams }: Props) {
         />
       </section>
 
-      <PublicEmoticonGallery />
+      <PublicEmoticonGallery canUse={canUseEmoticons} />
 
       <Link className="btn btn-soft btn-wide" href="/">
         거실로 돌아가기
