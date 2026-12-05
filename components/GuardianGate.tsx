@@ -10,6 +10,8 @@ export function GuardianGate({
   onCancel,
   onConfirm,
   confirmLabel = "보호자 확인 · 계속",
+  cancelLabel = "취소",
+  eyebrow = "보호자 확인",
 }: {
   open: boolean;
   title: string;
@@ -17,6 +19,8 @@ export function GuardianGate({
   onCancel: () => void;
   onConfirm: () => void;
   confirmLabel?: string;
+  cancelLabel?: string;
+  eyebrow?: string;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -37,14 +41,14 @@ export function GuardianGate({
       aria-labelledby="guardian-title"
     >
       <div className="guardian-card">
-        <p className="eyebrow">보호자 확인</p>
+        <p className="eyebrow">{eyebrow}</p>
         <h2 id="guardian-title" className="section-title">
           {title}
         </h2>
         <div className="guardian-body">{children}</div>
         <div className="guardian-actions">
           <button type="button" className="btn btn-soft" onClick={onCancel}>
-            취소
+            {cancelLabel}
           </button>
           <button
             type="button"

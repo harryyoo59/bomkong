@@ -6,6 +6,7 @@ import {
   isMemberSubscriptionActive,
 } from "@/lib/members-billing";
 import { getParentSession } from "@/lib/parent-auth-server";
+import { requireParentPage } from "@/lib/require-parent-page";
 import {
   isStripeCheckoutConfigured,
   STRIPE_MONTHLY_DISPLAY_KRW,
@@ -40,6 +41,7 @@ async function findWatchZeroGuideId(): Promise<string | null> {
 }
 
 export default async function SubscribePage({ searchParams }: Props) {
+  await requireParentPage("/subscribe");
   const params = (await searchParams) ?? {};
   const pay = typeof params.pay === "string" ? params.pay : null;
   const tasteWatchId = await findWatchZeroGuideId();

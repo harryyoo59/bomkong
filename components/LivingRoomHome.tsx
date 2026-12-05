@@ -16,7 +16,10 @@ import { GuardianGate } from "@/components/GuardianGate";
 import { ParentLobbyAuthButton } from "@/components/ParentLobbyAuthButton";
 import { PLACEHOLDER_VIDEO } from "@/lib/episodes";
 import { getMediaPreview } from "@/lib/media-preview-store";
-import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
+import {
+  createParentAuthBrowserClient,
+  useParentLoggedIn,
+} from "@/lib/parent-auth-browser";
 import {
   YOUTUBE_CHANNEL_BY_LANG,
   buildYoutubePlayQueueUrl,
@@ -65,37 +68,57 @@ type TvScreenMedia =
 const DOOR_KNOCK_GAP_MS = 4000;
 const DOOR_KNOCKS_NEEDED = 5;
 
-export type LivingMenuId = "watch" | "subscribe" | "goods" | "emoticon";
+/** 거실 메뉴·액자·핫스팟으로 들어가는 방 */
+export type LivingMenuId =
+  | "watch"
+  | "subscribe"
+  | "goods"
+  | "comment"
+  | "feedback"
+  | "emoticon";
 
 const MENUS: {
   id: LivingMenuId;
   label: string;
   href: string;
-  needsGuardian: boolean;
+  /** 2·3·4·5·8번: 로그인 안내 후 입장 */
+  needsLogin: boolean;
 }[] = [
   {
     id: "watch",
     label: "영상보기",
     href: "/episodes",
-    needsGuardian: false,
+    needsLogin: false,
   },
   {
     id: "subscribe",
     label: "구독하기",
     href: "/subscribe",
-    needsGuardian: true,
+    needsLogin: true,
   },
   {
     id: "goods",
     label: "상품구매",
     href: "/goods",
-    needsGuardian: true,
+    needsLogin: true,
+  },
+  {
+    id: "comment",
+    label: "댓글 쓰기",
+    href: "/comments",
+    needsLogin: true,
+  },
+  {
+    id: "feedback",
+    label: "관리자에게 의견 보내기",
+    href: "/comments#mailbox",
+    needsLogin: true,
   },
   {
     id: "emoticon",
     label: "이모티콘 구매및 선물하기",
     href: "/emoticons",
-    needsGuardian: true,
+    needsLogin: true,
   },
 ];
 
@@ -260,7 +283,8 @@ export function LivingRoomHome({
   // 스토리 말은 「영상 재생」 누른 뒤에 이어짐 (폰이 자동 말을 막아서)
   const [playing, setPlaying] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [guardianFor, setGuardianFor] = useState<LivingMenuId | null>(null);
+  const [loginGateFor, setLoginGateFor] = useState<LivingMenuId | null>(null);
+  const { ready: authReady, loggedIn } = useParentLoggedIn();
   const [progress, setProgress] = useState<WatchProgress | null>(null);
   const [promptVisible, setPromptVisible] = useState(false);
   const [tvMedia, setTvMedia] = useState<TvScreenMedia>({
@@ -543,10 +567,10 @@ export function LivingRoomHome({
   );
 
   useEffect(() => {
-    if (!playing || reduceMotion || guardianFor) {
+    if (!playing || reduceMotion || loginGateFor) {
       stopStoryVoiceNow();
     }
-  }, [playing, reduceMotion, guardianFor, stopStoryVoiceNow]);
+  }, [playing, reduceMotion, loginGateFor, stopStoryVoiceNow]);
 
   const storyClass = (target: LivingStoryTarget) =>
     storyTarget === target ? " is-story-lit" : "";
@@ -554,8 +578,8 @@ export function LivingRoomHome({
   const goFrame = useCallback(
     (id: LivingMenuId) => {
       const item = menuById(id);
-      if (item.needsGuardian) {
-        setGuardianFor(id);
+      if (item.needsLogin && (!authReady || !loggedIn)) {
+        setLoginGateFor(id);
         return;
       }
       if (id === "watch" && firstWatchHref && !progress) {
@@ -564,7 +588,7 @@ export function LivingRoomHome({
       }
       router.push(item.href);
     },
-    [firstWatchHref, progress, router],
+    [authReady, firstWatchHref, loggedIn, progress, router],
   );
 
   const onResume = () => {
@@ -802,24 +826,26 @@ export function LivingRoomHome({
             })}
           </div>
 
-          <Link
-            href="/comments"
+          <button
+            type="button"
             className={`hotspot hotspot-comment-desk${storyClass("comment")}`}
             aria-label="댓글쓰기"
             title="댓글쓰기"
+            onClick={() => goFrame("comment")}
           >
             <span className="visually-hidden">댓글쓰기</span>
-          </Link>
+          </button>
 
           {/* 서랍장 앞 우편함 → 의견 보내기 */}
-          <Link
-            href="/comments#mailbox"
+          <button
+            type="button"
             className={`hotspot hotspot-mailbox${storyClass("mailbox")}`}
             aria-label="의견 보내기 우편함"
             title="의견 보내기"
+            onClick={() => goFrame("feedback")}
           >
             <span className="visually-hidden">의견 보내기</span>
-          </Link>
+          </button>
 
           {/* 소파 옆 수건 위 로고(영상에 구움) — 떠 있는 그림 없이 투명 클릭만 */}
           <a
@@ -925,27 +951,29 @@ export function LivingRoomHome({
           role="group"
           aria-label="댓글·의견·유튜브"
         >
-          <Link
-            href="/comments"
+          <button
+            type="button"
             className="menu-mini menu-mini-comment"
             aria-label="댓글 쓰기"
+            onClick={() => goFrame("comment")}
           >
             <TileIcon tone="pink" size="sm">
               <IconComment />
             </TileIcon>
             <span className="menu-mini-label">4. 댓글 쓰기</span>
-          </Link>
+          </button>
 
-          <Link
-            href="/comments#mailbox"
+          <button
+            type="button"
             className="menu-mini menu-mini-feedback"
             aria-label="관리자에게 의견 보내기"
+            onClick={() => goFrame("feedback")}
           >
             <TileIcon tone="amber" size="sm">
               <IconFeedback />
             </TileIcon>
             <span className="menu-mini-label">5. 관리자에게 의견 보내기</span>
-          </Link>
+          </button>
 
           <a
             className="menu-mini menu-mini-youtube"
@@ -1012,36 +1040,33 @@ export function LivingRoomHome({
       </nav>
 
       <GuardianGate
-        open={guardianFor !== null}
+        open={loginGateFor !== null}
+        eyebrow="로그인 안내"
         title={
-          guardianFor
-            ? `${menuById(guardianFor).label} · 보호자 확인`
-            : "보호자 확인"
+          loginGateFor
+            ? `${menuById(loginGateFor).label}`
+            : "로그인 안내"
         }
-        onCancel={() => setGuardianFor(null)}
+        confirmLabel="로그인하기"
+        cancelLabel="닫기"
+        onCancel={() => setLoginGateFor(null)}
         onConfirm={() => {
-          if (!guardianFor) return;
-          const href = menuById(guardianFor).href;
-          setGuardianFor(null);
-          router.push(href);
+          if (!loginGateFor) return;
+          const href = menuById(loginGateFor).href;
+          setLoginGateFor(null);
+          router.push(
+            `/parent-login?next=${encodeURIComponent(href)}`,
+          );
         }}
       >
         <p>
-          아이 혼자 구독·구매로 넘어가지 않도록, 보호자가 확인한 뒤에만
-          이어가요.
+          이 방에 들어가려면 로그인이 필요해요. 로그인하지 않으면 입장할 수
+          없어요.
         </p>
-        {guardianFor === "goods" || guardianFor === "emoticon" ? (
-          <p className="muted tiny">
-            {guardianFor === "emoticon"
-              ? "이모티콘을 고른 뒤, 정지 그림은 「복사」, 움직이는 것은 「공유」로 카톡·메시지에 보낼 수 있어요. 결제는 아직 없어요."
-              : "상품 화면에서도 결제가 없으면 상태만 보여 주고, 가짜 결제 완료는 없어요."}
-          </p>
-        ) : (
-          <p className="muted tiny">
-            구독 화면으로 가요. 결제가 준비되면 보호자 확인 뒤 부모 로그인·결제로
-            이어져요. 아직 설정 전이면 「준비 중」으로만 보여요.
-          </p>
-        )}
+        <p className="muted tiny">
+          1번 영상보기, 6·7번 유튜브, 9번 알리기, 10번 제작회사는 로그인 없이
+          갈 수 있어요.
+        </p>
       </GuardianGate>
 
       {shareOpen && typeof document !== "undefined"
