@@ -29,6 +29,7 @@ export function openSmsWithGift(phoneRaw: string, shareUrl: string) {
     : isIos
       ? `sms:&body=${body}`
       : `sms:?body=${body}`;
+  // 거실 9번 「지인에게 알리기」와 같은 방식
   window.location.href = href;
 }
 
