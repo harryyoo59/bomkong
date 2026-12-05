@@ -115,7 +115,7 @@ export function EmoticonCheckoutPanel({
       >
         {busy && plan === "yearly"
           ? "여는 중…"
-          : `연 ${yearlyLabel} · 이모티콘 이용`}
+          : `년 ${yearlyLabel} · 이모티콘 이용`}
       </button>
       {!checkoutReady && !videoSubscribed ? (
         <p className="tiny muted center-text">
@@ -139,7 +139,7 @@ export function EmoticonCheckoutPanel({
         confirmLabel={
           parentLoggedIn
             ? plan === "yearly"
-              ? "보호자 확인 · 연 결제로"
+              ? "보호자 확인 · 년 결제로"
               : "보호자 확인 · 월 결제로"
             : "보호자 확인 · 부모 로그인"
         }
@@ -172,7 +172,7 @@ export function EmoticonCheckoutPanel({
         </p>
         <p className="muted tiny">
           {plan === "yearly"
-            ? `연 ${yearlyLabel} 이용권입니다.`
+            ? `년 ${yearlyLabel} 이용권입니다.`
             : `월 ${monthlyLabel} 이용권입니다.`}{" "}
           정기 구독(영상)과는 별도예요. 원하지 않으면 결제 창에서 취소할 수
           있어요.

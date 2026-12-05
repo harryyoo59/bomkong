@@ -74,7 +74,7 @@ export async function createEmoticonCheckoutAction(
       code: "not_ready",
       message:
         plan === "yearly"
-          ? "연 이용 결제가 아직 준비 중이에요."
+          ? "년 이용 결제가 아직 준비 중이에요."
           : "월 이용 결제가 아직 준비 중이에요.",
     };
   }

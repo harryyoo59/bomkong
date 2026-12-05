@@ -57,7 +57,7 @@ export default async function EmoticonsPage({ searchParams }: Props) {
         <p>
           정기 구독(영상) 중이면 구독 기간 동안 이모티콘은{" "}
           <strong>무료</strong>예요. 구독 없이 이모티콘만 쓰려면 월{" "}
-          {monthlyLabel} 또는 연 {yearlyLabel}이에요.
+          {monthlyLabel} 또는 년 {yearlyLabel}이에요.
         </p>
         {pay === "success" ? (
           <p className="status-box status-box-info tiny" role="status">
