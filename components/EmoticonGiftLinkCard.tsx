@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  clearEmoticonGiftSendIntent,
   openSmsWithGift,
+  readEmoticonGiftSendIntent,
+  sendEmoticonGiftByIntent,
   GIFT_SHARE_TEXT,
 } from "@/lib/emoticon-gift-share-client";
 import { shareSiteViaKakao } from "@/lib/kakao-share";
@@ -12,11 +15,41 @@ type Props = {
   untilLabel: string | null;
 };
 
-/** 결제 직후 · 지인에게 알리기와 같이 문자·카톡으로 선물 링크 보내기 */
+/** 결제 직후 · 앞에서 고른 방식으로 자동 열기 + 9번처럼 다시 보내기 */
 export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [autoTried, setAutoTried] = useState(false);
+  const autoRef = useRef(false);
+
+  useEffect(() => {
+    if (autoRef.current) return;
+    autoRef.current = true;
+    const intent = readEmoticonGiftSendIntent();
+    if (!intent) {
+      setAutoTried(true);
+      setNote("결제가 끝났어요. 아래에서 문자나 카카오톡으로 보내 주세요.");
+      return;
+    }
+    setPhone(intent.phone);
+    void (async () => {
+      try {
+        const msg = await sendEmoticonGiftByIntent(intent, shareUrl);
+        if (msg) setNote(msg);
+        else if (intent.method === "sms") {
+          setNote("문자 보내기 화면을 열었어요. 보내기만 누르면 됩니다.");
+        } else {
+          setNote("카카오톡에서 받을 분을 고르고 보내 주세요.");
+        }
+      } catch {
+        setNote("자동 보내기를 못 했어요. 아래에서 다시 보내 주세요.");
+      } finally {
+        clearEmoticonGiftSendIntent();
+        setAutoTried(true);
+      }
+    })();
+  }, [shareUrl]);
 
   function sendSms() {
     setNote(null);
@@ -49,6 +82,9 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
           받는 분은 로그인 없이
           {untilLabel ? ` ${untilLabel}까지` : " 기간 동안"} 이모티콘을 쓸 수
           있어요.
+          {autoTried
+            ? " 안 열렸으면 아래에서 다시 보내 주세요."
+            : " 앞에서 고른 방법으로 여는 중이에요…"}
         </p>
         <p>폰에 저장된 전화번호나 카카오톡으로보낼수 있어요</p>
         <label className="lobby-share-phone-label">
