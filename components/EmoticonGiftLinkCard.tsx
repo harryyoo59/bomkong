@@ -8,7 +8,8 @@ type Props = {
   untilLabel: string | null;
 };
 
-const GIFT_SHARE_TEXT = "봄이콩이 이모티콘 선물이에요. 로그인 없이 바로 쓸 수 있어요.";
+const GIFT_SHARE_TEXT =
+  "봄이콩이 이모티콘 선물이에요. 로그인 없이 바로 쓸 수 있어요.";
 
 function giftShareMessage(shareUrl: string) {
   return `${GIFT_SHARE_TEXT}\n${shareUrl}`;
@@ -30,7 +31,7 @@ function openSmsWithGift(phoneRaw: string, shareUrl: string) {
   window.location.href = href;
 }
 
-/** 결제 직후 · 지인에게 문자·카톡으로 선물 링크 바로 보내기 */
+/** 결제 직후 · 지인 알리기와 같이 문자·카톡으로 바로 보내기 */
 export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState<string | null>(null);
@@ -42,18 +43,18 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
   }
 
   return (
-    <div className="status-box status-box-info" role="status">
-      <p className="status-title">선물 보낼 준비가 됐어요</p>
-      <p className="tiny">
-        받는 분은 로그인 없이
-        {untilLabel ? ` ${untilLabel}까지` : " 기간 동안"} 이모티콘을 쓸 수
-        있어요. 아래에서 바로 보내 주세요.
-      </p>
-      <div className="admin-form" style={{ marginTop: 10 }}>
-        <label htmlFor="emoticon-gift-share-phone">
-          전화번호 (선택)
+    <div className="guardian-card lobby-share-card" style={{ marginTop: 12 }}>
+      <p className="eyebrow">선물 보내기</p>
+      <h2 className="section-title">누구에게 보낼까요?</h2>
+      <div className="guardian-body">
+        <p>
+          받는 분은 로그인 없이
+          {untilLabel ? ` ${untilLabel}까지` : " 기간 동안"} 이모티콘을 쓸 수
+          있어요. 폰에 저장된 번호나 카카오톡으로 보낼 수 있어요.
+        </p>
+        <label className="lobby-share-phone-label">
+          새로운 전화 번호
           <input
-            id="emoticon-gift-share-phone"
             className="lobby-share-phone-input"
             type="tel"
             inputMode="tel"
@@ -66,21 +67,18 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
             }}
           />
         </label>
+        {note ? (
+          <p className="muted tiny" role="status">
+            {note}
+          </p>
+        ) : (
+          <p className="muted tiny">
+            「카카오톡으로」를 누르면 카톡에서 지인을 고를 수 있어요. 「문자로」는
+            번호를 넣거나, 비워 두고 문자 앱에서 고를 수 있어요.
+          </p>
+        )}
       </div>
-      {note ? (
-        <p className="muted tiny" role="status">
-          {note}
-        </p>
-      ) : (
-        <p className="muted tiny">
-          「카카오톡으로」또는 번호를 넣고 「문자로」를 눌러 주세요. 번호 없이도
-          문자 앱은 열립니다.
-        </p>
-      )}
-      <div
-        className="guardian-actions lobby-share-actions"
-        style={{ marginTop: 10 }}
-      >
+      <div className="guardian-actions lobby-share-actions">
         <button
           type="button"
           className="btn btn-primary"

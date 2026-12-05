@@ -33,6 +33,7 @@ type Props = {
     pay?: string;
     session_id?: string;
     gift?: string;
+    gt?: string;
   }>;
 };
 
@@ -104,6 +105,8 @@ export default async function EmoticonsPage({ searchParams }: Props) {
   const giftParam = typeof params.gift === "string" ? params.gift : null;
   const sessionId =
     typeof params.session_id === "string" ? params.session_id : null;
+  const giftTokenParam =
+    typeof params.gt === "string" ? params.gt.trim() : "";
 
   const parent = await getParentSession();
   const giftAccess = await getActiveEmoticonGiftAccess();
@@ -124,10 +127,20 @@ export default async function EmoticonsPage({ searchParams }: Props) {
   const yearlyLabel = `${EMOTICON_YEARLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
   const isGiftGuest = Boolean(giftAccess) && !parent;
 
-  const giftShare =
-    pay === "gift_success" && sessionId && parent
-      ? await resolveGiftShareFromSession(sessionId)
-      : null;
+  // 결제 직후 보내기 칸: 주소에 실린 선물 토큰으로 바로 띄우고, 있으면 결제 정보로 기간도 맞춤
+  let giftShare: { url: string; untilLabel: string | null } | null = null;
+  if (pay === "gift_success" && parent) {
+    if (giftTokenParam.length >= 16) {
+      giftShare = {
+        url: emoticonGiftShareUrl(giftTokenParam),
+        untilLabel: null,
+      };
+    }
+    if (sessionId) {
+      const resolved = await resolveGiftShareFromSession(sessionId);
+      if (resolved) giftShare = resolved;
+    }
+  }
 
   return (
     <SiteShell title="이모티콘">

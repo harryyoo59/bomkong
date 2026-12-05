@@ -66,8 +66,9 @@ export function EmoticonGiftPanel({
       <p className="eyebrow">선물하기</p>
       <h2 className="section-title">친구에게 선물</h2>
       <p className="tiny muted">
-        결제하면 바로 <strong>문자·카카오톡</strong>으로 보낼 수 있어요. 받는
-        분은 로그인 없이 그 기간 동안 이모티콘을 쓸 수 있어요.
+        결제 다음 화면에 <strong>누구에게 보낼까요?</strong>가 나와요. 거기서
+        문자·카카오톡으로 바로 보내요. 받는 분은 로그인 없이 그 기간 동안
+        이모티콘을 쓸 수 있어요.
       </p>
       <button
         type="button"
