@@ -5,12 +5,14 @@ import { WatchYoutubeCapture } from "@/components/WatchYoutubeCapture";
 import {
   buildYoutubePlayQueueUrl,
   hasPlayableYoutubeUrl,
+  isWatchGuestAllowed,
   isWatchSubscribeGuide,
   openYoutubePlayQueue,
   syncWatchMediaWithServer,
   watchSlotLabel,
   type WatchItem,
 } from "@/lib/watch-media";
+import { useParentLoggedIn } from "@/lib/parent-auth-browser";
 import Link from "next/link";
 import {
   orderWatchItemsForResume,
@@ -23,6 +25,7 @@ export function WatchLobbyList() {
   const [resumeId, setResumeId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const resumeRowRef = useRef<HTMLLIElement | null>(null);
+  const { ready: authReady, loggedIn } = useParentLoggedIn();
 
   useEffect(() => {
     let cancelled = false;
@@ -80,15 +83,22 @@ export function WatchLobbyList() {
       <ul className="ep-list" aria-label="영상 목록">
         {ordered.map(({ item, isResume }) => {
           const isGuide = isWatchSubscribeGuide(item);
-          const queueUrl = buildYoutubePlayQueueUrl(items, item.id);
+          const guestOk = isWatchGuestAllowed(item);
+          const needsLogin = authReady && !loggedIn && !guestOk;
+          const queueUrl = needsLogin
+            ? null
+            : buildYoutubePlayQueueUrl(items, item.id, { loggedIn });
           const canPlay = Boolean(
             queueUrl && hasPlayableYoutubeUrl(item.youtubeUrl),
           );
           const slot = watchSlotLabel(item);
+          const loginNext = `/parent-login?next=${encodeURIComponent(
+            `/watch/${encodeURIComponent(item.id)}`,
+          )}`;
           return (
             <li
               key={item.id}
-              className={`ep-row${isResume ? " is-resume" : ""}${isGuide ? " is-subscribe-guide" : ""}`}
+              className={`ep-row${isResume ? " is-resume" : ""}${isGuide ? " is-subscribe-guide" : ""}${needsLogin ? " is-login-locked" : ""}`}
               ref={isResume ? resumeRowRef : undefined}
             >
               <div className="ep-meta">
@@ -100,26 +110,39 @@ export function WatchLobbyList() {
                       <span className="badge badge-resume">이어볼 영상</span>
                     </span>
                   ) : (
-                    <span className="badge badge-free">
-                      {isGuide
-                        ? "고정"
-                        : item.lang === "en"
-                          ? "영어"
-                          : "한국어"}
+                    <span
+                      className={`badge ${needsLogin ? "badge-locked" : "badge-free"}`}
+                    >
+                      {needsLogin
+                        ? "로그인"
+                        : isGuide
+                          ? "고정"
+                          : item.lang === "en"
+                            ? "영어"
+                            : "한국어"}
                     </span>
                   )}
                 </div>
                 <strong className="ep-title" title={item.title}>
                   {item.title}
                 </strong>
-                {!canPlay && !isGuide ? (
+                {needsLogin ? (
+                  <p className="muted tiny" role="status">
+                    43번·안내 영상까지는 로그인 없이 볼 수 있어요. 이 편부터는
+                    로그인이 필요해요.
+                  </p>
+                ) : !canPlay && !isGuide ? (
                   <p className="muted tiny" role="status">
                     유튜브 주소 없음
                   </p>
                 ) : null}
               </div>
               <div className="ep-actions">
-                {canPlay && queueUrl ? (
+                {needsLogin ? (
+                  <Link className="btn btn-primary" href={loginNext}>
+                    로그인 후 보기
+                  </Link>
+                ) : canPlay && queueUrl ? (
                   <a
                     className="btn btn-primary"
                     href={queueUrl}
@@ -148,7 +171,9 @@ export function WatchLobbyList() {
                     유튜브 주소 없음
                   </span>
                 )}
-                <WatchYoutubeCapture youtubeUrl={item.youtubeUrl} />
+                {!needsLogin ? (
+                  <WatchYoutubeCapture youtubeUrl={item.youtubeUrl} />
+                ) : null}
               </div>
             </li>
           );
@@ -156,6 +181,7 @@ export function WatchLobbyList() {
       </ul>
       <p className="muted tiny" role="note">
         유튜브에서 「다음 동영상 자동재생」을 켜 두면 다음 편도 이어서 나와요.
+        로그인 없이 볼 때는 43번과 안내 영상까지만 이어져요.
       </p>
     </>
   );

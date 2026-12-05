@@ -16,11 +16,13 @@ import { GuardianGate } from "@/components/GuardianGate";
 import { ParentLobbyAuthButton } from "@/components/ParentLobbyAuthButton";
 import { PLACEHOLDER_VIDEO } from "@/lib/episodes";
 import { getMediaPreview } from "@/lib/media-preview-store";
+import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
 import {
   YOUTUBE_CHANNEL_BY_LANG,
   buildYoutubePlayQueueUrl,
   extractYoutubeVideoId,
   getWatchItemById,
+  isWatchGuestAllowed,
   openYoutubePlayQueue,
   readWatchMediaStore,
   syncWatchMediaWithServer,
@@ -569,15 +571,31 @@ export function LivingRoomHome({
     if (!progress) return;
     const watchItem = getWatchItemById(progress.episodeId);
     if (watchItem) {
-      // 유튜브에서 큰 화면·조회수 · 다음 편까지 이어서
-      const queueUrl = buildYoutubePlayQueueUrl(
-        readWatchMediaStore().items,
-        watchItem.id,
-      );
-      if (queueUrl) {
-        openYoutubePlayQueue(queueUrl);
-        return;
-      }
+      void (async () => {
+        const supabase = createParentAuthBrowserClient();
+        const { data } = await supabase.auth.getSession();
+        const loggedIn = Boolean(data.session?.user);
+        if (!loggedIn && !isWatchGuestAllowed(watchItem)) {
+          router.push(
+            `/parent-login?next=${encodeURIComponent(
+              `/watch/${encodeURIComponent(watchItem.id)}`,
+            )}`,
+          );
+          return;
+        }
+        // 유튜브에서 큰 화면·조회수 · 다음 편까지 이어서 (손님은 안내까지)
+        const queueUrl = buildYoutubePlayQueueUrl(
+          readWatchMediaStore().items,
+          watchItem.id,
+          { loggedIn },
+        );
+        if (queueUrl) {
+          openYoutubePlayQueue(queueUrl);
+          return;
+        }
+        router.push(watchHref(progress, true));
+      })();
+      return;
     }
     router.push(watchHref(progress, true));
   };

@@ -78,6 +78,24 @@ export function isWatchSubscribeGuide(
   );
 }
 
+/**
+ * 로그인 없이 볼 수 있는 칸:
+ * 1~43번 + 43번 뒤 「정기 구독 안내」. 44번부터는 부모 로그인 필요.
+ */
+export function isWatchGuestAllowed(
+  item: Pick<WatchItem, "id" | "title" | "episodeNumber">,
+): boolean {
+  if (isWatchSubscribeGuide(item)) return true;
+  const n = Number(item.episodeNumber);
+  if (!Number.isFinite(n)) return false;
+  return n <= WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE;
+}
+
+export type WatchPlayQueueOptions = {
+  /** true면 44번 이후도 이어서. false/없음이면 손님(안내까지만) */
+  loggedIn?: boolean;
+};
+
 /** 화면·목록에 쓸 자리 이름 예: 1-ko, 2-en · 구독 안내는 번호 없음 */
 export function watchSlotLabel(
   item: Pick<WatchItem, "id" | "title" | "episodeNumber" | "lang">,
@@ -299,22 +317,39 @@ export function watchYoutubeThumbUrl(youtubeUrl: string): string | null {
  * 1-ko → 1-en → 2-ko … → 43 뒤 「정기 구독 안내」→ 44 …
  * (주소 없는 칸은 건너뜀. 안내에 유튜브가 있으면 넣고 이어서 44번)
  * 안내 주소가 아직 없으면 그 앞에서 끊어서 44로 바로 넘어가지 않음.
+ * 손님(loggedIn=false)은 안내까지만 넣고 44부터는 넣지 않음.
  */
 export function collectPlayableYoutubeIdsFrom(
   items: WatchItem[],
   startId: string,
+  options?: WatchPlayQueueOptions,
 ): string[] {
+  const loggedIn = Boolean(options?.loggedIn);
   const ordered = sortWatchItemsForPlay(items);
   const start = ordered.findIndex((it) => it.id === startId);
   if (start < 0) return [];
 
+  const startItem = ordered[start];
+  if (!loggedIn && startItem && !isWatchGuestAllowed(startItem)) {
+    return [];
+  }
+
   const ids: string[] = [];
-  for (let offset = 0; offset < ordered.length; offset += 1) {
-    const it = ordered[(start + offset) % ordered.length];
+  const limit = loggedIn ? ordered.length : ordered.length - start;
+  for (let offset = 0; offset < limit; offset += 1) {
+    const index = loggedIn
+      ? (start + offset) % ordered.length
+      : start + offset;
+    if (index >= ordered.length) break;
+    const it = ordered[index];
+    if (!loggedIn && !isWatchGuestAllowed(it)) {
+      break;
+    }
     if (isWatchSubscribeGuide(it)) {
       const guideId = extractYoutubeVideoId(it.youtubeUrl);
       if (guideId) {
         ids.push(guideId);
+        if (!loggedIn) break;
         continue;
       }
       // 안내 유튜브가 없으면 43 다음 44로 바로 넘기지 않음
@@ -331,12 +366,14 @@ export function collectPlayableYoutubeIdsFrom(
  * 유튜브에서 지금 편부터 순서대로 이어서 보는 주소.
  * 조회수·큰 화면용으로 유튜브를 열 때 씀.
  * (유튜브 「다음 동영상 자동재생」이 켜져 있어야 다음 편이 이어짐)
+ * 손님은 안내 영상까지만 이어짐.
  */
 export function buildYoutubePlayQueueUrl(
   items: WatchItem[],
   startId: string,
+  options?: WatchPlayQueueOptions,
 ): string | null {
-  const ids = collectPlayableYoutubeIdsFrom(items, startId);
+  const ids = collectPlayableYoutubeIdsFrom(items, startId, options);
   if (ids.length === 0) return null;
   if (ids.length === 1) {
     return `https://www.youtube.com/watch?v=${ids[0]}`;
