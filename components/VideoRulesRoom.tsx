@@ -446,7 +446,7 @@ export function VideoRulesRoom() {
     if (isEnglish) {
       if (
         typeof window !== "undefined" &&
-        !window.confirm("영어 버전 글을 비울까요?")
+        !window.confirm("의상 지정 글을 비울까요?")
       ) {
         return;
       }
@@ -459,7 +459,7 @@ export function VideoRulesRoom() {
       setEditing(false);
       setSyncMessage(
         published.ok
-          ? "영어 버전 글을 비웠고, 다른 기기에도 맞춰 두었어요."
+          ? "의상 지정 글을 비웠고, 다른 기기에도 맞춰 두었어요."
           : `이 기기는 비웠어요. ${published.message}`,
       );
       return;
@@ -520,7 +520,7 @@ export function VideoRulesRoom() {
         : isChecklist
           ? "아직 체크리스트 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
           : isEnglish
-            ? "아직 영어 버전 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
+            ? "아직 의상 지정 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
             : "아직 쿠키영상 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요.";
     const okMsg = isAdmin
       ? "관리자용 규칙을 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
@@ -529,7 +529,7 @@ export function VideoRulesRoom() {
         : isChecklist
           ? "체크리스트를 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
           : isEnglish
-            ? "영어 버전 글을 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
+            ? "의상 지정 글을 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
             : "쿠키영상 글을 복사했어요. 필요한 곳에 붙여 넣으면 돼요.";
     if (!raw) {
       setCopyMessage(emptyMsg);
@@ -565,7 +565,7 @@ export function VideoRulesRoom() {
       : isChecklist
         ? "체크리스트 고치기"
         : isEnglish
-          ? "영어 버전 고치기"
+          ? "의상 지정 고치기"
           : "쿠키영상 고치기";
 
   return (
@@ -618,7 +618,7 @@ export function VideoRulesRoom() {
           className={`btn ${isEnglish ? "btn-primary" : "btn-soft"}`}
           onClick={() => setAudience("english")}
         >
-          영어 버전
+          의상 지정
         </button>
         <button
           type="button"
