@@ -21,7 +21,7 @@ type Props = {
 
 type Step = "pick_friend" | "pick_plan";
 
-/** 이모티콘 선물 — 9번처럼 문자·카톡 칸 먼저 → 그다음 결제 → 결제 후 앱 열림 */
+/** 무조건: 지인(문자·카톡) 먼저 → 그다음 결제 → 결제 후 앱 열림 */
 export function EmoticonGiftPanel({
   checkoutReady,
   parentLoggedIn,
@@ -53,7 +53,7 @@ export function EmoticonGiftPanel({
       return;
     }
     if (!method) {
-      setMessage("문자·카카오톡 중 먼저 골라 주세요.");
+      setMessage("문자·카카오톡을 먼저 골라 주세요.");
       setStep("pick_friend");
       return;
     }
@@ -93,7 +93,7 @@ export function EmoticonGiftPanel({
 
       {step === "pick_friend" ? (
         <div className="guardian-card lobby-share-card" style={{ marginTop: 8 }}>
-          <p className="eyebrow">지인에게 알리기</p>
+          <p className="eyebrow">1. 지인에게 알리기</p>
           <h3 id="emoticon-gift-share-title" className="section-title">
             어떻게 보낼까요?
           </h3>
@@ -116,8 +116,9 @@ export function EmoticonGiftPanel({
               />
             </label>
             <p className="muted tiny">
-              「카카오톡으로」또는 번호를 넣고 「문자로」를 눌러 주세요. 고르면
-              다음에서 결제해요. 결제 후 문자·카톡이 열려요.
+              「문자로」또는 「카카오톡으로」를 먼저 골라 주세요. 고르면{" "}
+              <strong>다음에서 결제</strong>해요. 결제 끝나면 문자·카톡이
+              열려요.
             </p>
           </div>
           <div className="guardian-actions lobby-share-actions">
@@ -140,10 +141,12 @@ export function EmoticonGiftPanel({
           </div>
         </div>
       ) : (
-        <>
+        <div style={{ marginTop: 8 }}>
+          <p className="eyebrow">2. 결제</p>
           <p className="tiny muted">
-            {method === "kakao" ? "카카오톡으로" : "문자로"} 보낼게요. 이제{" "}
-            <strong>결제</strong>만 하면, 결제 후 문자·카톡이 열려요.
+            {method === "kakao" ? "카카오톡으로" : "문자로"} 보낼게요. 아래
+            금액을 누르면 결제하고, <strong>결제 직후</strong>{" "}
+            {method === "kakao" ? "카카오톡" : "문자"}이 열려요.
           </p>
           <div className="guardian-actions lobby-share-actions">
             <button
@@ -173,9 +176,9 @@ export function EmoticonGiftPanel({
               setMessage(null);
             }}
           >
-            지인 보내는 방법 다시 고르기
+            ← 지인 보내는 방법 다시 고르기
           </button>
-        </>
+        </div>
       )}
 
       {!checkoutReady ? (
@@ -234,8 +237,7 @@ export function EmoticonGiftPanel({
           {plan === "yearly"
             ? `년 ${yearlyLabel} 선물 결제입니다.`
             : `월 ${monthlyLabel} 선물 결제입니다.`}{" "}
-          결제 후 {method === "kakao" ? "카카오톡" : "문자"}에서 지인을 골라
-          보내요.
+          결제 후 {method === "kakao" ? "카카오톡" : "문자"}이 열려요.
         </p>
       </GuardianGate>
     </div>
