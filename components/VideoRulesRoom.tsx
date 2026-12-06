@@ -511,22 +511,26 @@ export function VideoRulesRoom() {
   }
 
   async function onCopySide() {
-    if (copyBusy || !isSideDoc) return;
+    if (copyBusy || !(isAdmin || isSideDoc)) return;
     const raw = text.trim();
-    const emptyMsg = isAi
-      ? "아직 AI용 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
-      : isChecklist
-        ? "아직 체크리스트 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
-        : isEnglish
-          ? "아직 영어 버전 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
-          : "아직 쿠키영상 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요.";
-    const okMsg = isAi
-      ? "AI용 규칙을 복사했어요. AI 채팅에 붙여 넣으면 돼요."
-      : isChecklist
-        ? "체크리스트를 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
-        : isEnglish
-          ? "영어 버전 글을 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
-          : "쿠키영상 글을 복사했어요. 필요한 곳에 붙여 넣으면 돼요.";
+    const emptyMsg = isAdmin
+      ? "아직 관리자용 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
+      : isAi
+        ? "아직 AI용 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
+        : isChecklist
+          ? "아직 체크리스트 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
+          : isEnglish
+            ? "아직 영어 버전 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요."
+            : "아직 쿠키영상 글이 없어요. 먼저 「글 고치기」로 붙여 넣어요.";
+    const okMsg = isAdmin
+      ? "관리자용 규칙을 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
+      : isAi
+        ? "AI용 규칙을 복사했어요. AI 채팅에 붙여 넣으면 돼요."
+        : isChecklist
+          ? "체크리스트를 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
+          : isEnglish
+            ? "영어 버전 글을 복사했어요. 필요한 곳에 붙여 넣으면 돼요."
+            : "쿠키영상 글을 복사했어요. 필요한 곳에 붙여 넣으면 돼요.";
     if (!raw) {
       setCopyMessage(emptyMsg);
       return;
@@ -656,7 +660,7 @@ export function VideoRulesRoom() {
               글 고치기
             </button>
           )}
-          {isSideDoc ? (
+          {isAdmin || isSideDoc ? (
             <button
               type="button"
               className="btn btn-soft"
@@ -666,18 +670,20 @@ export function VideoRulesRoom() {
               {copyBusy ? "복사 중…" : "복사하기"}
             </button>
           ) : null}
-          <button
-            type="button"
-            className="btn btn-soft"
-            onClick={() => void onReset()}
-            disabled={!ready || syncBusy}
-          >
-            {isAdmin ? "처음 확정본으로" : "비우기"}
-          </button>
+          {!isAdmin ? (
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={() => void onReset()}
+              disabled={!ready || syncBusy}
+            >
+              비우기
+            </button>
+          ) : null}
         </div>
       </div>
 
-      {copyMessage && isSideDoc ? (
+      {copyMessage && (isAdmin || isSideDoc) ? (
         <p className="form-msg">{copyMessage}</p>
       ) : null}
 
