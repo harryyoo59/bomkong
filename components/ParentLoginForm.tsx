@@ -161,7 +161,10 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         이메일과 비밀번호로 바로 들어와요. 구글·애플은 당분간 나중에 켤게요.
       </p>
 
-      <div className="vault-nav-row" style={{ marginBottom: "0.75rem" }}>
+      <div
+        className="vault-nav-row parent-auth-mode"
+        style={{ marginBottom: "0.75rem" }}
+      >
         <button
           type="button"
           className={`btn btn-soft${mode === "login" ? " is-active" : ""}`}

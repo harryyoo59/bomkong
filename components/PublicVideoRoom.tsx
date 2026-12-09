@@ -217,7 +217,7 @@ export function PublicVideoRoom() {
                   <span className="pair-chip">공개함</span>
                   <button
                     type="button"
-                    className="btn btn-soft"
+                    className="btn btn-danger"
                     onClick={() => onRemove(item.id)}
                   >
                     목록에서 빼기

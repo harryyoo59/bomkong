@@ -586,7 +586,7 @@ export function LogoManageRoom() {
                     {!item.builtIn ? (
                       <button
                         type="button"
-                        className="btn btn-soft btn-wide"
+                        className="btn btn-danger btn-wide"
                         onClick={() => void onRemove(item.id)}
                       >
                         목록에서 빼기

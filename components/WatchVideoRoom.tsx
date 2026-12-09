@@ -758,7 +758,7 @@ export function WatchVideoRoom() {
                     <span className="pair-chip pair-ok">{slot}</span>
                     <button
                       type="button"
-                      className="btn btn-soft"
+                      className="btn btn-danger"
                       onClick={() => onRemove(item.id)}
                     >
                       목록에서 빼기
