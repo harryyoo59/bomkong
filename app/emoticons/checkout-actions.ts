@@ -3,10 +3,13 @@
 import { getParentSession } from "@/lib/parent-auth-server";
 import { getSiteOrigin } from "@/lib/parent-auth";
 import {
+  applyEmoticonGiftBilling,
   createEmoticonGiftRecord,
+  emoticonGiftShareUrl,
   makeEmoticonGiftIds,
 } from "@/lib/emoticon-gifts";
 import {
+  getBillingAppSecret,
   getStripeEmoticonMonthlyPriceId,
   getStripeEmoticonYearlyPriceId,
   getStripeSecretKeyIssue,
@@ -27,6 +30,24 @@ export type EmoticonGiftCheckoutResult =
       code: "not_ready" | "need_login" | "error";
       message: string;
     };
+
+export type EmoticonGiftDirectResult =
+  | { ok: true; token: string; shareUrl: string; paidUntil: string }
+  | {
+      ok: false;
+      code: "not_ready" | "need_login" | "error";
+      message: string;
+    };
+
+function giftPaidUntilIso(plan: EmoticonPlan): string {
+  const until = new Date();
+  if (plan === "yearly") {
+    until.setFullYear(until.getFullYear() + 1);
+  } else {
+    until.setMonth(until.getMonth() + 1);
+  }
+  return until.toISOString();
+}
 
 function secretKeyIssueMessage(
   issue: NonNullable<ReturnType<typeof getStripeSecretKeyIssue>>,
@@ -248,4 +269,60 @@ export async function createEmoticonGiftCheckoutAction(
       message: "결제 창을 열지 못했어요. 잠시 후 다시 해 주세요.",
     };
   }
+}
+
+/**
+ * 이모티콘 선물 · 결제 없이 바로 링크 발급
+ * (지인 알리기 경로·기간 조건은 같고, 스트라이프만 안 탐)
+ */
+export async function createEmoticonGiftDirectAction(
+  plan: EmoticonPlan,
+): Promise<EmoticonGiftDirectResult> {
+  if (!getBillingAppSecret()) {
+    return {
+      ok: false,
+      code: "not_ready",
+      message: "선물 보내기 준비가 아직 안 됐어요. 잠시 후 다시 해 주세요.",
+    };
+  }
+
+  const user = await getParentSession();
+  if (!user) {
+    return {
+      ok: false,
+      code: "need_login",
+      message: "부모 로그인 후 선물할 수 있어요.",
+    };
+  }
+
+  const { id: giftId, token } = makeEmoticonGiftIds();
+  const paidUntil = giftPaidUntilIso(plan);
+
+  try {
+    await createEmoticonGiftRecord({
+      id: giftId,
+      token,
+      gifterMemberId: user.id,
+      plan,
+    });
+    await applyEmoticonGiftBilling({
+      giftId,
+      billingStatus: "paid",
+      paidUntil,
+    });
+  } catch (err) {
+    console.error("createEmoticonGiftDirectAction", err);
+    return {
+      ok: false,
+      code: "error",
+      message: "선물 준비를 못 했어요. 잠시 후 다시 해 주세요.",
+    };
+  }
+
+  return {
+    ok: true,
+    token,
+    shareUrl: emoticonGiftShareUrl(token),
+    paidUntil,
+  };
 }

@@ -35,7 +35,7 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
     if (!intent) {
       setAutoTried(true);
       setNote(
-        "결제가 끝났어요. 아래에서 보내기를 눌러 지인에게 선물 주소를 전해 주세요.",
+        "선물이 준비됐어요. 아래에서 보내기를 눌러 지인에게 선물 주소를 전해 주세요.",
       );
       return;
     }
@@ -47,16 +47,16 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
         if (msg) setNote(msg);
         else if (intent.method === "sms") {
           setNote(
-            "결제가 끝났어요. 문자 보내기 화면을 열었어요. 지인을 고르고 보내기만 누르면 됩니다.",
+            "선물이 준비됐어요. 문자 보내기 화면을 열었어요. 지인을 고르고 보내기만 누르면 됩니다.",
           );
         } else {
           setNote(
-            "결제가 끝났어요. 카카오톡을 열었어요. 받을 분을 고르고 보내 주세요.",
+            "선물이 준비됐어요. 카카오톡을 열었어요. 받을 분을 고르고 보내 주세요.",
           );
         }
       } catch {
         setNote(
-          "결제는 끝났어요. 아래 「다시 열기」를 눌러 지인에게 보내 주세요.",
+          "선물은 준비됐어요. 아래 「다시 열기」를 눌러 지인에게 보내 주세요.",
         );
       } finally {
         clearEmoticonGiftSendIntent();
@@ -90,7 +90,7 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
 
   return (
     <div className="guardian-card lobby-share-card" style={{ marginTop: 12 }}>
-      <p className="eyebrow">결제 완료</p>
+      <p className="eyebrow">선물 준비 완료</p>
       <h2 className="section-title">
         {methodLabel
           ? `${methodLabel}으로 보내는 중`
