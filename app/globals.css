@@ -1280,6 +1280,17 @@ label.form-row textarea {
   pointer-events: none;
 }
 
+.public-emoticon-thumb video {
+  width: 96px;
+  height: 96px;
+  max-width: 96px;
+  max-height: 96px;
+  object-fit: contain;
+  display: block;
+  background: #111;
+  pointer-events: none;
+}
+
 .public-emoticon-dialog-media {
   background:
     linear-gradient(45deg, #eceff3 25%, transparent 25%) 0 0 / 16px 16px,

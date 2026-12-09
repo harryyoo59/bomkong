@@ -5,6 +5,7 @@ import {
   fetchEmoticonsFromServer,
   incrementEmoticonCopyCountOnServer,
 } from "@/lib/emoticons-server";
+import { fetchAllCharacterVideosFromServer } from "@/lib/character-photos-server";
 import {
   fetchMemberById,
   isEmoticonAccessActive,
@@ -59,6 +60,39 @@ export async function listPublicEmoticonsAction(
         err instanceof Error
           ? err.message
           : "이모티콘 목록을 불러오지 못했어요.",
+    };
+  }
+}
+
+/**
+ * 손님용: 관리자실 봄이·콩이·둘이 동영상 전부
+ * (로비 이모티콘방 「동영상」 칸 · 이름은 나중에 맞춤)
+ */
+export async function listPublicCharacterVideosAction(): Promise<
+  | { ok: true; items: EmoticonItem[]; count: number; canUse: boolean }
+  | { ok: false; message: string }
+> {
+  const access = await assertEmoticonUseAllowed();
+  const canUse = access.ok;
+  try {
+    const videos = await fetchAllCharacterVideosFromServer();
+    const items: EmoticonItem[] = videos.map((row) => ({
+      id: row.id,
+      name: row.name || "",
+      note: row.note || "",
+      addedAt: row.addedAt,
+      publicUrl: row.publicUrl,
+      storagePath: row.storagePath,
+      mimeType: row.mimeType || "video/mp4",
+    }));
+    return { ok: true, items, count: items.length, canUse };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "동영상 목록을 불러오지 못했어요.",
     };
   }
 }
