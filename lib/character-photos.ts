@@ -260,10 +260,21 @@ export function mergeCharacterPhotoLists(
 /** 폰에서 온 긴 숫자 파일 이름 (예: 1000006300.png) */
 export function isPhoneDumpFileName(name: string): boolean {
   const bare = (name || "").trim().split(/[?#]/)[0] || "";
-  // 이미 봄23처럼 붙인 이름은 제외
-  if (/^[봄콩]\s*0*\d+$/.test(bare)) return false;
+  const stem = bare.replace(/\.[a-z0-9.…]+$/i, "");
+  // 이미 봄23 · 콩12 · 봄콩01처럼 붙인 이름은 제외
+  if (/^(봄콩|[봄콩])\s*0*\d+$/.test(stem)) return false;
   // 1000006300 / 1000006300.png / 잘린 표시 1000006300.p…
   return /^\d{7,}(\.[a-z0-9.…]*)?$/i.test(bare);
+}
+
+/** 보관함별 일련번호 앞글자 (봄01 · 콩01 · 봄콩01) */
+export function characterSequencePrefix(
+  shelf: CharacterShelf,
+): string | null {
+  if (shelf === "bomi") return "봄";
+  if (shelf === "kongi") return "콩";
+  if (shelf === "duo") return "봄콩";
+  return null;
 }
 
 /** 이미 쓰인 봄/콩 번호 모음 */

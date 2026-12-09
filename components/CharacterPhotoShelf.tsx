@@ -19,6 +19,7 @@ import {
   characterMediaKind,
   characterMediaKindLabel,
   characterPhotoRoomKey,
+  characterSequencePrefix,
   characterShelfLabel,
   filterCharacterItemsByMediaKind,
   formatCharacterSequenceName,
@@ -262,11 +263,12 @@ export function CharacterPhotoShelf({
     let cancelled = false;
 
     async function boot() {
+      const seqPrefix = characterSequencePrefix(shelf);
       const localAll = readCharacterPhotoStore(shelf).items;
       let local = filterCharacterItemsByMediaKind(localAll, mediaKind);
-      if (shelf === "bomi") {
-        // 보관함 전체 기준으로 빈 번호(26~)부터 긴 숫자 이름을 붙임
-        const localRenamed = renamePhoneDumpNames(localAll, "봄");
+      if (seqPrefix === "봄" || seqPrefix === "봄콩") {
+        // 보관함 전체 기준으로 빈 번호부터 긴 숫자 이름을 붙임
+        const localRenamed = renamePhoneDumpNames(localAll, seqPrefix);
         if (localRenamed.renamed.length > 0) {
           try {
             writeCharacterPhotoStoreAllowEmpty(shelf, {
@@ -311,12 +313,12 @@ export function CharacterPhotoShelf({
       );
 
       let renamedNames: string[] = [];
-      if (shelf === "bomi") {
+      if (seqPrefix === "봄" || seqPrefix === "봄콩") {
         const shelfAll = mergeCharacterPhotoLists(
           readCharacterPhotoStore(shelf).items,
           remoteResult.items,
         );
-        const renamed = renamePhoneDumpNames(shelfAll, "봄");
+        const renamed = renamePhoneDumpNames(shelfAll, seqPrefix);
         if (renamed.renamed.length > 0) {
           try {
             writeCharacterPhotoStoreAllowEmpty(shelf, {
@@ -392,8 +394,11 @@ export function CharacterPhotoShelf({
   }, [shelf, mediaKind, canShare, kindLabel, unit]);
 
   function orderItems(list: CharacterPhotoItem[]): CharacterPhotoItem[] {
-    // 봄이: 큰 번호 위 · 봄01 아래 (콩이 칸과 같음)
-    if (shelf === "bomi") return sortCharacterItemsBySequence(list, "봄");
+    // 큰 번호 위 · 01 아래 (봄이 · 봄이콩이)
+    const seqPrefix = characterSequencePrefix(shelf);
+    if (seqPrefix === "봄" || seqPrefix === "봄콩") {
+      return sortCharacterItemsBySequence(list, seqPrefix);
+    }
     return list;
   }
 
@@ -477,24 +482,25 @@ export function CharacterPhotoShelf({
         }
       }
 
-      const seqSlots =
-        shelf === "bomi"
-          ? nextAvailableSequenceNumbers(
-              usedCharacterSequenceNumbers(
-                readCharacterPhotoStore(shelf).items,
-                "봄",
-              ),
-              snapshots.length,
-            )
-          : [];
+      const seqPrefix = characterSequencePrefix(shelf);
+      const useSeq =
+        seqPrefix === "봄" || seqPrefix === "봄콩" ? seqPrefix : null;
+      const seqSlots = useSeq
+        ? nextAvailableSequenceNumbers(
+            usedCharacterSequenceNumbers(
+              readCharacterPhotoStore(shelf).items,
+              useSeq,
+            ),
+            snapshots.length,
+          )
+        : [];
       let seqIdx = 0;
       for (const snap of snapshots) {
         const item: CharacterPhotoItem = {
           id: makeCharacterPhotoId(shelf),
-          name:
-            shelf === "bomi"
-              ? formatCharacterSequenceName("봄", seqSlots[seqIdx++] || 1)
-              : snap.name,
+          name: useSeq
+            ? formatCharacterSequenceName(useSeq, seqSlots[seqIdx++] || 1)
+            : snap.name,
           note: "",
           addedAt: new Date().toISOString(),
           mimeType: snap.mimeType,
