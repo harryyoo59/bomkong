@@ -599,7 +599,7 @@ export function UnreleasedVideoRoom({ lang }: Props) {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-soft"
+                    className="btn btn-danger"
                     disabled={Boolean(sendingId)}
                     onClick={() => onRemove(item.id)}
                   >

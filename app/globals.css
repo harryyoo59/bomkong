@@ -16,6 +16,18 @@
   --phone: 390px;
   --font-display: var(--font-fredoka), "Apple SD Gothic Neo", sans-serif;
   --font-body: var(--font-nunito), "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  /* 버튼: 흰 바탕 위에 흰 버튼 금지 · 아이 친화 대비 */
+  --btn-soft-bg: #fff1e4;
+  --btn-soft-bg-hover: #ffe4cc;
+  --btn-soft-border: #f0b48a;
+  --btn-soft-ink: #5a3218;
+  --btn-tab-bg: #e8f6ff;
+  --btn-tab-border: #8ec8e6;
+  --btn-tab-ink: #1a5f7a;
+  --btn-danger-bg: #ffe4e2;
+  --btn-danger-bg-hover: #ffd2ce;
+  --btn-danger-border: #e8a39c;
+  --btn-danger-ink: #9b2c2c;
 }
 
 * {
@@ -317,38 +329,103 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: none;
+  border: 1.5px solid transparent;
   border-radius: 14px;
   padding: 11px 14px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover {
   transform: translateY(-1px);
 }
 
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(61, 184, 232, 0.55);
+  outline-offset: 2px;
+}
+
 .btn-primary {
   background: var(--brand);
-  color: white;
+  color: #fff;
+  border-color: var(--brand-deep);
   box-shadow: 0 8px 16px rgba(255, 107, 61, 0.25);
 }
 
 .btn-primary:hover {
   background: var(--brand-deep);
+  border-color: #d44312;
 }
 
+.btn-primary:active {
+  background: #d44312;
+}
+
+/* 보조·탭·뒤로: 연한 색 채움 + 보이는 테두리 (흰 바탕에 흰 버튼 금지) */
 .btn-soft {
-  background: white;
-  color: var(--ink);
-  border: 1px solid var(--line);
+  background: var(--btn-soft-bg);
+  color: var(--btn-soft-ink);
+  border-color: var(--btn-soft-border);
+  box-shadow: 0 2px 0 rgba(240, 180, 138, 0.35);
+}
+
+.btn-soft:hover {
+  background: var(--btn-soft-bg-hover);
+  border-color: #e6a06e;
+}
+
+.btn-soft:active {
+  background: #ffd9b8;
 }
 
 .btn-soft.is-active {
-  border-color: var(--orange, #e67a2e);
-  box-shadow: inset 0 0 0 1px var(--orange, #e67a2e);
-  font-weight: 700;
+  background: #ffe0b8;
+  color: var(--brand-deep);
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+  font-weight: 800;
+}
+
+/* 선택 안 된 탭·정렬: 하늘빛 틴트로 구분 */
+.public-emoticon-tabs .btn-soft,
+.public-emoticon-sort-buttons .btn-soft,
+.parent-auth-mode .btn-soft,
+[role="tablist"] .btn-soft {
+  background: var(--btn-tab-bg);
+  color: var(--btn-tab-ink);
+  border-color: var(--btn-tab-border);
+  box-shadow: 0 2px 0 rgba(142, 200, 230, 0.35);
+}
+
+.public-emoticon-tabs .btn-soft:hover,
+.public-emoticon-sort-buttons .btn-soft:hover,
+.parent-auth-mode .btn-soft:hover,
+[role="tablist"] .btn-soft:hover {
+  background: #d7efff;
+  border-color: #6fb6d8;
+}
+
+/* 빼기·삭제: 부드러운 분홍-빨강 */
+.btn-danger {
+  background: var(--btn-danger-bg);
+  color: var(--btn-danger-ink);
+  border-color: var(--btn-danger-border);
+  box-shadow: 0 2px 0 rgba(232, 163, 156, 0.4);
+}
+
+.btn-danger:hover {
+  background: var(--btn-danger-bg-hover);
+  border-color: #d98b83;
+}
+
+.btn-danger:active {
+  background: #ffc4be;
 }
 
 .btn-wide {
@@ -357,11 +434,13 @@ textarea {
 
 .btn.is-disabled,
 a.btn.is-disabled,
-span.btn.is-disabled {
+span.btn.is-disabled,
+.btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   pointer-events: none;
   box-shadow: none;
+  filter: grayscale(0.15);
 }
 
 .admin-inline-youtube {
