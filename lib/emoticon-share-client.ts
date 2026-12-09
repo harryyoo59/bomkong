@@ -91,6 +91,20 @@ function canShareFiles(file: File): boolean {
   return true;
 }
 
+/** 동영상 주소를 문자(메시지) 앱 본문에 넣어 열기 */
+export function openSmsWithVideoLink(videoUrl: string, name: string): void {
+  const url = videoUrl.trim();
+  if (!url) {
+    throw new Error("동영상이 없어요. 잠시 후 다시 해 주세요.");
+  }
+  const label = (name || "봄이콩이 동영상").trim() || "봄이콩이 동영상";
+  const body = encodeURIComponent(`${label}\n${url}`);
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+  const isIos = /iPhone|iPad|iPod/i.test(ua);
+  const href = isIos ? `sms:&body=${body}` : `sms:?body=${body}`;
+  window.location.href = href;
+}
+
 /**
  * 움직이는 이모티콘(GIF·영상)만: 휴대폰 공유 창으로 파일 보내기.
  * 파일 공유가 안 되면 다운로드로 대신함.
