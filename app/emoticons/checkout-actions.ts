@@ -8,6 +8,7 @@ import {
   emoticonGiftShareUrl,
   makeEmoticonGiftIds,
 } from "@/lib/emoticon-gifts";
+import { isOperatorParentEmail } from "@/lib/parent-signup-counts";
 import {
   getBillingAppSecret,
   getStripeEmoticonMonthlyPriceId,
@@ -35,7 +36,7 @@ export type EmoticonGiftDirectResult =
   | { ok: true; token: string; shareUrl: string; paidUntil: string }
   | {
       ok: false;
-      code: "not_ready" | "need_login" | "error";
+      code: "not_ready" | "need_login" | "forbidden" | "error";
       message: string;
     };
 
@@ -292,6 +293,14 @@ export async function createEmoticonGiftDirectAction(
       ok: false,
       code: "need_login",
       message: "부모 로그인 후 선물할 수 있어요.",
+    };
+  }
+
+  if (!isOperatorParentEmail(user.email)) {
+    return {
+      ok: false,
+      code: "forbidden",
+      message: "사장님만 결제 없이 선물할 수 있어요.",
     };
   }
 

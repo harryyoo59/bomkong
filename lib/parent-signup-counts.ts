@@ -5,6 +5,17 @@ export const MEMBERS_STATS_EXCLUDED_EMAILS = [
   "harryyoo59@gmail.com",
 ] as const;
 
+/** 사장님(운영자) 부모 로그인인지 */
+export function isOperatorParentEmail(
+  email: string | null | undefined,
+): boolean {
+  const normalized = (email || "").trim().toLowerCase();
+  if (!normalized) return false;
+  return MEMBERS_STATS_EXCLUDED_EMAILS.some(
+    (allowed) => allowed.toLowerCase() === normalized,
+  );
+}
+
 export type ParentSignupCounts = {
   total: number;
   lastMonth: number;

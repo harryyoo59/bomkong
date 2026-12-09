@@ -20,6 +20,7 @@ import {
   isMemberSubscriptionActive,
 } from "@/lib/members-billing";
 import { getParentSession } from "@/lib/parent-auth-server";
+import { isOperatorParentEmail } from "@/lib/parent-signup-counts";
 import {
   EMOTICON_MONTHLY_DISPLAY_KRW,
   EMOTICON_YEARLY_DISPLAY_KRW,
@@ -110,6 +111,7 @@ export default async function EmoticonsPage({ searchParams }: Props) {
     typeof params.gt === "string" ? params.gt.trim() : "";
 
   const parent = await getParentSession();
+  const canSendFreeGift = isOperatorParentEmail(parent?.email);
   const giftAccess = await getActiveEmoticonGiftAccess();
   const giftNoticeOnly =
     giftParam === "expired" || giftParam === "invalid";
@@ -218,13 +220,15 @@ export default async function EmoticonsPage({ searchParams }: Props) {
             />
           </section>
 
-          <section className="panel stub-card">
-            <EmoticonGiftPanel
-              parentLoggedIn={Boolean(parent)}
-              monthlyLabel={monthlyLabel}
-              yearlyLabel={yearlyLabel}
-            />
-          </section>
+          {canSendFreeGift ? (
+            <section className="panel stub-card">
+              <EmoticonGiftPanel
+                parentLoggedIn={Boolean(parent)}
+                monthlyLabel={monthlyLabel}
+                yearlyLabel={yearlyLabel}
+              />
+            </section>
+          ) : null}
         </>
       )}
 
