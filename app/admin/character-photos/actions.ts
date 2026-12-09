@@ -8,12 +8,14 @@ import type {
 } from "@/lib/character-photos";
 import { characterMediaKind } from "@/lib/character-photos";
 import {
+  CHARACTER_PHOTOS_BUCKET,
   deleteCharacterPhotoOnServer,
   fetchCharacterPhotosFromServer,
   renameCharacterPhotoOnServer,
   upsertCharacterPhotoMetaOnServer,
   upsertCharacterPhotoOnServer,
 } from "@/lib/character-photos-server";
+import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
 
 function asShelf(value: FormDataEntryValue | null): CharacterShelf | null {
   if (value === "bomi" || value === "kongi" || value === "duo") return value;
@@ -141,6 +143,38 @@ export async function listCharacterPhotosAction(
         err instanceof Error
           ? err.message
           : "인터넷 보관함 목록을 불러오지 못했어요.",
+    };
+  }
+}
+
+/**
+ * 큰 파일은 기기에서 바로 올리기 전에, 관리자만 임시 표를 받음.
+ */
+export async function requestCharacterPhotoUploadTicketAction(input: {
+  storagePath: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const gate = await requireAdminSession();
+  if (!gate.ok) {
+    return {
+      ok: false,
+      message:
+        "관리자 문이 풀렸어요. 거실 문을 다섯 번 눌러 다시 들어간 뒤, 한 번 더 올려 주세요.",
+    };
+  }
+  const storagePath = String(input.storagePath || "").trim();
+  if (!storagePath || storagePath.includes("..")) {
+    return { ok: false, message: "파일 위치가 올바르지 않아요." };
+  }
+  try {
+    await requestMediaUploadTicket(CHARACTER_PHOTOS_BUCKET, storagePath);
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "올리기 준비를 못 했어요. 다시 해 주세요.",
     };
   }
 }
