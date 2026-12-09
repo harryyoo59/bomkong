@@ -8,6 +8,7 @@ import {
 } from "@/app/emoticons/actions";
 import { copyEmoticonToClipboard } from "@/lib/emoticon-copy-client";
 import {
+  openSmsWithVideoLink,
   prefetchEmoticonBlobs,
   shareEmoticonFile,
 } from "@/lib/emoticon-share-client";
@@ -52,6 +53,9 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [busyKind, setBusyKind] = useState<"share" | "kakao" | "sms" | null>(
+    null,
+  );
   const [preview, setPreview] = useState<EmoticonItem | null>(null);
   const [sortMode, setSortMode] = useState<EmoticonSortMode>("number");
   const [useAllowed, setUseAllowed] = useState(canUse);
@@ -129,6 +133,7 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       return;
     }
     setBusyId(item.id);
+    setBusyKind("share");
     setMessage("");
     try {
       await copyEmoticonToClipboard(item, item.name || "emoticon");
@@ -153,6 +158,7 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       );
     } finally {
       setBusyId(null);
+      setBusyKind(null);
     }
   }
 
@@ -165,6 +171,7 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       return;
     }
     setBusyId(item.id);
+    setBusyKind("share");
     setMessage("");
     try {
       const outcome = await shareEmoticonFile(
@@ -187,6 +194,76 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       );
     } finally {
       setBusyId(null);
+      setBusyKind(null);
+    }
+  }
+
+  /** 동영상: 카톡으로 영상 파일 보내기 */
+  async function onShareKakao(item: EmoticonItem) {
+    if (busyId) return;
+    if (!useAllowed) {
+      setMessage(
+        "이모티콘을 쓰려면 정기 구독하거나 이모티콘 이용 결제가 필요해요.",
+      );
+      return;
+    }
+    setBusyId(item.id);
+    setBusyKind("kakao");
+    setMessage("");
+    try {
+      const outcome = await shareEmoticonFile(
+        item,
+        item.name || "동영상",
+        { blobPromise: prefetchRef.current.get(item.id) ?? null },
+      );
+      if (outcome === "shared") {
+        setMessage("공유 창을 열었어요. 카톡을 골라 보내면 돼요.");
+      } else if (outcome === "downloaded") {
+        setMessage(
+          "이 기기에서는 공유 창이 안 열려서 파일로 받아 두었어요. 그 파일을 카톡에 넣어 주세요.",
+        );
+      }
+    } catch (err) {
+      setMessage(
+        err instanceof Error
+          ? err.message
+          : "카톡으로 보내지 못했어요. 다시 해 주세요.",
+      );
+    } finally {
+      setBusyId(null);
+      setBusyKind(null);
+    }
+  }
+
+  /** 동영상: 문자 앱에 영상 주소 넣기 (폰이 영상 파일용 문자를 빼는 경우 대비) */
+  function onShareSms(item: EmoticonItem) {
+    if (busyId) return;
+    if (!useAllowed) {
+      setMessage(
+        "이모티콘을 쓰려면 정기 구독하거나 이모티콘 이용 결제가 필요해요.",
+      );
+      return;
+    }
+    const src = item.publicUrl?.trim();
+    if (!src) {
+      setMessage("동영상이 없어요. 잠시 후 다시 해 주세요.");
+      return;
+    }
+    setBusyId(item.id);
+    setBusyKind("sms");
+    setMessage("");
+    try {
+      openSmsWithVideoLink(src, item.name || item.title || "봄이콩이 동영상");
+      setMessage("문자 앱을 열었어요. 받는 사람을 고르면 돼요.");
+    } catch (err) {
+      setMessage(
+        err instanceof Error
+          ? err.message
+          : "문자로 보내지 못했어요. 다시 해 주세요.",
+      );
+    } finally {
+      setBusyId(null);
+      setBusyKind(null);
     }
   }
 
@@ -203,7 +280,8 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       <h1 className="section-title">이모티콘 구매및 선물하기</h1>
       <p className="muted">
         그림을 누르면 크게 볼 수 있어요. 정지 그림은 「복사」, 움직이는
-        그림·영상은 「공유」로 카톡·메시지에 보낼 수 있어요.
+        그림은 「공유」로 보낼 수 있어요. 동영상은 「카톡으로」·「문자로」를
+        골라 보내면 돼요.
       </p>
       {!useAllowed ? (
         <p className="status-box status-box-warn tiny" role="status">
@@ -334,7 +412,34 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
                     </p>
                   ) : null}
                 </div>
-                {motion ? (
+                {isVideosTab ? (
+                  <div className="guardian-actions lobby-share-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={Boolean(busyId) || !src || !useAllowed}
+                      onClick={() => void onShareKakao(item)}
+                    >
+                      {busyId === item.id && busyKind === "kakao"
+                        ? "카톡 중…"
+                        : useAllowed
+                          ? "카톡으로"
+                          : "이용 결제 후"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-soft"
+                      disabled={Boolean(busyId) || !src || !useAllowed}
+                      onClick={() => onShareSms(item)}
+                    >
+                      {busyId === item.id && busyKind === "sms"
+                        ? "문자 중…"
+                        : useAllowed
+                          ? "문자로"
+                          : "이용 결제 후"}
+                    </button>
+                  </div>
+                ) : motion ? (
                   <button
                     type="button"
                     className="btn btn-primary btn-wide"
