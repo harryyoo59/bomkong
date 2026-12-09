@@ -9,6 +9,7 @@ import {
   applyEmoticonGiftBilling,
   emoticonGiftShareUrl,
   fetchEmoticonGiftById,
+  fetchEmoticonGiftByToken,
   getActiveEmoticonGiftAccess,
   isEmoticonGiftActive,
 } from "@/lib/emoticon-gifts";
@@ -127,13 +128,20 @@ export default async function EmoticonsPage({ searchParams }: Props) {
   const yearlyLabel = `${EMOTICON_YEARLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
   const isGiftGuest = Boolean(giftAccess) && !parent;
 
-  // 결제 직후 보내기 칸: 주소에 실린 선물 토큰으로 바로 띄우고, 있으면 결제 정보로 기간도 맞춤
+  // 선물 보내기 칸: 토큰으로 바로 띄우고, 있으면 기간도 맞춤 (결제 없이 보낸 경우 포함)
   let giftShare: { url: string; untilLabel: string | null } | null = null;
   if (pay === "gift_success" && parent) {
     if (giftTokenParam.length >= 16) {
+      let untilLabel: string | null = null;
+      try {
+        const gift = await fetchEmoticonGiftByToken(giftTokenParam);
+        untilLabel = formatUntilLabel(gift?.paid_until);
+      } catch {
+        untilLabel = null;
+      }
       giftShare = {
         url: emoticonGiftShareUrl(giftTokenParam),
-        untilLabel: null,
+        untilLabel,
       };
     }
     if (sessionId) {
@@ -182,8 +190,8 @@ export default async function EmoticonsPage({ searchParams }: Props) {
                 />
               ) : (
                 <p className="status-box status-box-info tiny" role="status">
-                  선물 결제가 끝났어요. 보내기 준비까지 잠시 걸릴 수 있어요. 이
-                  화면을 새로고침해 보세요.
+                  선물 보내기 준비까지 잠시 걸릴 수 있어요. 이 화면을 새로고침해
+                  보세요.
                 </p>
               )
             ) : null}
@@ -212,7 +220,6 @@ export default async function EmoticonsPage({ searchParams }: Props) {
 
           <section className="panel stub-card">
             <EmoticonGiftPanel
-              checkoutReady={checkoutReady}
               parentLoggedIn={Boolean(parent)}
               monthlyLabel={monthlyLabel}
               yearlyLabel={yearlyLabel}
