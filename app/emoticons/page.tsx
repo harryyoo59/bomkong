@@ -220,15 +220,15 @@ export default async function EmoticonsPage({ searchParams }: Props) {
             />
           </section>
 
-          {canSendFreeGift ? (
-            <section className="panel stub-card">
-              <EmoticonGiftPanel
-                parentLoggedIn={Boolean(parent)}
-                monthlyLabel={monthlyLabel}
-                yearlyLabel={yearlyLabel}
-              />
-            </section>
-          ) : null}
+          <section className="panel stub-card">
+            <EmoticonGiftPanel
+              checkoutReady={checkoutReady}
+              parentLoggedIn={Boolean(parent)}
+              freeSend={canSendFreeGift}
+              monthlyLabel={monthlyLabel}
+              yearlyLabel={yearlyLabel}
+            />
+          </section>
         </>
       )}
 
