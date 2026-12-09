@@ -285,9 +285,9 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       </p>
       {!useAllowed ? (
         <p className="status-box status-box-warn tiny" role="status">
-          지금은 구경만 할 수 있어요. 복사·공유는 정기 구독 중이거나
-          이모티콘 이용 결제를 한 뒤에 열려요. 위쪽에서 이용을 시작해
-          주세요.
+          지금은 이름만 볼 수 있어요. 그림·영상·복사·공유는 정기 구독
+          중이거나 이모티콘 이용 결제를 한 뒤에 열려요. 위쪽에서 이용을
+          시작해 주세요.
         </p>
       ) : null}
 
@@ -364,7 +364,7 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
               (item.title || "").split(/\r?\n/)[0]?.trim() || "";
             return (
               <li key={item.id} className="public-emoticon-tile">
-                {src ? (
+                {src && useAllowed ? (
                   <button
                     type="button"
                     className="public-emoticon-thumb public-emoticon-thumb-btn"
@@ -393,7 +393,9 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
                   </button>
                 ) : (
                   <div className="public-emoticon-thumb" aria-hidden>
-                    <span className="public-emoticon-empty">없음</span>
+                    <span className="public-emoticon-empty">
+                      {useAllowed ? "없음" : "잠김"}
+                    </span>
                   </div>
                 )}
                 <div className="public-emoticon-labels">

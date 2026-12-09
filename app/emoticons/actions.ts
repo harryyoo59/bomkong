@@ -33,6 +33,22 @@ async function assertEmoticonUseAllowed(): Promise<
   return { ok: true };
 }
 
+/** 이용 결제 전에는 그림·영상 주소를 폰으로 내려보내지 않음 */
+function withoutMediaUrls(item: EmoticonItem): EmoticonItem {
+  return {
+    ...item,
+    publicUrl: undefined,
+    storagePath: undefined,
+    copyStoragePath: undefined,
+    copyPublicUrl: undefined,
+  };
+}
+
+function forPublicGallery(items: EmoticonItem[], canUse: boolean): EmoticonItem[] {
+  if (canUse) return items;
+  return items.map(withoutMediaUrls);
+}
+
 /** 손님용: 관리자실에 올린 이모티콘 목록 (부모 로그인 방 · 또는 선물 링크) */
 export async function listPublicEmoticonsAction(
   shelf: EmoticonShelf,
@@ -51,7 +67,10 @@ export async function listPublicEmoticonsAction(
   const access = await assertEmoticonUseAllowed();
   const canUse = access.ok;
   try {
-    const items = await fetchEmoticonsFromServer(shelf);
+    const items = forPublicGallery(
+      await fetchEmoticonsFromServer(shelf),
+      canUse,
+    );
     return { ok: true, items, count: items.length, canUse };
   } catch (err) {
     return {
@@ -76,15 +95,18 @@ export async function listPublicCharacterVideosAction(): Promise<
   const canUse = access.ok;
   try {
     const videos = await fetchAllCharacterVideosFromServer();
-    const items: EmoticonItem[] = videos.map((row) => ({
-      id: row.id,
-      name: row.name || "",
-      note: row.note || "",
-      addedAt: row.addedAt,
-      publicUrl: row.publicUrl,
-      storagePath: row.storagePath,
-      mimeType: row.mimeType || "video/mp4",
-    }));
+    const items: EmoticonItem[] = forPublicGallery(
+      videos.map((row) => ({
+        id: row.id,
+        name: row.name || "",
+        note: row.note || "",
+        addedAt: row.addedAt,
+        publicUrl: row.publicUrl,
+        storagePath: row.storagePath,
+        mimeType: row.mimeType || "video/mp4",
+      })),
+      canUse,
+    );
     return { ok: true, items, count: items.length, canUse };
   } catch (err) {
     return {
