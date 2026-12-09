@@ -73,6 +73,29 @@ export async function fetchCharacterPhotosFromServer(
   return filterCharacterItemsByMediaKind(items, mediaKind);
 }
 
+/** 로비 동영상 방: 봄이·콩이·둘이 동영상 전부 (구분 없이) */
+export async function fetchAllCharacterVideosFromServer(): Promise<
+  CharacterPhotoItem[]
+> {
+  const supabase = createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("character_photos")
+    .select("id,shelf,name,note,added_at,storage_path,mime_type")
+    .in("shelf", ["bomi", "kongi", "duo"])
+    .order("added_at", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    throw new Error(error.message || "동영상 목록을 불러오지 못했어요.");
+  }
+
+  const items = ((data as CharacterPhotoRow[] | null) ?? [])
+    .map(rowToItem)
+    .filter((it): it is CharacterPhotoItem => Boolean(it));
+
+  return filterCharacterItemsByMediaKind(items, "video");
+}
+
 export async function upsertCharacterPhotoOnServer(input: {
   id: string;
   shelf: CharacterShelf;

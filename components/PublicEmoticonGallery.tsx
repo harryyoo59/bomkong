@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
+  listPublicCharacterVideosAction,
   listPublicEmoticonsAction,
   recordEmoticonCopyAction,
 } from "@/app/emoticons/actions";
@@ -24,7 +25,15 @@ import {
   type EmoticonShelf,
 } from "@/lib/emoticons";
 
-const SHELVES: EmoticonShelf[] = ["bomi", "kongi", "bomkong", "etc"];
+type GalleryTab = EmoticonShelf | "videos";
+
+const TABS: { id: GalleryTab; label: string }[] = [
+  { id: "bomi", label: "봄이" },
+  { id: "kongi", label: "콩이" },
+  { id: "bomkong", label: "봄이콩이" },
+  { id: "videos", label: "동영상" },
+  { id: "etc", label: "기타" },
+];
 
 /** 그림 파일을 새로 바꿨을 때 옛 그림이 남지 않게 */
 function emoticonDisplayUrl(src: string): string {
@@ -38,7 +47,7 @@ type Props = {
 };
 
 export function PublicEmoticonGallery({ canUse = false }: Props) {
-  const [shelf, setShelf] = useState<EmoticonShelf>("bomi");
+  const [tab, setTab] = useState<GalleryTab>("bomi");
   const [items, setItems] = useState<EmoticonItem[]>([]);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
@@ -65,7 +74,10 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
     setPreview(null);
     prefetchRef.current = new Map();
     (async () => {
-      const result = await listPublicEmoticonsAction(shelf);
+      const result =
+        tab === "videos"
+          ? await listPublicCharacterVideosAction()
+          : await listPublicEmoticonsAction(tab);
       if (cancelled) return;
       if (!result.ok) {
         setItems([]);
@@ -75,7 +87,8 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       }
       setUseAllowed(result.canUse);
       setItems(result.items);
-      if (result.canUse) {
+      // 동영상은 파일이 커서 미리 받지 않음
+      if (result.canUse && tab !== "videos") {
         prefetchRef.current = prefetchEmoticonBlobs(result.items);
       } else {
         prefetchRef.current = new Map();
@@ -85,7 +98,7 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [shelf]);
+  }, [tab]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -177,7 +190,11 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
     }
   }
 
-  const who = emoticonShelfLabel(shelf);
+  const who =
+    tab === "videos"
+      ? "동영상"
+      : emoticonShelfLabel(tab);
+  const isVideosTab = tab === "videos";
   const previewSrc = preview?.publicUrl?.trim() || "";
 
   return (
@@ -197,16 +214,16 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       ) : null}
 
       <div className="public-emoticon-tabs" role="tablist" aria-label="누구 이모티콘">
-        {SHELVES.map((id) => (
+        {TABS.map((entry) => (
           <button
-            key={id}
+            key={entry.id}
             type="button"
             role="tab"
-            aria-selected={shelf === id}
-            className={`btn${shelf === id ? " btn-primary" : " btn-soft"}`}
-            onClick={() => setShelf(id)}
+            aria-selected={tab === entry.id}
+            className={`btn${tab === entry.id ? " btn-primary" : " btn-soft"}`}
+            onClick={() => setTab(entry.id)}
           >
-            {emoticonShelfLabel(id)}
+            {entry.label}
           </button>
         ))}
       </div>
@@ -235,14 +252,20 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
       </div>
 
       {!ready ? (
-        <p className="muted">{who} 이모티콘을 불러오는 중이에요…</p>
+        <p className="muted">
+          {isVideosTab ? "동영상을 불러오는 중이에요…" : `${who} 이모티콘을 불러오는 중이에요…`}
+        </p>
       ) : items.length === 0 ? (
         <p className="muted">
-          아직 {who} 이모티콘이 없어요. 사장님이 관리자실에 넣으면 여기에
-          나와요.
+          {isVideosTab
+            ? "아직 동영상이 없어요. 사장님이 관리자실에 넣으면 여기에 나와요."
+            : `아직 ${who} 이모티콘이 없어요. 사장님이 관리자실에 넣으면 여기에 나와요.`}
         </p>
       ) : (
-        <ul className="public-emoticon-grid" aria-label={`${who} 이모티콘`}>
+        <ul
+          className="public-emoticon-grid"
+          aria-label={isVideosTab ? "동영상" : `${who} 이모티콘`}
+        >
           {sortRows.map((row) => {
             if (row.kind === "group") {
               return (
@@ -272,13 +295,23 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
                     aria-controls={dialogId}
                     aria-label={`${nameLabel}${listTitle ? ` ${listTitle}` : ""} 크게 보기`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={emoticonDisplayUrl(src)}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    {motion ? (
+                      <video
+                        src={src}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        aria-hidden
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={emoticonDisplayUrl(src)}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                   </button>
                 ) : (
                   <div className="public-emoticon-thumb" aria-hidden>
@@ -360,12 +393,21 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
               </p>
             ) : null}
             {previewSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={emoticonDisplayUrl(previewSrc)}
-                alt={preview.name || who}
-                className="admin-media-preview-dialog-media public-emoticon-dialog-media"
-              />
+              isMotionEmoticon(preview) ? (
+                <video
+                  src={previewSrc}
+                  controls
+                  playsInline
+                  className="admin-media-preview-dialog-media public-emoticon-dialog-media"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={emoticonDisplayUrl(previewSrc)}
+                  alt={preview.name || who}
+                  className="admin-media-preview-dialog-media public-emoticon-dialog-media"
+                />
+              )
             ) : null}
             <button
               type="button"
