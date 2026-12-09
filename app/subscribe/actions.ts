@@ -102,6 +102,7 @@ export async function createSubscriptionCheckoutAction(): Promise<CheckoutResult
       cancel_url: `${origin}/subscribe?pay=cancel`,
       client_reference_id: user.id,
       customer_email: email || undefined,
+      automatic_tax: { enabled: true },
       metadata: {
         member_id: user.id,
         email: email.slice(0, 120),
