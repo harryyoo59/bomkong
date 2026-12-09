@@ -1,4 +1,7 @@
-import { publishCharacterPhotoMetaAction } from "@/app/admin/character-photos/actions";
+import {
+  publishCharacterPhotoMetaAction,
+  requestCharacterPhotoUploadTicketAction,
+} from "@/app/admin/character-photos/actions";
 import { getMediaPreview } from "@/lib/media-preview-store";
 import { getSupabaseBrowserClient } from "@/lib/supabase-public";
 import {
@@ -64,6 +67,10 @@ export async function publishCharacterPhotoWithFile(
   }
 
   const storagePath = characterPhotoStoragePath(shelf, item.id, mimeType);
+  const ticket = await requestCharacterPhotoUploadTicketAction({ storagePath });
+  if (!ticket.ok) {
+    throw new Error(ticket.message);
+  }
   const supabase = getSupabaseBrowserClient();
   const { error: uploadError } = await supabase.storage
     .from(CHARACTER_PHOTOS_BUCKET)

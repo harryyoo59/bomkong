@@ -1,5 +1,7 @@
 import { createSupabaseServerClient, SUPABASE_URL } from "@/lib/supabase-public";
 import type { EmoticonItem, EmoticonShelf } from "@/lib/emoticons";
+import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
+import { getMediaWriteSecret } from "@/lib/media-write-secret";
 
 export const EMOTICON_FILES_BUCKET = "emoticon-files";
 
@@ -151,6 +153,8 @@ export async function upsertEmoticonOnServer(input: {
             : input.bytes,
         );
 
+  await requestMediaUploadTicket(EMOTICON_FILES_BUCKET, storagePath);
+
   const { error: uploadError } = await supabase.storage
     .from(EMOTICON_FILES_BUCKET)
     .upload(storagePath, body, {
@@ -169,66 +173,19 @@ export async function upsertEmoticonOnServer(input: {
       ? input.addedAt
       : new Date().toISOString();
 
-  let existingTitle: string | null = null;
-  let existingCopy: string | null = null;
-  let existingCopyCount = 0;
-  let existingGroup: string | null = null;
-  let existingGroupOrder: number | null = null;
-  if (input.keepMeta !== false) {
-    const { data: prev } = await supabase
-      .from("emoticon_items")
-      .select("title,copy_storage_path,copy_count,content_group,group_order")
-      .eq("id", input.id)
-      .maybeSingle();
-    if (prev) {
-      existingTitle =
-        typeof prev.title === "string" && prev.title.trim()
-          ? prev.title.trim()
-          : null;
-      existingCopy =
-        typeof prev.copy_storage_path === "string" &&
-        prev.copy_storage_path.trim()
-          ? prev.copy_storage_path.trim()
-          : null;
-      if (typeof prev.copy_count === "number" && Number.isFinite(prev.copy_count)) {
-        existingCopyCount = Math.max(0, Math.floor(prev.copy_count));
-      }
-      existingGroup =
-        typeof prev.content_group === "string" && prev.content_group.trim()
-          ? prev.content_group.trim()
-          : null;
-      if (
-        typeof prev.group_order === "number" &&
-        Number.isFinite(prev.group_order)
-      ) {
-        existingGroupOrder = Math.floor(prev.group_order);
-      }
-    }
-  }
-
-  const title =
-    input.title !== undefined
-      ? input.title.trim() || null
-      : existingTitle;
-
-  const { error: upsertError } = await supabase.from("emoticon_items").upsert(
-    {
-      id: input.id,
-      shelf: input.shelf,
-      name: input.name || "",
-      note: input.note || "",
-      added_at: addedAt,
-      storage_path: storagePath,
-      mime_type: mimeType,
-      title,
-      copy_storage_path: existingCopy,
-      copy_count: existingCopyCount,
-      content_group: existingGroup,
-      group_order: existingGroupOrder,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "id" },
-  );
+  const { error: upsertError } = await supabase.rpc("upsert_emoticon_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: input.id,
+    p_shelf: input.shelf,
+    p_name: input.name || "",
+    p_note: input.note || "",
+    p_added_at: addedAt,
+    p_storage_path: storagePath,
+    p_mime_type: mimeType,
+    p_title: input.title !== undefined ? input.title.trim() || null : null,
+    p_title_set: input.title !== undefined,
+    p_keep_meta: input.keepMeta !== false,
+  });
 
   if (upsertError) {
     throw new Error(
@@ -236,21 +193,26 @@ export async function upsertEmoticonOnServer(input: {
     );
   }
 
-  return {
-    id: input.id,
-    name: input.name || "",
-    note: input.note || "",
-    addedAt,
-    title: title || undefined,
-    publicUrl: emoticonPublicUrl(storagePath),
-    storagePath,
-    copyStoragePath: existingCopy || undefined,
-    copyPublicUrl: existingCopy ? emoticonPublicUrl(existingCopy) : undefined,
-    mimeType,
-    copyCount: existingCopyCount,
-    contentGroup: existingGroup || undefined,
-    groupOrder: existingGroupOrder ?? undefined,
-  };
+  const { data: saved } = await supabase
+    .from("emoticon_items")
+    .select(EMOTICON_SELECT)
+    .eq("id", input.id)
+    .maybeSingle();
+  const item = saved ? rowToItem(saved as EmoticonRow) : null;
+  if (!item) {
+    return {
+      id: input.id,
+      name: input.name || "",
+      note: input.note || "",
+      addedAt,
+      title: input.title?.trim() || undefined,
+      publicUrl: emoticonPublicUrl(storagePath),
+      storagePath,
+      mimeType,
+      copyCount: 0,
+    };
+  }
+  return item;
 }
 
 /** 손님 「복사」 시 사용 횟수만 1 올림 */
@@ -276,21 +238,26 @@ export async function updateEmoticonTitleOnServer(input: {
 }): Promise<EmoticonItem> {
   const supabase = createSupabaseServerClient();
   const title = input.title.trim();
-  const { data, error } = await supabase
+  const { error } = await supabase.rpc("update_emoticon_item_fields", {
+    p_secret: getMediaWriteSecret(),
+    p_id: input.id,
+    p_shelf: input.shelf,
+    p_title: title || null,
+    p_set_title: true,
+    p_copy_storage_path: null,
+    p_set_copy: false,
+  });
+
+  if (error) {
+    throw new Error(error.message || "제목을 저장하지 못했어요.");
+  }
+  const { data } = await supabase
     .from("emoticon_items")
-    .update({
-      title: title || null,
-      updated_at: new Date().toISOString(),
-    })
+    .select(EMOTICON_SELECT)
     .eq("id", input.id)
     .eq("shelf", input.shelf)
-    .select(EMOTICON_SELECT)
     .maybeSingle();
-
-  if (error || !data) {
-    throw new Error(error?.message || "제목을 저장하지 못했어요.");
-  }
-  const item = rowToItem(data as EmoticonRow);
+  const item = data ? rowToItem(data as EmoticonRow) : null;
   if (!item) throw new Error("제목을 저장하지 못했어요.");
   return item;
 }
@@ -314,6 +281,8 @@ export async function uploadEmoticonCopyOnServer(input: {
             : input.bytes,
         );
 
+  await requestMediaUploadTicket(EMOTICON_FILES_BUCKET, copyPath);
+
   const { error: uploadError } = await supabase.storage
     .from(EMOTICON_FILES_BUCKET)
     .upload(copyPath, body, {
@@ -327,21 +296,26 @@ export async function uploadEmoticonCopyOnServer(input: {
     );
   }
 
-  const { data, error } = await supabase
+  const { error } = await supabase.rpc("update_emoticon_item_fields", {
+    p_secret: getMediaWriteSecret(),
+    p_id: input.id,
+    p_shelf: input.shelf,
+    p_title: null,
+    p_set_title: false,
+    p_copy_storage_path: copyPath,
+    p_set_copy: true,
+  });
+
+  if (error) {
+    throw new Error(error.message || "복사용 그림 정보를 저장하지 못했어요.");
+  }
+  const { data } = await supabase
     .from("emoticon_items")
-    .update({
-      copy_storage_path: copyPath,
-      updated_at: new Date().toISOString(),
-    })
+    .select(EMOTICON_SELECT)
     .eq("id", input.id)
     .eq("shelf", input.shelf)
-    .select(EMOTICON_SELECT)
     .maybeSingle();
-
-  if (error || !data) {
-    throw new Error(error?.message || "복사용 그림 정보를 저장하지 못했어요.");
-  }
-  const item = rowToItem(data as EmoticonRow);
+  const item = data ? rowToItem(data as EmoticonRow) : null;
   if (!item) throw new Error("복사용 그림 정보를 저장하지 못했어요.");
   return item;
 }
@@ -353,35 +327,26 @@ export async function deleteEmoticonOnServer(
   storagePath?: string | null,
 ): Promise<void> {
   const supabase = createSupabaseServerClient();
+  void storagePath;
 
-  let path = storagePath?.trim() || "";
-  let copyPath = "";
-  const { data } = await supabase
-    .from("emoticon_items")
-    .select("storage_path,copy_storage_path,shelf")
-    .eq("id", id)
-    .maybeSingle();
-  if (data && data.shelf === shelf) {
-    if (!path && typeof data.storage_path === "string") {
-      path = data.storage_path;
-    }
-    if (typeof data.copy_storage_path === "string") {
-      copyPath = data.copy_storage_path.trim();
-    }
-  }
-
-  const { error } = await supabase
-    .from("emoticon_items")
-    .delete()
-    .eq("id", id)
-    .eq("shelf", shelf);
+  const { data, error } = await supabase.rpc("delete_emoticon_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: id,
+    p_shelf: shelf,
+  });
 
   if (error) {
     throw new Error(error.message || "이모티콘 정보를 빼지 못했어요.");
   }
 
-  const toRemove = [path, copyPath].filter(Boolean);
-  if (toRemove.length > 0) {
-    await supabase.storage.from(EMOTICON_FILES_BUCKET).remove(toRemove);
+  const paths = (data ?? {}) as { main_path?: string; copy_path?: string };
+  const toRemove = [paths.main_path, paths.copy_path]
+    .map((p) => (typeof p === "string" ? p.trim() : ""))
+    .filter(Boolean);
+  if (toRemove.length === 0) return;
+
+  for (const path of toRemove) {
+    await requestMediaUploadTicket(EMOTICON_FILES_BUCKET, path);
   }
+  await supabase.storage.from(EMOTICON_FILES_BUCKET).remove(toRemove);
 }

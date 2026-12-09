@@ -7,6 +7,8 @@ import {
   type CharacterPhotoItem,
   type CharacterShelf,
 } from "@/lib/character-photos";
+import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
+import { getMediaWriteSecret } from "@/lib/media-write-secret";
 
 export { CHARACTER_PHOTOS_BUCKET, characterPhotoStoragePath };
 
@@ -121,6 +123,8 @@ export async function upsertCharacterPhotoOnServer(input: {
             : input.bytes,
         );
 
+  await requestMediaUploadTicket(CHARACTER_PHOTOS_BUCKET, storagePath);
+
   const { error: uploadError } = await supabase.storage
     .from(CHARACTER_PHOTOS_BUCKET)
     .upload(storagePath, body, {
@@ -137,18 +141,18 @@ export async function upsertCharacterPhotoOnServer(input: {
       ? input.addedAt
       : new Date().toISOString();
 
-  const { error: upsertError } = await supabase.from("character_photos").upsert(
+  const { error: upsertError } = await supabase.rpc(
+    "upsert_character_photo_item",
     {
-      id: input.id,
-      shelf: input.shelf,
-      name: input.name || "",
-      note: input.note || "",
-      added_at: addedAt,
-      storage_path: storagePath,
-      mime_type: mimeType,
-      updated_at: new Date().toISOString(),
+      p_secret: getMediaWriteSecret(),
+      p_id: input.id,
+      p_shelf: input.shelf,
+      p_name: input.name || "",
+      p_note: input.note || "",
+      p_added_at: addedAt,
+      p_storage_path: storagePath,
+      p_mime_type: mimeType,
     },
-    { onConflict: "id" },
   );
 
   if (upsertError) {
@@ -190,18 +194,18 @@ export async function upsertCharacterPhotoMetaOnServer(input: {
       ? input.addedAt
       : new Date().toISOString();
 
-  const { error: upsertError } = await supabase.from("character_photos").upsert(
+  const { error: upsertError } = await supabase.rpc(
+    "upsert_character_photo_item",
     {
-      id: input.id,
-      shelf: input.shelf,
-      name: input.name || "",
-      note: input.note || "",
-      added_at: addedAt,
-      storage_path: storagePath,
-      mime_type: mimeType,
-      updated_at: new Date().toISOString(),
+      p_secret: getMediaWriteSecret(),
+      p_id: input.id,
+      p_shelf: input.shelf,
+      p_name: input.name || "",
+      p_note: input.note || "",
+      p_added_at: addedAt,
+      p_storage_path: storagePath,
+      p_mime_type: mimeType,
     },
-    { onConflict: "id" },
   );
 
   if (upsertError) {
@@ -227,14 +231,12 @@ export async function renameCharacterPhotoOnServer(input: {
 }): Promise<void> {
   const supabase = createSupabaseServerClient();
   const name = (input.name || "").trim();
-  const { error } = await supabase
-    .from("character_photos")
-    .update({
-      name,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", input.id)
-    .eq("shelf", input.shelf);
+  const { error } = await supabase.rpc("rename_character_photo_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: input.id,
+    p_shelf: input.shelf,
+    p_name: name,
+  });
 
   if (error) {
     throw new Error(error.message || "이름을 바꾸지 못했어요.");
@@ -248,30 +250,22 @@ export async function deleteCharacterPhotoOnServer(
   storagePath?: string | null,
 ): Promise<void> {
   const supabase = createSupabaseServerClient();
+  void storagePath;
 
-  let path = storagePath?.trim() || "";
-  if (!path) {
-    const { data } = await supabase
-      .from("character_photos")
-      .select("storage_path,shelf")
-      .eq("id", id)
-      .maybeSingle();
-    if (data && data.shelf === shelf && typeof data.storage_path === "string") {
-      path = data.storage_path;
-    }
-  }
-
-  const { error } = await supabase
-    .from("character_photos")
-    .delete()
-    .eq("id", id)
-    .eq("shelf", shelf);
+  const { data, error } = await supabase.rpc("delete_character_photo_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: id,
+    p_shelf: shelf,
+  });
 
   if (error) {
     throw new Error(error.message || "보관함 정보를 빼지 못했어요.");
   }
 
-  if (path) {
-    await supabase.storage.from(CHARACTER_PHOTOS_BUCKET).remove([path]);
-  }
+  const paths = (data ?? {}) as { main_path?: string };
+  const path = typeof paths.main_path === "string" ? paths.main_path.trim() : "";
+  if (!path) return;
+
+  await requestMediaUploadTicket(CHARACTER_PHOTOS_BUCKET, path);
+  await supabase.storage.from(CHARACTER_PHOTOS_BUCKET).remove([path]);
 }
