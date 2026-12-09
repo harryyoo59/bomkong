@@ -21,6 +21,7 @@ import {
   characterPhotoRoomKey,
   characterSequencePrefix,
   characterShelfLabel,
+  isAutoSequencePrefix,
   filterCharacterItemsByMediaKind,
   formatCharacterSequenceName,
   makeCharacterPhotoId,
@@ -263,24 +264,23 @@ export function CharacterPhotoShelf({
     let cancelled = false;
 
     async function boot() {
-      const seqPrefix = characterSequencePrefix(shelf);
+      const seqPrefix = characterSequencePrefix(shelf, mediaKind);
       const localAll = readCharacterPhotoStore(shelf).items;
       let local = filterCharacterItemsByMediaKind(localAll, mediaKind);
-      if (seqPrefix === "봄" || seqPrefix === "봄콩") {
-        // 보관함 전체 기준으로 빈 번호부터 긴 숫자 이름을 붙임
-        const localRenamed = renamePhoneDumpNames(localAll, seqPrefix);
+      if (isAutoSequencePrefix(seqPrefix) && seqPrefix) {
+        // 지금 칸(사진/동영상)만 빈 번호부터 긴 숫자 이름을 붙임
+        const localRenamed = renamePhoneDumpNames(local, seqPrefix);
         if (localRenamed.renamed.length > 0) {
           try {
-            writeCharacterPhotoStoreAllowEmpty(shelf, {
-              items: localRenamed.items,
-            });
+            replaceCharacterItemsForMediaKind(
+              shelf,
+              mediaKind,
+              localRenamed.items,
+            );
           } catch {
             /* 자리 부족이어도 화면에는 바뀐 이름 보이게 */
           }
-          local = filterCharacterItemsByMediaKind(
-            localRenamed.items,
-            mediaKind,
-          );
+          local = localRenamed.items;
         }
       }
       if (!cancelled) {
@@ -313,24 +313,19 @@ export function CharacterPhotoShelf({
       );
 
       let renamedNames: string[] = [];
-      if (seqPrefix === "봄" || seqPrefix === "봄콩") {
-        const shelfAll = mergeCharacterPhotoLists(
-          readCharacterPhotoStore(shelf).items,
-          remoteResult.items,
-        );
-        const renamed = renamePhoneDumpNames(shelfAll, seqPrefix);
+      if (isAutoSequencePrefix(seqPrefix) && seqPrefix) {
+        const renamed = renamePhoneDumpNames(merged, seqPrefix);
         if (renamed.renamed.length > 0) {
           try {
-            writeCharacterPhotoStoreAllowEmpty(shelf, {
-              items: renamed.items,
-            });
+            replaceCharacterItemsForMediaKind(
+              shelf,
+              mediaKind,
+              renamed.items,
+            );
           } catch {
             /* 화면 목록은 아래에서 맞춤 */
           }
-          merged = filterCharacterItemsByMediaKind(
-            renamed.items,
-            mediaKind,
-          );
+          merged = renamed.items;
           renamedNames = renamed.renamed.map((it) => it.name);
           for (const item of renamed.renamed) {
             if (!item.storagePath && !item.publicUrl) continue;
@@ -394,9 +389,9 @@ export function CharacterPhotoShelf({
   }, [shelf, mediaKind, canShare, kindLabel, unit]);
 
   function orderItems(list: CharacterPhotoItem[]): CharacterPhotoItem[] {
-    // 큰 번호 위 · 01 아래 (봄이 · 봄이콩이)
-    const seqPrefix = characterSequencePrefix(shelf);
-    if (seqPrefix === "봄" || seqPrefix === "봄콩") {
+    // 큰 번호 위 · 01 아래 (봄이 사진·동영상 · 봄이콩이)
+    const seqPrefix = characterSequencePrefix(shelf, mediaKind);
+    if (isAutoSequencePrefix(seqPrefix) && seqPrefix) {
       return sortCharacterItemsBySequence(list, seqPrefix);
     }
     return list;
@@ -482,13 +477,15 @@ export function CharacterPhotoShelf({
         }
       }
 
-      const seqPrefix = characterSequencePrefix(shelf);
-      const useSeq =
-        seqPrefix === "봄" || seqPrefix === "봄콩" ? seqPrefix : null;
+      const seqPrefix = characterSequencePrefix(shelf, mediaKind);
+      const useSeq = isAutoSequencePrefix(seqPrefix) ? seqPrefix : null;
       const seqSlots = useSeq
         ? nextAvailableSequenceNumbers(
             usedCharacterSequenceNumbers(
-              readCharacterPhotoStore(shelf).items,
+              filterCharacterItemsByMediaKind(
+                readCharacterPhotoStore(shelf).items,
+                mediaKind,
+              ),
               useSeq,
             ),
             snapshots.length,
