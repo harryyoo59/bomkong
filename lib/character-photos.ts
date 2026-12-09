@@ -261,20 +261,26 @@ export function mergeCharacterPhotoLists(
 export function isPhoneDumpFileName(name: string): boolean {
   const bare = (name || "").trim().split(/[?#]/)[0] || "";
   const stem = bare.replace(/\.[a-z0-9.…]+$/i, "");
-  // 이미 봄23 · 콩12 · 봄콩01처럼 붙인 이름은 제외
-  if (/^(봄콩|[봄콩])\s*0*\d+$/.test(stem)) return false;
+  // 이미 봄23 · 콩12 · 봄콩01 · 봄동01처럼 붙인 이름은 제외
+  if (/^(봄콩|봄동|[봄콩])\s*0*\d+$/.test(stem)) return false;
   // 1000006300 / 1000006300.png / 잘린 표시 1000006300.p…
   return /^\d{7,}(\.[a-z0-9.…]*)?$/i.test(bare);
 }
 
-/** 보관함별 일련번호 앞글자 (봄01 · 콩01 · 봄콩01) */
+/** 보관함·종류별 일련번호 앞글자 (봄01 · 봄동01 · 콩01 · 봄콩01) */
 export function characterSequencePrefix(
   shelf: CharacterShelf,
+  mediaKind: CharacterMediaKind = "photo",
 ): string | null {
-  if (shelf === "bomi") return "봄";
+  if (shelf === "bomi") return mediaKind === "video" ? "봄동" : "봄";
   if (shelf === "kongi") return "콩";
   if (shelf === "duo") return "봄콩";
   return null;
+}
+
+/** 자동 번호 붙이기·정렬에 쓰는 앞글자인지 */
+export function isAutoSequencePrefix(prefix: string | null): boolean {
+  return prefix === "봄" || prefix === "봄동" || prefix === "봄콩";
 }
 
 /** 이미 쓰인 봄/콩 번호 모음 */
