@@ -102,6 +102,7 @@ export async function createEmoticonCheckoutAction(
       cancel_url: `${origin}/emoticons?pay=cancel`,
       client_reference_id: user.id,
       customer_email: email || undefined,
+      automatic_tax: { enabled: true },
       metadata: {
         kind: "emoticon",
         plan,
@@ -210,6 +211,7 @@ export async function createEmoticonGiftCheckoutAction(
       cancel_url: `${origin}/emoticons?pay=cancel`,
       client_reference_id: giftId,
       customer_email: gifterEmail || undefined,
+      automatic_tax: { enabled: true },
       metadata: {
         kind: "emoticon_gift",
         plan,
