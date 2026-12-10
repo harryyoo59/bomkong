@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 import type { MemberBillingStatus } from "@/lib/members-billing";
-import { getSiteOrigin } from "@/lib/parent-auth";
+import { getPublicSiteOrigin } from "@/lib/parent-auth";
 
 export const EMOTICON_GIFT_COOKIE = "bomkong_emoticon_gift";
 
@@ -82,7 +82,7 @@ export function emoticonGiftClaimPath(token: string): string {
 }
 
 export function emoticonGiftShareUrl(token: string): string {
-  return `${getSiteOrigin()}${emoticonGiftClaimPath(token)}`;
+  return `${getPublicSiteOrigin()}${emoticonGiftClaimPath(token)}`;
 }
 
 export async function createEmoticonGiftRecord(input: {

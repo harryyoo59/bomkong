@@ -1,7 +1,7 @@
 "use server";
 
 import { getParentSession } from "@/lib/parent-auth-server";
-import { getSiteOrigin } from "@/lib/parent-auth";
+import { getPublicSiteOrigin, getSiteOrigin } from "@/lib/parent-auth";
 import {
   applyEmoticonGiftBilling,
   createEmoticonGiftRecord,
@@ -221,7 +221,7 @@ export async function createEmoticonGiftCheckoutAction(
     };
   }
 
-  const origin = getSiteOrigin();
+  const origin = getPublicSiteOrigin();
   const gifterEmail =
     typeof user.email === "string" ? user.email.trim() : "";
 

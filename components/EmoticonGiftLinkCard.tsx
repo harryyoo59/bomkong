@@ -2,14 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  clearEmoticonGiftSendIntent,
-  openSmsWithGift,
-  readEmoticonGiftSendIntent,
-  sendEmoticonGiftByIntent,
   GIFT_SHARE_TEXT,
-  type EmoticonGiftSendMethod,
+  giftShareMessage,
+  openNativeGiftShare,
 } from "@/lib/emoticon-gift-share-client";
-import { shareSiteViaKakao } from "@/lib/kakao-share";
 
 type Props = {
   shareUrl: string;
@@ -17,12 +13,10 @@ type Props = {
 };
 
 /**
- * 결제 직후: 앞에서 고른 방법으로 바로 열기.
- * 문자·카톡을 다시 고르게 하지 않음. 안 열렸을 때만 「다시 열기」.
+ * 선물 준비 직후: 폰 공유 창을 바로 연다.
+ * 문자·카톡을 다시 고르게 하지 않음.
  */
 export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
-  const [method, setMethod] = useState<EmoticonGiftSendMethod | null>(null);
-  const [phone, setPhone] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [autoTried, setAutoTried] = useState(false);
@@ -31,71 +25,69 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
   useEffect(() => {
     if (autoRef.current) return;
     autoRef.current = true;
-    const intent = readEmoticonGiftSendIntent();
-    if (!intent) {
-      setAutoTried(true);
-      setNote(
-        "선물이 준비됐어요. 아래에서 보내기를 눌러 지인에게 선물 주소를 전해 주세요.",
-      );
-      return;
-    }
-    setMethod(intent.method);
-    setPhone(intent.phone);
     void (async () => {
+      setBusy(true);
       try {
-        const msg = await sendEmoticonGiftByIntent(intent, shareUrl);
-        if (msg) setNote(msg);
-        else if (intent.method === "sms") {
+        const result = await openNativeGiftShare(shareUrl);
+        if (result === "shared") {
+          setNote("공유 창을 열었어요. 카톡·문자 등에서 보낼 곳을 고르면 돼요.");
+        } else if (result === "copied") {
           setNote(
-            "선물이 준비됐어요. 문자 보내기 화면을 열었어요. 지인을 고르고 보내기만 누르면 됩니다.",
+            "주소를 복사했어요. 카톡·문자 창에 붙여 넣고 보내 주세요.",
           );
         } else {
           setNote(
-            "선물이 준비됐어요. 카카오톡을 열었어요. 받을 분을 고르고 보내 주세요.",
+            "공유 창이 안 열렸어요. 아래 「다시 보내기」를 눌러 주세요.",
           );
         }
       } catch {
         setNote(
-          "선물은 준비됐어요. 아래 「다시 열기」를 눌러 지인에게 보내 주세요.",
+          "공유 창이 안 열렸어요. 아래 「다시 보내기」를 눌러 주세요.",
         );
       } finally {
-        clearEmoticonGiftSendIntent();
+        setBusy(false);
         setAutoTried(true);
       }
     })();
   }, [shareUrl]);
 
-  function retrySms() {
-    setNote(null);
-    openSmsWithGift(phone, shareUrl);
-    setNote("문자 화면을 다시 열었어요. 보내기만 누르면 됩니다.");
-  }
-
-  async function retryKakao() {
+  async function retryShare() {
     setBusy(true);
     setNote(null);
     try {
-      const msg = await shareSiteViaKakao(shareUrl, GIFT_SHARE_TEXT);
-      if (msg) setNote(msg);
-      else setNote("카카오톡을 다시 열었어요. 받을 분을 고르고 보내 주세요.");
+      const result = await openNativeGiftShare(shareUrl);
+      if (result === "shared") {
+        setNote("공유 창을 다시 열었어요. 보낼 곳을 고르면 돼요.");
+      } else if (result === "copied") {
+        setNote("주소를 복사했어요. 카톡·문자에 붙여 넣으세요.");
+      } else {
+        setNote(
+          `주소를 직접 복사해 주세요.\n${giftShareMessage(shareUrl)}`,
+        );
+      }
     } catch {
-      setNote("카카오톡을 열지 못했어요. 잠시 후 다시 해 주세요.");
+      setNote("다시 열지 못했어요. 잠시 후 다시 해 주세요.");
     } finally {
       setBusy(false);
     }
   }
 
-  const methodLabel =
-    method === "kakao" ? "카카오톡" : method === "sms" ? "문자" : null;
+  async function copyOnly() {
+    setBusy(true);
+    try {
+      await navigator.clipboard.writeText(giftShareMessage(shareUrl));
+      setNote("주소를 복사했어요. 카톡·문자에 붙여 넣으세요.");
+    } catch {
+      setNote(`${GIFT_SHARE_TEXT}\n${shareUrl}`);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="guardian-card lobby-share-card" style={{ marginTop: 12 }}>
       <p className="eyebrow">선물 준비 완료</p>
-      <h2 className="section-title">
-        {methodLabel
-          ? `${methodLabel}으로 보내는 중`
-          : "지인에게 선물 보내기"}
-      </h2>
+      <h2 className="section-title">지인에게 바로 보내기</h2>
       <div className="guardian-body">
         <p>
           받는 분은 로그인 없이
@@ -103,56 +95,32 @@ export function EmoticonGiftLinkCard({ shareUrl, untilLabel }: Props) {
           있어요.
         </p>
         {note ? (
-          <p className="muted tiny" role="status">
+          <p className="muted tiny" role="status" style={{ whiteSpace: "pre-wrap" }}>
             {note}
           </p>
         ) : !autoTried ? (
           <p className="muted tiny" role="status">
-            앞에서 고른 방법으로 여는 중이에요…
+            공유 창 여는 중이에요…
           </p>
         ) : null}
       </div>
       <div className="guardian-actions lobby-share-actions">
-        {method === "sms" ? (
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={busy}
-            onClick={retrySms}
-          >
-            문자 다시 열기
-          </button>
-        ) : null}
-        {method === "kakao" ? (
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={busy}
-            onClick={() => void retryKakao()}
-          >
-            카카오톡 다시 열기
-          </button>
-        ) : null}
-        {!method && autoTried ? (
-          <>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy}
-              onClick={retrySms}
-            >
-              문자로
-            </button>
-            <button
-              type="button"
-              className="btn btn-soft"
-              disabled={busy}
-              onClick={() => void retryKakao()}
-            >
-              카카오톡으로
-            </button>
-          </>
-        ) : null}
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={() => void retryShare()}
+        >
+          {busy ? "여는 중…" : "다시 보내기"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-soft"
+          disabled={busy}
+          onClick={() => void copyOnly()}
+        >
+          주소 복사
+        </button>
       </div>
     </div>
   );
