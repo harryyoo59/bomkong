@@ -25,6 +25,9 @@ export async function createParentAuthServerClient() {
 export async function getParentSession() {
   const supabase = await createParentAuthServerClient();
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
-  return data.user;
+  if (!error && data.user) return data.user;
+
+  // getUser가 비어도 세션이 있으면 로그인으로 본다 (전화 로그인 등)
+  const session = await supabase.auth.getSession();
+  return session.data.session?.user ?? null;
 }

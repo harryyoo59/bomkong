@@ -10,12 +10,14 @@ export default async function HomePage() {
     "https://www.youtube.com/@%EB%B4%84%EC%9D%B4%EC%BD%A9%EC%9D%B4BomKong";
 
   const user = await getParentSession();
-  const initialParentLabel = user?.email ?? user?.phone ?? null;
+  const initialParentLabel =
+    user?.email?.trim() || user?.phone?.trim() || null;
 
   return (
     <LivingRoomHome
       firstWatchHref="/episodes"
       youtubeChannelUrl={youtubeChannelUrl}
+      initialParentLoggedIn={Boolean(user)}
       initialParentLabel={initialParentLabel}
     />
   );

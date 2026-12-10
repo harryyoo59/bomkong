@@ -273,11 +273,14 @@ function TileIcon({
 export function LivingRoomHome({
   firstWatchHref,
   youtubeChannelUrl = null,
+  initialParentLoggedIn = false,
   initialParentLabel = null,
 }: {
   firstWatchHref: string | null;
   youtubeChannelUrl?: string | null;
-  /** 서버가 본 부모 로그인 표시(이메일·전화). 로비 버튼 첫 글자에 씀 */
+  /** 서버가 로그인으로 본 경우 */
+  initialParentLoggedIn?: boolean;
+  /** 서버가 본 부모 표시(이메일·전화) */
   initialParentLabel?: string | null;
 }) {
   const router = useRouter();
@@ -288,7 +291,7 @@ export function LivingRoomHome({
   const [reduceMotion, setReduceMotion] = useState(false);
   const [loginGateFor, setLoginGateFor] = useState<LivingMenuId | null>(null);
   const { ready: authReady, loggedIn } = useParentLoggedIn(
-    Boolean(initialParentLabel),
+    initialParentLoggedIn,
   );
   const [progress, setProgress] = useState<WatchProgress | null>(null);
   const [promptVisible, setPromptVisible] = useState(false);
@@ -885,7 +888,10 @@ export function LivingRoomHome({
 
       <div className="living-chrome">
         <div className="living-chrome-left">
-          <ParentLobbyAuthButton initialLabel={initialParentLabel} />
+          <ParentLobbyAuthButton
+            initialLoggedIn={initialParentLoggedIn}
+            initialLabel={initialParentLabel}
+          />
         </div>
         <p id={captionId} className="living-caption visually-hidden">
           로비 안내 이야기

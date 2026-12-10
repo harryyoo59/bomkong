@@ -4,41 +4,56 @@ import { useEffect, useState } from "react";
 import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
 
 type Props = {
-  /** 서버에서 이미 본 로그인 표시 (전화·이메일). 있으면 「부모 나가기」부터 시작 */
+  /** 서버가 로그인으로 본 경우 true — 라벨이 비어도 「부모 나가기」 */
+  initialLoggedIn?: boolean;
+  /** 서버에서 본 표시용 (이메일·전화) */
   initialLabel?: string | null;
 };
 
 type AuthUser = { email?: string | null; phone?: string | null } | null | undefined;
 
+function labelFrom(user: AuthUser): string | null {
+  const email = user?.email?.trim();
+  const phone = user?.phone?.trim();
+  if (email) return email;
+  if (phone) return phone;
+  return null;
+}
+
 /**
  * 로비 맨 왼쪽 아래 — 부모 로그인 / 로그아웃.
- * 아이 전용 계정은 없음.
- *
- * 서버가 「로그인됨」인데 브라우저 확인이 비어 있으면,
- * 「로그인」으로 다시 덮지 않고 「부모 나가기」를 유지한다.
+ * 서버가 로그인으로 보면 무조건 「부모 나가기」부터 시작.
  */
-export function ParentLobbyAuthButton({ initialLabel = null }: Props) {
-  const [email, setEmail] = useState<string | null>(initialLabel);
+export function ParentLobbyAuthButton({
+  initialLoggedIn = false,
+  initialLabel = null,
+}: Props) {
+  const [loggedIn, setLoggedIn] = useState(initialLoggedIn);
+  const [email, setEmail] = useState<string | null>(
+    initialLabel?.trim() || null,
+  );
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const supabase = createParentAuthBrowserClient();
     let cancelled = false;
 
-    function labelFrom(user: AuthUser): string | null {
-      return user?.email ?? user?.phone ?? null;
-    }
-
     function applyUser(user: AuthUser, allowClear: boolean) {
       if (cancelled) return;
       const next = labelFrom(user);
       if (next) {
         setEmail(next);
+        setLoggedIn(true);
         return;
       }
-      // 비어 있어도 서버에서 이미 로그인으로 본 경우는 지우지 않음
+      if (user) {
+        // 유저는 있는데 표시 글이 없으면 로그인만 유지
+        setLoggedIn(true);
+        return;
+      }
       if (allowClear) {
         setEmail(null);
+        setLoggedIn(false);
       }
     }
 
@@ -70,19 +85,20 @@ export function ParentLobbyAuthButton({ initialLabel = null }: Props) {
       const supabase = createParentAuthBrowserClient();
       await supabase.auth.signOut();
       setEmail(null);
+      setLoggedIn(false);
     } finally {
       setBusy(false);
     }
   }
 
-  if (email) {
+  if (loggedIn) {
     return (
       <button
         type="button"
         className="btn btn-soft living-ctrl living-login"
         onClick={() => void onLogout()}
         disabled={busy}
-        title={email}
+        title={email ?? "부모"}
       >
         {busy ? "나가는 중…" : "부모 나가기"}
       </button>
