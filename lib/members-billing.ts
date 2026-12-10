@@ -1,6 +1,5 @@
+import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 import { createParentAuthServerClient } from "@/lib/parent-auth-server";
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase-public";
-import { getBillingAppSecret } from "@/lib/stripe-config";
 
 export type MemberBillingStatus = "none" | "paid" | "past_due" | "canceled";
 
@@ -100,31 +99,14 @@ export async function applyMemberBilling(input: {
   paidUntil?: string | null;
   email?: string | null;
 }): Promise<void> {
-  const secret = getBillingAppSecret();
-  if (!secret) {
-    throw new Error("billing secret missing");
-  }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_member_billing`, {
-    method: "POST",
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      p_secret: secret,
-      p_member_id: input.memberId,
-      p_billing_status: input.billingStatus,
-      p_stripe_customer_id: input.customerId || null,
-      p_stripe_subscription_id: input.subscriptionId || null,
-      p_paid_until: input.paidUntil || null,
-      p_email: input.email || null,
-    }),
+  await callMemberAdminRpc("apply_member_billing", {
+    p_member_id: input.memberId,
+    p_billing_status: input.billingStatus,
+    p_stripe_customer_id: input.customerId || null,
+    p_stripe_subscription_id: input.subscriptionId || null,
+    p_paid_until: input.paidUntil || null,
+    p_email: input.email || null,
   });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`apply_member_billing failed: ${text}`);
-  }
 }
 
 /** 웹훅에서 호출 — 이모티콘 단독 구독 상태 저장 */
@@ -136,31 +118,14 @@ export async function applyEmoticonBilling(input: {
   paidUntil?: string | null;
   email?: string | null;
 }): Promise<void> {
-  const secret = getBillingAppSecret();
-  if (!secret) {
-    throw new Error("billing secret missing");
-  }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apply_emoticon_billing`, {
-    method: "POST",
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      p_secret: secret,
-      p_member_id: input.memberId,
-      p_billing_status: input.billingStatus,
-      p_stripe_customer_id: input.customerId || null,
-      p_stripe_subscription_id: input.subscriptionId || null,
-      p_paid_until: input.paidUntil || null,
-      p_email: input.email || null,
-    }),
+  await callMemberAdminRpc("apply_emoticon_billing", {
+    p_member_id: input.memberId,
+    p_billing_status: input.billingStatus,
+    p_stripe_customer_id: input.customerId || null,
+    p_stripe_subscription_id: input.subscriptionId || null,
+    p_paid_until: input.paidUntil || null,
+    p_email: input.email || null,
   });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`apply_emoticon_billing failed: ${text}`);
-  }
 }
 
 /** 선물하기: 이메일로 이미 가입된 회원 id 찾기 */
@@ -169,30 +134,10 @@ export async function findMemberIdByEmail(
 ): Promise<string | null> {
   const want = email.trim().toLowerCase();
   if (want.length < 3 || !want.includes("@")) return null;
-  const secret = getBillingAppSecret();
-  if (!secret) {
-    throw new Error("billing secret missing");
-  }
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/find_member_id_by_email`,
-    {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        p_secret: secret,
-        p_email: want,
-      }),
-    },
+  const data = await callMemberAdminRpc<string | null>(
+    "find_member_id_by_email",
+    { p_email: want },
   );
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`find_member_id_by_email failed: ${text}`);
-  }
-  const data = (await res.json()) as string | null;
   if (typeof data !== "string" || !data.trim()) return null;
   return data.trim();
 }
