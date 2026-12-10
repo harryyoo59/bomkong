@@ -2458,6 +2458,52 @@ label.form-row textarea {
   gap: 8px;
 }
 
+/* 다른 사이트와 같은 구글 로그인 버튼 (흰 바탕 + 네 색 로고) */
+.btn-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #fff;
+  color: #3c4043;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08);
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-google:hover:not(:disabled) {
+  background: #f8f9fa;
+  border-color: #c6c9ce;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.14);
+}
+
+.btn-google:active:not(:disabled) {
+  background: #f1f3f4;
+}
+
+.btn-google:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-google-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.btn-google-label {
+  line-height: 1.2;
+}
+
 .parent-login-rule {
   border: 0;
   border-top: 1px solid var(--line);
