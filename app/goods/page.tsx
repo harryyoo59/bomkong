@@ -19,6 +19,15 @@ export default async function GoodsPage() {
   return (
     <SiteShell title="상품">
       <section className="panel stub-card">
+        <button type="button" className="btn btn-primary btn-wide" disabled>
+          쿠팡 상품 보기
+        </button>
+        <p className="tiny muted center-text">
+          나중에 쿠팡 매장·소개 링크로 연결할 예정이에요.
+        </p>
+      </section>
+
+      <section className="panel stub-card">
         <p className="eyebrow">캐릭터 상품</p>
         <h1 className="section-title">봄이콩이 굿즈</h1>
         <p className="muted">
