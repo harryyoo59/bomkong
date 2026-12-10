@@ -99,11 +99,7 @@ export function PlayerPanel({
           >
             영어
           </Link>
-        ) : (
-          <span className="lang-pill lang-pill-wait" title="아직 없어요">
-            영어 준비 중
-          </span>
-        )}
+        ) : null}
       </div>
 
       <div className="video-stage" aria-label="영상 자리">

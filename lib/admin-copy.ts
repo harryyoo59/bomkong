@@ -639,7 +639,7 @@ export function normalizeAdminCopyStore(
 
   const rooms: Record<string, RoomCopy> = {};
   const oldWatchIntro =
-    "거실 「영상보기」에 보여줄 영상만 모아 두는 방이에요. 편 번호와 언어(ko/en)를 넣고, 재생은 1-ko → 1-en → 2-ko → 2-en 순이에요. 영어가 없으면 다음 번호로 가요. 나중에 넣은 영상은 뒤로 가요.";
+    "거실 「영상보기」에 보여줄 영상만 모아 두는 방이에요. 편 번호와 언어를 넣어요. 한국어 위주로 이어 보고, 영어가 있으면 같이 보여 줘요. 나중에 넣은 영상은 뒤로 가요.";
   for (const key of ROOM_KEYS) {
     const fallback = defaults.rooms[key];
     let room = normalizeRoom(raw.rooms?.[key] ?? {}, fallback);
