@@ -2504,50 +2504,6 @@ label.form-row textarea {
   line-height: 1.2;
 }
 
-/* 다른 사이트와 같은 애플 로그인 버튼 (검정 바탕 + 사과 표시) */
-.btn-apple {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 48px;
-  padding: 0.7rem 1rem;
-  border: 1px solid #000;
-  border-radius: 8px;
-  background: #000;
-  color: #fff;
-  font-size: 0.98rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: background 0.15s ease, opacity 0.15s ease;
-}
-
-.btn-apple:hover:not(:disabled) {
-  background: #1a1a1a;
-}
-
-.btn-apple:active:not(:disabled) {
-  background: #333;
-}
-
-.btn-apple:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.btn-apple-logo {
-  display: inline-flex;
-  flex: 0 0 auto;
-  line-height: 0;
-  color: #fff;
-}
-
-.btn-apple-label {
-  line-height: 1.2;
-}
-
 .parent-login-rule {
   border: 0;
   border-top: 1px solid var(--line);

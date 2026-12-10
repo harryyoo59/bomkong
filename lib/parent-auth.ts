@@ -1,4 +1,4 @@
-/** 부모(보호자) 로그인 — 아이 전용 계정은 없음 · 이메일·구글·애플 */
+/** 부모(보호자) 로그인 — 아이 전용 계정은 없음 · 이메일·구글 */
 
 export const PARENT_AUTH_CALLBACK_PATH = "/auth/callback";
 export const PARENT_AUTH_CONFIRM_PATH = "/auth/confirm";
