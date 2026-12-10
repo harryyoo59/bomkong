@@ -716,15 +716,23 @@ export async function pullWatchMediaFromServer(): Promise<WatchItem[]> {
   return syncWatchMediaWithServer();
 }
 
-/** 인터넷·기기 목록을 칸 단위로 합침. 같은 칸은 기기 쪽을 우선. 지우지 않음. */
-export function mergeWatchCatalog(
-  remote: WatchItem[],
-  local: WatchItem[],
-): WatchItem[] {
-  const byId = new Map<string, WatchItem>();
-  for (const it of remote) byId.set(it.id, it);
-  for (const it of local) byId.set(it.id, it);
-  return sortWatchItemsForPlay(ensureWatchPlaySlots([...byId.values()]));
+function clearWatchMediaBackup(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(BACKUP_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 인터넷 목록을 기기에 그대로 맞춤 (옛 기기 목록·백업이 다시 붙지 않게) */
+function adoptRemoteWatchCatalog(remote: WatchItem[]): WatchItem[] {
+  const ordered = sortWatchItemsForPlay(ensureWatchPlaySlots(remote));
+  writeWatchMediaStore({ items: ordered }, { allowEmpty: true });
+  if (ordered.length === 0) {
+    clearWatchMediaBackup();
+  }
+  return ordered;
 }
 
 /** 관리자: 목록을 인터넷에 올려 다른 사람도 보게 함. 빈 목록으로는 올리지 않음. */
@@ -796,15 +804,6 @@ export async function rebuildWatchMediaFromPreviews(): Promise<WatchItem[]> {
   return ordered;
 }
 
-function watchListSignature(items: WatchItem[]): string {
-  return sortWatchItemsForPlay(items)
-    .map(
-      (it) =>
-        `${it.id}|${it.episodeNumber}|${it.lang}|${it.title}|${it.youtubeUrl}`,
-    )
-    .join("\n");
-}
-
 async function askConfirm(
   ask: ((message: string) => boolean | Promise<boolean>) | undefined,
   message: string,
@@ -814,10 +813,10 @@ async function askConfirm(
 }
 
 /**
- * 손님·관리자 공통: 영상보기 목록은 인터넷이 기준.
- * - 모두가 같은 목록을 봄
- * - 관리자 기기에서만 있고 인터넷이 비면 → 자동으로 올려서 맞춤
- * - 빈 인터넷으로 기기 목록을 지우지 않음 (올릴 때만 맞춤)
+ * 손님·관리자 공통: 영상보기 목록은 인터넷이 유일한 기준.
+ * - 인터넷에 닿으면 그 목록만 씀 (기기 옛 칸이 다시 붙지 않음)
+ * - 인터넷이 비어 있고 관리자 기기에만 있으면 → 올려서 맞춤
+ * - 인터넷을 못 볼 때만 이 기기 목록을 잠깐 씀
  */
 export async function syncWatchMediaWithServer(options?: {
   allowUploadLocal?: boolean;
@@ -826,14 +825,30 @@ export async function syncWatchMediaWithServer(options?: {
 }): Promise<WatchItem[]> {
   const allowUploadLocal = options?.allowUploadLocal === true;
   const confirmChange = options?.confirmChange;
-  let local = readWatchMediaStore().items;
 
-  // 지금이 비었으면 백업만 조용히 살림
+  let remote: WatchItem[] = [];
+  try {
+    remote = await fetchWatchMediaFromServer();
+  } catch {
+    // 인터넷을 못 보면 이 기기 목록만이라도 보여 줌
+    let local = readWatchMediaStore().items;
+    if (local.length === 0) {
+      local = restoreWatchMediaFromBackup();
+    }
+    return sortWatchItemsForPlay(local);
+  }
+
+  // 인터넷에 목록이 있으면 그게 전부. 기기·백업 옛 칸은 버림.
+  if (remote.length > 0) {
+    return adoptRemoteWatchCatalog(remote);
+  }
+
+  // 인터넷이 비어 있음 → 관리자만 기기에 남은 목록을 올릴 수 있음
+  let local = readWatchMediaStore().items;
   if (local.length === 0) {
     local = restoreWatchMediaFromBackup();
   }
 
-  // 미리보기로 목록 다시 만들기 = 큰 변경 → 확인 필수
   if (local.length === 0 && allowUploadLocal) {
     const ok = await askConfirm(
       confirmChange,
@@ -848,59 +863,15 @@ export async function syncWatchMediaWithServer(options?: {
     }
   }
 
-  let remote: WatchItem[] = [];
-  try {
-    remote = await fetchWatchMediaFromServer();
-  } catch {
-    // 인터넷을 못 보면 이 기기 목록만이라도 보여 줌
-    return sortWatchItemsForPlay(local);
-  }
-
-  // 인터넷이 비고 기기에만 있으면 → 관리자는 자동으로 올려서 다른 기기도 맞춤
-  if (local.length > 0 && remote.length === 0) {
-    if (allowUploadLocal) {
-      try {
-        return await pushWatchMediaToServer(local);
-      } catch {
-        writeWatchMediaStore({ items: local });
-        return sortWatchItemsForPlay(local);
-      }
+  if (local.length > 0 && allowUploadLocal) {
+    try {
+      return await pushWatchMediaToServer(local);
+    } catch {
+      writeWatchMediaStore({ items: local });
+      return sortWatchItemsForPlay(local);
     }
-    // 거실: 인터넷이 아직 비어도 이 기기 목록은 그대로 보여 줌
-    return sortWatchItemsForPlay(local);
   }
 
-  // 인터넷에만 있으면 → 받아 와서 맞춤
-  if (remote.length > 0 && local.length === 0) {
-    writeWatchMediaStore({ items: remote });
-    return remote;
-  }
-
-  // 둘 다 있으면: 합쳐서 맞춤 (어느 쪽도 함부로 버리지 않음)
-  if (remote.length > 0 && local.length > 0) {
-    const same = watchListSignature(local) === watchListSignature(remote);
-    if (same) {
-      writeWatchMediaStore({ items: remote });
-      return remote;
-    }
-
-    const merged = mergeWatchCatalog(remote, local);
-    if (allowUploadLocal) {
-      try {
-        return await pushWatchMediaToServer(merged);
-      } catch {
-        writeWatchMediaStore({ items: local });
-        return sortWatchItemsForPlay(local);
-      }
-    }
-
-    // 손님: 화면은 합친 목록을 보되, 기기 기억은 지우지 않음
-    return merged;
-  }
-
-  // 둘 다 비면 백업까지 다시 확인
-  if (local.length === 0) {
-    local = restoreWatchMediaFromBackup();
-  }
-  return sortWatchItemsForPlay(local);
+  // 손님·일반: 인터넷이 비었으면 기기도 비움 (옛 목록이 다시 안 붙게)
+  return adoptRemoteWatchCatalog([]);
 }
