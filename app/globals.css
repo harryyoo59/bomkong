@@ -2426,12 +2426,25 @@ label.form-row textarea {
 }
 
 .living-chrome {
+  position: relative;
+  z-index: 6;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
   padding: 0 4px;
+  pointer-events: auto;
+}
+
+.living-chrome .living-login {
+  position: relative;
+  z-index: 7;
+  pointer-events: auto;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .living-chrome-left {
@@ -2444,6 +2457,7 @@ label.form-row textarea {
 .living-login {
   min-width: 4.5rem;
   text-align: center;
+  /* 크기·클릭은 .living-chrome .living-login 에서 맞춤 */
 }
 
 .parent-login {

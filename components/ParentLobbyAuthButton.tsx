@@ -7,9 +7,9 @@ import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
 /**
  * 로비 맨 왼쪽 아래 — 부모 로그인 / 로그아웃.
  * 아이 전용 계정은 없음.
+ * 로그인 확인이 느려도 「로그인」은 바로 누를 수 있게 둠.
  */
 export function ParentLobbyAuthButton() {
-  const [ready, setReady] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -20,13 +20,15 @@ export function ParentLobbyAuthButton() {
     function applyUser(
       user: { email?: string | null; phone?: string | null } | null | undefined,
     ) {
+      if (cancelled) return;
       setEmail(user?.email ?? user?.phone ?? null);
-      setReady(true);
     }
 
-    // getUser가 쿠키 기준 로그인 상태를 더 확실히 봄
+    // 로컬 세션 먼저 (빠름) → 서버 확인은 이어서
+    void supabase.auth.getSession().then(({ data }) => {
+      applyUser(data.session?.user);
+    });
     void supabase.auth.getUser().then(({ data }) => {
-      if (cancelled) return;
       applyUser(data.user);
     });
 
@@ -50,14 +52,6 @@ export function ParentLobbyAuthButton() {
     } finally {
       setBusy(false);
     }
-  }
-
-  if (!ready) {
-    return (
-      <span className="btn btn-soft living-ctrl living-login is-disabled" aria-hidden>
-        …
-      </span>
-    );
   }
 
   if (email) {

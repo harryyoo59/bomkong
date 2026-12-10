@@ -21,19 +21,29 @@ export function useParentLoggedIn(): {
     const supabase = createParentAuthBrowserClient();
     let cancelled = false;
 
-    void supabase.auth.getUser().then(({ data }) => {
+    function finish(next: boolean) {
       if (cancelled) return;
-      setLoggedIn(Boolean(data.user));
+      setLoggedIn(next);
       setReady(true);
+    }
+
+    void supabase.auth.getSession().then(({ data }) => {
+      finish(Boolean(data.session?.user));
+    });
+    void supabase.auth.getUser().then(({ data }) => {
+      finish(Boolean(data.user));
     });
 
+    // 네트워크가 느려도 화면이 멈추지 않게
+    const timer = window.setTimeout(() => finish(false), 2000);
+
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setLoggedIn(Boolean(session?.user));
-      setReady(true);
+      finish(Boolean(session?.user));
     });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
       sub.subscription.unsubscribe();
     };
   }, []);
