@@ -45,9 +45,14 @@ function emoticonDisplayUrl(src: string): string {
 type Props = {
   /** 정기 구독 또는 이모티콘 결제 중이면 true */
   canUse?: boolean;
+  /** 선물 링크로 들어온 손님 — 안내 글만 다르게 */
+  giftGuest?: boolean;
 };
 
-export function PublicEmoticonGallery({ canUse = false }: Props) {
+export function PublicEmoticonGallery({
+  canUse = false,
+  giftGuest = false,
+}: Props) {
   const [tab, setTab] = useState<GalleryTab>("bomi");
   const [items, setItems] = useState<EmoticonItem[]>([]);
   const [ready, setReady] = useState(false);
@@ -276,14 +281,26 @@ export function PublicEmoticonGallery({ canUse = false }: Props) {
 
   return (
     <section className="panel public-emoticon-panel" aria-label="이모티콘 목록">
-      <p className="eyebrow">복사 · 공유</p>
-      <h1 className="section-title">이모티콘 구매및 선물하기</h1>
+      <p className="eyebrow">{giftGuest ? "쓰기" : "복사 · 공유"}</p>
+      <h1 className="section-title">
+        {giftGuest ? "이모티콘 쓰기" : "이모티콘 구매및 선물하기"}
+      </h1>
       <p className="muted">
-        그림을 누르면 크게 볼 수 있어요. 정지 그림은 「복사」, 움직이는
-        그림은 「공유」로 보낼 수 있어요. 동영상은 「카톡으로」·「문자로」를
-        골라 보내면 돼요.
+        {giftGuest ? (
+          <>
+            그림을 누르면 크게 볼 수 있어요. 멈춘 그림은 「복사」, 움직이는
+            그림은 「공유」로 보내요. 동영상은 「카톡으로」 또는 「문자로」를
+            누르면 돼요.
+          </>
+        ) : (
+          <>
+            그림을 누르면 크게 볼 수 있어요. 정지 그림은 「복사」, 움직이는
+            그림은 「공유」로 보낼 수 있어요. 동영상은 「카톡으로」·「문자로」를
+            골라 보내면 돼요.
+          </>
+        )}
       </p>
-      {!useAllowed ? (
+      {!useAllowed && !giftGuest ? (
         <p className="status-box status-box-warn tiny" role="status">
           지금은 이름만 볼 수 있어요. 그림·영상·복사·공유는 정기 구독
           중이거나 이모티콘 이용 결제를 한 뒤에 열려요. 위쪽에서 이용을
