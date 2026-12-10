@@ -10,35 +10,50 @@ export function createParentAuthBrowserClient() {
 }
 
 /** 부모 로그인 여부 (영상보기 44번부터 등). ready 전에는 아직 모름. */
-export function useParentLoggedIn(): {
+export function useParentLoggedIn(initialLoggedIn = false): {
   ready: boolean;
   loggedIn: boolean;
 } {
-  const [ready, setReady] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [ready, setReady] = useState(initialLoggedIn);
+  const [loggedIn, setLoggedIn] = useState(initialLoggedIn);
 
   useEffect(() => {
     const supabase = createParentAuthBrowserClient();
     let cancelled = false;
 
-    function finish(next: boolean) {
+    function finish(next: boolean, allowClear: boolean) {
       if (cancelled) return;
-      setLoggedIn(next);
-      setReady(true);
+      if (next) {
+        setLoggedIn(true);
+        setReady(true);
+        return;
+      }
+      if (allowClear) {
+        setLoggedIn(false);
+        setReady(true);
+      } else {
+        setReady(true);
+      }
     }
 
     void supabase.auth.getSession().then(({ data }) => {
-      finish(Boolean(data.session?.user));
+      finish(Boolean(data.session?.user), false);
     });
     void supabase.auth.getUser().then(({ data }) => {
-      finish(Boolean(data.user));
+      finish(Boolean(data.user), false);
     });
 
-    // 네트워크가 느려도 화면이 멈추지 않게
-    const timer = window.setTimeout(() => finish(false), 2000);
+    const timer = window.setTimeout(() => {
+      // 시간 지나도 서버 초기값이 있으면 로그인으로 유지
+      if (!cancelled) setReady(true);
+    }, 2000);
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      finish(Boolean(session?.user));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        finish(false, true);
+        return;
+      }
+      finish(Boolean(session?.user), false);
     });
 
     return () => {

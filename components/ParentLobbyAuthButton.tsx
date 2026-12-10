@@ -8,9 +8,14 @@ type Props = {
   initialLabel?: string | null;
 };
 
+type AuthUser = { email?: string | null; phone?: string | null } | null | undefined;
+
 /**
  * 로비 맨 왼쪽 아래 — 부모 로그인 / 로그아웃.
  * 아이 전용 계정은 없음.
+ *
+ * 서버가 「로그인됨」인데 브라우저 확인이 비어 있으면,
+ * 「로그인」으로 다시 덮지 않고 「부모 나가기」를 유지한다.
  */
 export function ParentLobbyAuthButton({ initialLabel = null }: Props) {
   const [email, setEmail] = useState<string | null>(initialLabel);
@@ -20,22 +25,36 @@ export function ParentLobbyAuthButton({ initialLabel = null }: Props) {
     const supabase = createParentAuthBrowserClient();
     let cancelled = false;
 
-    function applyUser(
-      user: { email?: string | null; phone?: string | null } | null | undefined,
-    ) {
+    function labelFrom(user: AuthUser): string | null {
+      return user?.email ?? user?.phone ?? null;
+    }
+
+    function applyUser(user: AuthUser, allowClear: boolean) {
       if (cancelled) return;
-      setEmail(user?.email ?? user?.phone ?? null);
+      const next = labelFrom(user);
+      if (next) {
+        setEmail(next);
+        return;
+      }
+      // 비어 있어도 서버에서 이미 로그인으로 본 경우는 지우지 않음
+      if (allowClear) {
+        setEmail(null);
+      }
     }
 
     void supabase.auth.getSession().then(({ data }) => {
-      applyUser(data.session?.user);
+      applyUser(data.session?.user, false);
     });
     void supabase.auth.getUser().then(({ data }) => {
-      applyUser(data.user);
+      applyUser(data.user, false);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      applyUser(session?.user);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        applyUser(null, true);
+        return;
+      }
+      applyUser(session?.user, false);
     });
 
     return () => {
@@ -70,7 +89,6 @@ export function ParentLobbyAuthButton({ initialLabel = null }: Props) {
     );
   }
 
-  // 일반 <a> — JS 없이도 들어가게 (preventDefault 쓰지 않음)
   return (
     <a
       href="/parent-login?next=/"

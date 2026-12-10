@@ -287,7 +287,9 @@ export function LivingRoomHome({
   const [playing, setPlaying] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [loginGateFor, setLoginGateFor] = useState<LivingMenuId | null>(null);
-  const { ready: authReady, loggedIn } = useParentLoggedIn();
+  const { ready: authReady, loggedIn } = useParentLoggedIn(
+    Boolean(initialParentLabel),
+  );
   const [progress, setProgress] = useState<WatchProgress | null>(null);
   const [promptVisible, setPromptVisible] = useState(false);
   const [tvMedia, setTvMedia] = useState<TvScreenMedia>({
