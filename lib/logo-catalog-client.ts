@@ -1,4 +1,7 @@
-import { publishLogoItemMetaAction } from "@/app/admin/logos/actions";
+import {
+  publishLogoItemMetaAction,
+  requestLogoUploadTicketAction,
+} from "@/app/admin/logos/actions";
 import { getMediaPreview } from "@/lib/media-preview-store";
 import { getSupabaseBrowserClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
@@ -23,6 +26,10 @@ export async function publishLogoItemWithFile(
     if (preview?.blob && preview.blob.size > 0) {
       mimeType = preview.mimeType || preview.blob.type || "image/png";
       storagePath = logoStoragePath(item.id, mimeType);
+      const ticket = await requestLogoUploadTicketAction({ storagePath });
+      if (!ticket.ok) {
+        throw new Error(ticket.message);
+      }
       const supabase = getSupabaseBrowserClient();
       const { error } = await supabase.storage
         .from(LOGO_FILES_BUCKET)

@@ -1,3 +1,5 @@
+import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
+import { getMediaWriteSecret } from "@/lib/media-write-secret";
 import { createSupabaseServerClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
   UNRELEASED_VIDEOS_BUCKET,
@@ -91,20 +93,16 @@ export async function upsertUnreleasedItemOnServer(input: {
   const storagePath = input.storagePath?.trim() || null;
   const mimeType = input.mimeType || "video/mp4";
 
-  const { error } = await supabase.from("unreleased_items").upsert(
-    {
-      id: input.id,
-      lang: input.lang,
-      name: input.name || "",
-      title,
-      note: "",
-      added_at: addedAt,
-      storage_path: storagePath,
-      mime_type: mimeType,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "id" },
-  );
+  const { error } = await supabase.rpc("upsert_unreleased_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: input.id,
+    p_lang: input.lang,
+    p_name: input.name || "",
+    p_title: title,
+    p_added_at: addedAt,
+    p_storage_path: storagePath,
+    p_mime_type: mimeType,
+  });
 
   if (error) {
     throw new Error(error.message || "미공개 정보를 저장하지 못했어요.");
@@ -129,30 +127,22 @@ export async function deleteUnreleasedItemOnServer(
   storagePath?: string | null,
 ): Promise<void> {
   const supabase = createSupabaseServerClient();
+  void storagePath;
 
-  let path = storagePath?.trim() || "";
-  if (!path) {
-    const { data } = await supabase
-      .from("unreleased_items")
-      .select("storage_path,lang")
-      .eq("id", id)
-      .maybeSingle();
-    if (data && data.lang === lang && typeof data.storage_path === "string") {
-      path = data.storage_path;
-    }
-  }
-
-  const { error } = await supabase
-    .from("unreleased_items")
-    .delete()
-    .eq("id", id)
-    .eq("lang", lang);
+  const { data, error } = await supabase.rpc("delete_unreleased_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: id,
+    p_lang: lang,
+  });
 
   if (error) {
     throw new Error(error.message || "미공개 정보를 빼지 못했어요.");
   }
 
-  if (path) {
-    await supabase.storage.from(UNRELEASED_VIDEOS_BUCKET).remove([path]);
-  }
+  const paths = (data ?? {}) as { main_path?: string };
+  const path = typeof paths.main_path === "string" ? paths.main_path.trim() : "";
+  if (!path) return;
+
+  await requestMediaUploadTicket(UNRELEASED_VIDEOS_BUCKET, path);
+  await supabase.storage.from(UNRELEASED_VIDEOS_BUCKET).remove([path]);
 }
