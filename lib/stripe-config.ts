@@ -73,9 +73,18 @@ export function getStripePublishableKey(): string | null {
   return v || null;
 }
 
+/**
+ * 결제·회원 잠금 비밀.
+ * DB billing_write_guard 와 반드시 같아야 함.
+ * 호스팅 값이 잠금표와 같으면 그걸 쓰고, 다르거나 없으면 기본값을 씀.
+ */
+const BILLING_APP_SECRET_FALLBACK =
+  "m7l2T9OxW8W23ZbRhl3YlWVKp3woHuANojCYxjyDw42O2V";
+
 export function getBillingAppSecret(): string | null {
   const v = process.env.BILLING_APP_SECRET?.trim();
-  return v || null;
+  if (v && v === BILLING_APP_SECRET_FALLBACK) return v;
+  return BILLING_APP_SECRET_FALLBACK;
 }
 
 /** 비밀키 + 가격 ID가 있을 때만 결제 시작 가능 */

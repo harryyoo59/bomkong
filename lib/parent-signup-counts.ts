@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase-public";
+import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 
 /** 운영자(사장님) 계정 — 모든 회원 통계에서 제외 */
 export const MEMBERS_STATS_EXCLUDED_EMAILS = [
@@ -40,25 +40,24 @@ function asCount(value: unknown): number {
 }
 
 export async function fetchParentSignupCounts(): Promise<ParentSignupCounts> {
-  const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("parent_signup_counts");
-  if (error || data == null) {
+  try {
+    const data = await callMemberAdminRpc<unknown>("parent_signup_counts");
+    if (data == null) return EMPTY;
+    const row =
+      typeof data === "string"
+        ? (JSON.parse(data) as Record<string, unknown>)
+        : (data as Record<string, unknown>);
+    return {
+      total: asCount(row.total),
+      lastMonth: asCount(row.lastMonth),
+      thisMonth: asCount(row.thisMonth),
+      lastWeek: asCount(row.lastWeek),
+      thisWeek: asCount(row.thisWeek),
+      today: asCount(row.today),
+    };
+  } catch {
     return EMPTY;
   }
-
-  const row =
-    typeof data === "string"
-      ? (JSON.parse(data) as Record<string, unknown>)
-      : (data as Record<string, unknown>);
-
-  return {
-    total: asCount(row.total),
-    lastMonth: asCount(row.lastMonth),
-    thisMonth: asCount(row.thisMonth),
-    lastWeek: asCount(row.lastWeek),
-    thisWeek: asCount(row.thisWeek),
-    today: asCount(row.today),
-  };
 }
 
 export function formatParentSignupCountsLine(
@@ -84,26 +83,24 @@ const EMPTY_ACTIVE: ParentActiveCounts = {
 };
 
 export async function fetchParentActiveCounts(): Promise<ParentActiveCounts> {
-  const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("parent_active_counts");
-  if (error || data == null) {
+  try {
+    const data = await callMemberAdminRpc<unknown>("parent_active_counts");
+    if (data == null) return EMPTY_ACTIVE;
+    const row =
+      typeof data === "string"
+        ? (JSON.parse(data) as Record<string, unknown>)
+        : (data as Record<string, unknown>);
+    return {
+      lastMonth: asCount(row.lastMonth),
+      thisMonth: asCount(row.thisMonth),
+      lastWeek: asCount(row.lastWeek),
+      thisWeek: asCount(row.thisWeek),
+      today: asCount(row.today),
+    };
+  } catch {
     return EMPTY_ACTIVE;
   }
-
-  const row =
-    typeof data === "string"
-      ? (JSON.parse(data) as Record<string, unknown>)
-      : (data as Record<string, unknown>);
-
-  return {
-    lastMonth: asCount(row.lastMonth),
-    thisMonth: asCount(row.thisMonth),
-    lastWeek: asCount(row.lastWeek),
-    thisWeek: asCount(row.thisWeek),
-    today: asCount(row.today),
-  };
 }
-
 export function formatParentActiveCountsLine(
   counts: ParentActiveCounts,
 ): string {

@@ -1,7 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 import { cookies } from "next/headers";
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase-public";
-import { getBillingAppSecret } from "@/lib/stripe-config";
+import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 import type { MemberBillingStatus } from "@/lib/members-billing";
 import { getSiteOrigin } from "@/lib/parent-auth";
 
@@ -21,20 +20,6 @@ export type EmoticonGiftRow = {
   created_at?: string | null;
   updated_at?: string | null;
 };
-
-function billingHeaders() {
-  return {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-    "Content-Type": "application/json",
-  };
-}
-
-function requireSecret(): string {
-  const secret = getBillingAppSecret();
-  if (!secret) throw new Error("billing secret missing");
-  return secret;
-}
 
 function parseGiftJson(data: unknown): EmoticonGiftRow | null {
   if (!data || typeof data !== "object") return null;
@@ -106,22 +91,12 @@ export async function createEmoticonGiftRecord(input: {
   gifterMemberId: string;
   plan: EmoticonGiftPlan;
 }): Promise<void> {
-  const secret = requireSecret();
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/create_emoticon_gift`, {
-    method: "POST",
-    headers: billingHeaders(),
-    body: JSON.stringify({
-      p_secret: secret,
-      p_id: input.id,
-      p_token: input.token,
-      p_gifter_member_id: input.gifterMemberId,
-      p_plan: input.plan,
-    }),
+  await callMemberAdminRpc("create_emoticon_gift", {
+    p_id: input.id,
+    p_token: input.token,
+    p_gifter_member_id: input.gifterMemberId,
+    p_plan: input.plan,
   });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`create_emoticon_gift failed: ${text}`);
-  }
 }
 
 export async function applyEmoticonGiftBilling(input: {
@@ -131,26 +106,13 @@ export async function applyEmoticonGiftBilling(input: {
   subscriptionId?: string | null;
   paidUntil?: string | null;
 }): Promise<void> {
-  const secret = requireSecret();
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/apply_emoticon_gift_billing`,
-    {
-      method: "POST",
-      headers: billingHeaders(),
-      body: JSON.stringify({
-        p_secret: secret,
-        p_gift_id: input.giftId,
-        p_billing_status: input.billingStatus,
-        p_stripe_customer_id: input.customerId || null,
-        p_stripe_subscription_id: input.subscriptionId || null,
-        p_paid_until: input.paidUntil || null,
-      }),
-    },
-  );
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`apply_emoticon_gift_billing failed: ${text}`);
-  }
+  await callMemberAdminRpc("apply_emoticon_gift_billing", {
+    p_gift_id: input.giftId,
+    p_billing_status: input.billingStatus,
+    p_stripe_customer_id: input.customerId || null,
+    p_stripe_subscription_id: input.subscriptionId || null,
+    p_paid_until: input.paidUntil || null,
+  });
 }
 
 export async function applyEmoticonGiftBillingBySubscription(input: {
@@ -159,27 +121,12 @@ export async function applyEmoticonGiftBillingBySubscription(input: {
   customerId?: string | null;
   paidUntil?: string | null;
 }): Promise<void> {
-  const secret = requireSecret();
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/apply_emoticon_gift_billing_by_subscription`,
-    {
-      method: "POST",
-      headers: billingHeaders(),
-      body: JSON.stringify({
-        p_secret: secret,
-        p_stripe_subscription_id: input.subscriptionId,
-        p_billing_status: input.billingStatus,
-        p_stripe_customer_id: input.customerId || null,
-        p_paid_until: input.paidUntil || null,
-      }),
-    },
-  );
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(
-      `apply_emoticon_gift_billing_by_subscription failed: ${text}`,
-    );
-  }
+  await callMemberAdminRpc("apply_emoticon_gift_billing_by_subscription", {
+    p_stripe_subscription_id: input.subscriptionId,
+    p_billing_status: input.billingStatus,
+    p_stripe_customer_id: input.customerId || null,
+    p_paid_until: input.paidUntil || null,
+  });
 }
 
 export async function fetchEmoticonGiftByToken(
@@ -187,23 +134,10 @@ export async function fetchEmoticonGiftByToken(
 ): Promise<EmoticonGiftRow | null> {
   const want = token.trim();
   if (want.length < 16) return null;
-  const secret = requireSecret();
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/get_emoticon_gift_by_token`,
-    {
-      method: "POST",
-      headers: billingHeaders(),
-      body: JSON.stringify({
-        p_secret: secret,
-        p_token: want,
-      }),
-    },
-  );
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`get_emoticon_gift_by_token failed: ${text}`);
-  }
-  return parseGiftJson(await res.json());
+  const data = await callMemberAdminRpc<unknown>("get_emoticon_gift_by_token", {
+    p_token: want,
+  });
+  return parseGiftJson(data);
 }
 
 export async function fetchEmoticonGiftById(
@@ -211,25 +145,11 @@ export async function fetchEmoticonGiftById(
 ): Promise<EmoticonGiftRow | null> {
   const want = giftId.trim();
   if (!want) return null;
-  const secret = requireSecret();
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/get_emoticon_gift_by_id`,
-    {
-      method: "POST",
-      headers: billingHeaders(),
-      body: JSON.stringify({
-        p_secret: secret,
-        p_id: want,
-      }),
-    },
-  );
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`get_emoticon_gift_by_id failed: ${text}`);
-  }
-  return parseGiftJson(await res.json());
+  const data = await callMemberAdminRpc<unknown>("get_emoticon_gift_by_id", {
+    p_id: want,
+  });
+  return parseGiftJson(data);
 }
-
 function cookieMaxAgeSeconds(paidUntil: string | null): number {
   const fallback = 60 * 60 * 24 * 40; // ~40일
   if (!paidUntil) return fallback;
