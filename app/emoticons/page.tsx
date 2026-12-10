@@ -158,15 +158,20 @@ export default async function EmoticonsPage({ searchParams }: Props) {
         <section className="panel stub-card">
           <p className="eyebrow">선물로 이용 중</p>
           <h1 className="section-title">이모티콘</h1>
-          <p className="status-box status-box-info tiny" role="status">
-            {giftAccess && isEmoticonGiftActive(giftAccess)
-              ? formatUntilLabel(giftAccess.paid_until)
-                ? `선물로 이용 중이에요. (이용 ~ ${formatUntilLabel(giftAccess.paid_until)})`
-                : "선물로 이용 중이에요."
-              : "선물로 이용 중이에요."}
+          <p>
+            지인이 보내 준 선물이에요. 로그인 없이 바로 쓸 수 있어요.
           </p>
+          {giftAccess && isEmoticonGiftActive(giftAccess) ? (
+            <p className="status-box status-box-info tiny" role="status">
+              {formatUntilLabel(giftAccess.paid_until)
+                ? `이용은 ${formatUntilLabel(giftAccess.paid_until)}까지예요.`
+                : "지금 바로 쓸 수 있어요."}
+            </p>
+          ) : null}
           {giftParam === "ok" ? (
-            <p className="tiny muted">선물 링크가 열렸어요. 바로 쓸 수 있어요.</p>
+            <p className="tiny muted">
+              선물이 열렸어요. 아래 그림을 골라 카톡·문자로 보내면 돼요.
+            </p>
           ) : null}
         </section>
       ) : (
@@ -243,7 +248,10 @@ export default async function EmoticonsPage({ searchParams }: Props) {
         </p>
       ) : null}
 
-      <PublicEmoticonGallery canUse={canUseEmoticons} />
+      <PublicEmoticonGallery
+        canUse={canUseEmoticons}
+        giftGuest={isGiftGuest}
+      />
 
       <Link className="btn btn-soft btn-wide" href="/">
         거실로 돌아가기
