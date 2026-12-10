@@ -92,11 +92,8 @@ export function AdminUploadForm() {
       return [...without, preview].sort((a, b) => a.number - b.number);
     });
 
-    const enNote = preview.hasEn
-      ? "영어 짝 있음"
-      : "영어 준비 중 → 이어보기에서 다음 한국어로";
     setMessage(
-      `${preview.number}편 「${preview.titleKo}」을(를) 이 화면에만 넣었어요. (${enNote})`,
+      `${preview.number}편 「${preview.titleKo}」을(를) 이 화면에만 넣었어요.`,
     );
     setDraft(emptyDraft);
     setFormKey((k) => k + 1);
@@ -198,13 +195,7 @@ export function AdminUploadForm() {
               onChange={(e) => update("fileEn", fileName(e.target.files))}
             />
             <span className="file-note">
-              {draft.fileEn ? (
-                `선택: ${draft.fileEn}`
-              ) : (
-                <span className="pair-wait-text">
-                  비우면 「영어 준비 중」→ 이어보기에서 다음 한국어
-                </span>
-              )}
+              {draft.fileEn ? `선택: ${draft.fileEn}` : "선택 · 안 넣어도 됨"}
             </span>
           </label>
           <label>
@@ -229,10 +220,8 @@ export function AdminUploadForm() {
             <span className="pair-chip pair-wait">한국어 파일 필요</span>
           )}
           {hasEn ? (
-            <span className="pair-chip pair-ok">영어 짝 있음</span>
-          ) : (
-            <span className="pair-chip pair-wait">영어 준비 중</span>
-          )}
+            <span className="pair-chip pair-ok">영어 있음</span>
+          ) : null}
         </div>
 
         <label>
@@ -310,9 +299,7 @@ export function AdminUploadForm() {
                 </span>
                 {ep.hasEn ? (
                   <span className="pair-chip pair-ok">영어 있음</span>
-                ) : (
-                  <span className="pair-chip pair-wait">영어 준비 중</span>
-                )}
+                ) : null}
               </div>
             </li>
           ))}

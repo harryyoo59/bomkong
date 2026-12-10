@@ -21,8 +21,8 @@ export default async function AdminUploadPage() {
         <p className="eyebrow">책상 · 올리기</p>
         <h1 className="section-title">편 올리기</h1>
         <p className="muted">
-          편 번호·제목·단어·한/영/쿠키 파일·공개 범위를 채워요. 영어 파일이
-          없으면 「영어 준비 중」으로 두고, 이어보기는 다음 한국어로 가요.
+          편 번호·제목·단어·한국어·쿠키 파일·공개 범위를 채워요. 영어 파일은
+          넣지 않아도 됩니다.
         </p>
         <p className="tiny">
           제작 전에는{" "}

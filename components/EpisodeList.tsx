@@ -23,16 +23,14 @@ export function EpisodeList({ episodes }: { episodes: Episode[] }) {
               {ep.summary ? ` · ${ep.summary}` : ""}
             </p>
 
-            <div className="pair-row" aria-label="한·영 짝">
-              <span className={ep.hasKo ? "pair-chip pair-ok" : "pair-chip"}>
-                한국어 {ep.hasKo ? "있음" : "없음"}
-              </span>
-              {ep.hasEn ? (
+            {ep.hasEn ? (
+              <div className="pair-row" aria-label="한·영 짝">
+                <span className={ep.hasKo ? "pair-chip pair-ok" : "pair-chip"}>
+                  한국어 {ep.hasKo ? "있음" : "없음"}
+                </span>
                 <span className="pair-chip pair-ok">영어 · {ep.titleEn}</span>
-              ) : (
-                <span className="pair-chip pair-wait">영어 준비 중</span>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="ep-actions">
@@ -48,9 +46,7 @@ export function EpisodeList({ episodes }: { episodes: Episode[] }) {
               <Link className="btn btn-soft" href={`/watch/${ep.id}?lang=en`}>
                 영어 보기
               </Link>
-            ) : (
-              <span className="badge badge-wait">영어 준비 중</span>
-            )}
+            ) : null}
           </div>
         </li>
       ))}
