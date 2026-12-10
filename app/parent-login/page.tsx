@@ -23,12 +23,6 @@ export default async function ParentLoginPage({ searchParams }: Props) {
 
   return (
     <SiteShell title="부모 로그인">
-      <section className="panel">
-        <h1 className="section-title">부모 로그인</h1>
-        <p className="muted tiny">
-          구글·전화·이메일 중 하나를 눌러 들어와요.
-        </p>
-      </section>
       <ParentLoginForm nextPath={next} initialError={error} />
       <div className="vault-nav-row">
         <Link className="btn btn-soft" href="/">
