@@ -13,6 +13,7 @@ import {
   toParentPhoneE164,
   type ParentPhoneCountry,
 } from "@/lib/parent-phone";
+import { ParentConsentBox } from "@/components/ParentConsentBox";
 
 type Props = {
   nextPath?: string;
@@ -26,6 +27,7 @@ type PhoneStep = "phone" | "code";
 /**
  * 첫 화면: 구글(바로 열림) / 전화 / 이메일
  * 전화·이메일은 고른 뒤 다음 단계로 진행
+ * 신규 가입·구글·전화는 이용약관·개인정보 동의 체크 필수
  */
 export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const router = useRouter();
@@ -40,6 +42,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const [phoneE164, setPhoneE164] = useState("");
   const [phoneStep, setPhoneStep] = useState<PhoneStep>("phone");
   const [smsCode, setSmsCode] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(
     initialError === "login"
@@ -117,8 +120,15 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     }
   }
 
+  function requireConsent(): boolean {
+    if (agreed) return true;
+    setMessage("이용약관과 개인정보 안내에 동의해 주세요.");
+    return false;
+  }
+
   async function startGoogleLogin() {
     if (busy) return;
+    if (!requireConsent()) return;
     setBusy(true);
     setMessage("");
     try {
@@ -152,6 +162,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   async function sendPhoneCode(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
+    if (!requireConsent()) return;
 
     const e164 = toParentPhoneE164(phoneCountry, phoneLocal);
     if (!e164) {
@@ -266,6 +277,9 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       setMessage("비밀번호 확인이 서로 달라요.");
       return;
     }
+    if (emailMode === "signup" && !requireConsent()) {
+      return;
+    }
 
     setBusy(true);
     setMessage("");
@@ -328,6 +342,12 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
           <p className="tiny muted" style={{ margin: "0 0 0.35rem" }}>
             아래 중에서 하나를 눌러 주세요.
           </p>
+          <ParentConsentBox
+            id="consent-choose"
+            checked={agreed}
+            onChange={setAgreed}
+            disabled={busy}
+          />
           <button
             type="button"
             className="btn-google btn-wide"
@@ -413,6 +433,12 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
                   disabled={busy}
                 />
               </label>
+              <ParentConsentBox
+                id="consent-phone"
+                checked={agreed}
+                onChange={setAgreed}
+                disabled={busy}
+              />
               <button
                 type="submit"
                 className="btn btn-primary btn-wide"
@@ -561,10 +587,12 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               </label>
             ) : null}
             {emailMode === "signup" ? (
-              <p className="tiny muted" style={{ margin: "0.25rem 0 0.5rem" }}>
-                가입하면 이용약관·개인정보 안내에 동의한 것으로 봅니다. 부모
-                계정으로 시청·구독·결제에 쓸 수 있어요.
-              </p>
+              <ParentConsentBox
+                id="consent-email-signup"
+                checked={agreed}
+                onChange={setAgreed}
+                disabled={busy}
+              />
             ) : null}
             <button
               type="submit"
