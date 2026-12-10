@@ -872,12 +872,12 @@ export function LivingRoomHome({
             <button
               type="button"
               className={`hotspot hotspot-door${storyClass("door")}`}
-              aria-label="관리자실 문 (다섯 번 누르면 들어가요)"
-              title="관리자실"
+              aria-label="문"
+              title="문"
               onClick={onAdminDoorKnock}
               disabled={knockPending}
             >
-              <span className="visually-hidden">관리자실</span>
+              <span className="visually-hidden">문</span>
             </button>
           </form>
         </div>

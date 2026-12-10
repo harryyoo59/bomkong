@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { getAdminAuthConfig, getAdminAuthStatus } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * 관리자 세션이 없을 때 오는 화면.
+ * 입장 방법은 여기에 적지 않는다. (손님에게 공개되면 안 됨)
+ */
 export default async function AdminLoginPage({
   searchParams,
 }: {
@@ -23,26 +26,22 @@ export default async function AdminLoginPage({
   return (
     <div className="admin-gate">
       <section className="panel admin-gate-card">
-        <p className="eyebrow">관리자 입장</p>
-        <h1 className="section-title">문을 다섯 번 눌러 주세요</h1>
+        <p className="eyebrow">안내</p>
+        <h1 className="section-title">들어갈 수 없어요</h1>
         <p className="muted">
-          거실 「관리자실」 문을 다섯 번 누르면 들어가요. 손님 메뉴와 섞이지
-          않아요.
+          이 방은 사장님만 쓰는 곳이에요. 손님 화면에서는 들어가지 않아요.
         </p>
 
         {needSetup ? (
           <div className="status-box status-box-warn" role="status">
-            <p className="status-title">아직 관리자 방이 서버에 준비되지 않았어요</p>
+            <p className="status-title">아직 관리자 방이 준비되지 않았어요</p>
             <p className="muted tiny">
-              인터넷에 올린 뒤, 호스팅 설정에 관리자 준비값을 넣어야 들어가요.
-              저장소에는 그 값을 올리지 마세요.
+              사장님이 인터넷 설정에서 준비값을 넣은 뒤에만 열립니다.
             </p>
           </div>
         ) : null}
 
-        <AdminLoginForm />
-
-        <Link className="btn btn-soft btn-wide" href="/">
+        <Link className="btn btn-primary btn-wide" href="/">
           거실로 돌아가기
         </Link>
       </section>
