@@ -59,6 +59,7 @@ export const ROOM_KEYS = [
   "unreleased-en",
   "watch",
   "members",
+  "video-originals",
   "mailbox",
 ] as const;
 
@@ -90,6 +91,7 @@ export const ROOM_LABELS: Record<RoomKey, string> = {
   "unreleased-en": "미공개 영상실 · 영어",
   watch: "영상보기",
   members: "회원현황",
+  "video-originals": "영상 원본 보관실",
   mailbox: "손님 의견",
 };
 
@@ -99,7 +101,7 @@ export const DEFAULT_CLINIC: ClinicHeaderCopy = {
   eyebrow: "관리자실 · 진료실",
   title: "관리자실을 칸으로 나눴어요",
   intro:
-    "손님용 메뉴와 섞이지 않아요. 봄이·콩이·둘이 함께·영상규칙·로고·이모티콘 제작·미공개 영상실·영상보기·회원현황·손님 의견이 여기에 있어요. 연결된 칸만 눌러 들어가요.",
+    "손님용 메뉴와 섞이지 않아요. 봄이·콩이·둘이 함께·영상규칙·로고·이모티콘 제작·미공개 영상실·영상보기·회원현황·영상 원본 보관실·손님 의견이 여기에 있어요. 연결된 칸만 눌러 들어가요.",
   logoutLabel: "나가기",
   homeLinkLabel: "거실로 돌아가기",
   editOpenLabel: "글 고치기",
@@ -273,6 +275,17 @@ export const DEFAULT_DOORS: ClinicDoor[] = [
     builtIn: true,
   },
   {
+    id: "door-video-originals",
+    number: "8",
+    title: "영상 원본 보관실",
+    body: "유튜브와 상관없이 원본 영상만 번호 순서대로 쌓아 둬요. 필요할 때 내려받아요.",
+    note: "보관 · 내려받기",
+    href: "/admin/video-originals",
+    kind: "link",
+    groupId: "",
+    builtIn: true,
+  },
+  {
     id: "door-mailbox",
     number: "우",
     title: "손님 의견",
@@ -410,6 +423,13 @@ export const DEFAULT_ROOMS: Record<RoomKey, RoomCopy> = {
       "회원 정보·관리·통계를 모아 보는 방이에요. 들어갈 때 비밀글이 필요해요.",
     empty: "아직 모아 둔 회원 칸이 없어요.",
   },
+  "video-originals": {
+    eyebrow: "관리자실 · 8번 칸",
+    title: "영상 원본 보관실",
+    intro:
+      "유튜브·손님 영상보기와는 별도로, 원본 영상만 1번부터 순서대로 쌓아 두는 방이에요. 필요할 때 내려받으세요.",
+    empty: "아직 넣어 둔 원본이 없어요.",
+  },
   mailbox: {
     eyebrow: "관리자실 · 손님 의견",
     title: "의견 보내기 우편함",
@@ -460,11 +480,12 @@ function migrateBuiltInDoor(
 ): ClinicDoor {
   if (!fallback || !door.builtIn) return door;
 
-  // 미공개·영상보기·회원현황 칸 번호는 기본값과 맞춤
+  // 미공개·영상보기·회원현황·원본 보관실 칸 번호는 기본값과 맞춤
   if (
     (door.id === "door-unreleased" ||
       door.id === "door-watch" ||
-      door.id === "door-members") &&
+      door.id === "door-members" ||
+      door.id === "door-video-originals") &&
     door.number !== fallback.number
   ) {
     door = { ...door, number: fallback.number };
@@ -557,7 +578,8 @@ export function normalizeAdminCopyStore(
   let clinicIntro = asString(clinicRaw.intro, defaults.clinic.intro);
   const looksLikeOldDefaultIntro =
     clinicIntro.includes("손님용 메뉴와 섞이지 않아요") &&
-    !clinicIntro.includes("둘이 함께");
+    (!clinicIntro.includes("둘이 함께") ||
+      !clinicIntro.includes("영상 원본 보관실"));
   // 지운 방 이름이 남아 있거나, 예전 기본 안내면 새 안내로 맞춤
   if (
     clinicIntro.includes("소스 보관실") ||
@@ -599,6 +621,20 @@ export function normalizeAdminCopyStore(
   }
   for (const door of defaults.doors) {
     if (!seen.has(door.id)) doors.push({ ...door });
+  }
+
+  // 8번 원본 보관실이 손님 의견 뒤에 붙었으면 앞으로 옮김
+  const videoOriginalIdx = doors.findIndex(
+    (d) => d.id === "door-video-originals",
+  );
+  const mailboxIdx = doors.findIndex((d) => d.id === "door-mailbox");
+  if (
+    videoOriginalIdx >= 0 &&
+    mailboxIdx >= 0 &&
+    videoOriginalIdx > mailboxIdx
+  ) {
+    const [videoOriginalDoor] = doors.splice(videoOriginalIdx, 1);
+    doors.splice(mailboxIdx, 0, videoOriginalDoor);
   }
 
   const rooms: Record<string, RoomCopy> = {};
