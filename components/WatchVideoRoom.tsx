@@ -11,7 +11,6 @@ import {
   isWatchSubscribeGuide,
   makeWatchId,
   pushWatchMediaToServer,
-  readWatchMediaStore,
   resolveYoutubeWatchUrl,
   sortWatchItemsForPlay,
   sortWatchItemsNumberDesc,
@@ -95,54 +94,27 @@ export function WatchVideoRoom() {
     let cancelled = false;
     (async () => {
       try {
-        const before = sortWatchItemsForPlay(readWatchMediaStore().items);
-        const synced = await syncWatchMediaWithServer({
-          allowUploadLocal: true,
-          confirmChange: (msg) =>
-            typeof window !== "undefined" ? window.confirm(msg) : false,
-        });
-        const ordered = sortWatchItemsForPlay(synced);
-        // 빈 결과로 기존 목록을 덮지 않음 (writeWatchMediaStore 가드와 함께)
-        if (ordered.length > 0) {
-          writeWatchMediaStore({ items: ordered });
-        }
+        const ordered = sortWatchItemsForPlay(
+          await syncWatchMediaWithServer({
+            allowUploadLocal: true,
+            confirmChange: (msg) =>
+              typeof window !== "undefined" ? window.confirm(msg) : false,
+          }),
+        );
         if (cancelled) return;
-        const shown = ordered.length > 0 ? ordered : before;
-        setItems(shown);
-        const nextSlot = suggestNextWatchSlot(shown);
+        setItems(ordered);
+        const nextSlot = suggestNextWatchSlot(ordered);
         setEpisodeNumberText(String(nextSlot.episodeNumber));
         setLang(nextSlot.lang);
-        syncEditors(shown);
+        syncEditors(ordered);
 
-        let remoteCount = -1;
-        try {
-          remoteCount = (await fetchWatchMediaFromServer()).length;
-        } catch {
-          remoteCount = -1;
-        }
-
-        if (shown.length === 0) {
+        if (ordered.length === 0) {
           setSharedOk(false);
           setMessage("목록이 비어 있어요. 넣으면 인터넷에도 바로 저장돼요.");
-        } else if (remoteCount === shown.length) {
+        } else {
           setSharedOk(true);
           setMessage(
-            `영상 ${shown.length}개예요. 인터넷에도 같아서 다른 기기에서도 봐요.`,
-          );
-        } else if (remoteCount === 0) {
-          setSharedOk(false);
-          setMessage(
-            `이 기기에 ${shown.length}개가 있어요. 아직 인터넷에는 없어요. 아래 「다른 기기에도 보이게 올리기」를 눌러 주세요.`,
-          );
-        } else if (remoteCount > 0) {
-          setSharedOk(false);
-          setMessage(
-            `이 기기 ${shown.length}개 · 인터넷 ${remoteCount}개예요. 「다른 기기에도 보이게 올리기」로 맞춰 주세요.`,
-          );
-        } else {
-          setSharedOk(false);
-          setMessage(
-            `이 기기에 ${shown.length}개가 있어요. 인터넷 상태를 확인하지 못했어요.`,
+            `영상 ${ordered.length}개예요. 인터넷 목록이 기준이라 다른 기기에서도 같아요.`,
           );
         }
       } catch {
