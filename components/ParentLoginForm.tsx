@@ -326,7 +326,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       {method === "choose" ? (
         <div className="parent-login-methods" aria-label="로그인 방식 고르기">
           <p className="tiny muted" style={{ margin: "0 0 0.35rem" }}>
-            어떻게 들어올까요?
+            아래 중에서 하나를 눌러 주세요.
           </p>
           <button
             type="button"
@@ -354,7 +354,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
                 />
               </svg>
             </span>
-            <span className="btn-google-label">구글</span>
+            <span className="btn-google-label">구글로 로그인하기</span>
           </button>
           <button
             type="button"
@@ -362,7 +362,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             disabled={busy}
             onClick={() => pickMethod("phone")}
           >
-            전화
+            전화로 로그인하기
           </button>
           <button
             type="button"
@@ -370,7 +370,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             disabled={busy}
             onClick={() => pickMethod("email")}
           >
-            이메일
+            이메일로 로그인하기
           </button>
         </div>
       ) : null}
