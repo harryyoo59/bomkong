@@ -17,15 +17,21 @@ export function ParentLobbyAuthButton() {
     const supabase = createParentAuthBrowserClient();
     let cancelled = false;
 
-    void supabase.auth.getSession().then(({ data }) => {
-      if (cancelled) return;
-      setEmail(data.session?.user?.email ?? data.session?.user?.phone ?? null);
+    function applyUser(
+      user: { email?: string | null; phone?: string | null } | null | undefined,
+    ) {
+      setEmail(user?.email ?? user?.phone ?? null);
       setReady(true);
+    }
+
+    // getUser가 쿠키 기준 로그인 상태를 더 확실히 봄
+    void supabase.auth.getUser().then(({ data }) => {
+      if (cancelled) return;
+      applyUser(data.user);
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setEmail(session?.user?.email ?? session?.user?.phone ?? null);
-      setReady(true);
+      applyUser(session?.user);
     });
 
     return () => {

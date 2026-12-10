@@ -215,7 +215,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     setMessage("");
     const supabase = createParentAuthBrowserClient();
     try {
-      const { error } = await supabase.auth.verifyOtp({
+      const { data, error } = await supabase.auth.verifyOtp({
         phone: phoneE164,
         token,
         type: "sms",
@@ -225,9 +225,19 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         setBusy(false);
         return;
       }
+      if (!data.session) {
+        const again = await supabase.auth.getSession();
+        if (!again.data.session) {
+          setMessage(
+            "번호는 맞는데 로그인이 안 남았어요. 잠시 뒤 다시 해 주세요.",
+          );
+          setBusy(false);
+          return;
+        }
+      }
       setMessage("로그인됐어요. 거실로 이동해요.");
-      router.replace(next);
-      router.refresh();
+      // 쿠키가 확실히 반영되도록 거실로 새로 열기
+      window.location.assign(next);
     } catch {
       setMessage("확인하지 못했어요. 다시 해 주세요.");
       setBusy(false);

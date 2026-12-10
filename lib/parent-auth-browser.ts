@@ -21,9 +21,9 @@ export function useParentLoggedIn(): {
     const supabase = createParentAuthBrowserClient();
     let cancelled = false;
 
-    void supabase.auth.getSession().then(({ data }) => {
+    void supabase.auth.getUser().then(({ data }) => {
       if (cancelled) return;
-      setLoggedIn(Boolean(data.session?.user));
+      setLoggedIn(Boolean(data.user));
       setReady(true);
     });
 
