@@ -28,7 +28,7 @@ function downloadBlob(blob: Blob, fileName: string) {
 
 export function VideoOriginalVaultRoom() {
   const [items, setItems] = useState<VideoOriginalItem[]>([]);
-  const [nextSeqNo, setNextSeqNo] = useState(1);
+  const [seqNoInput, setSeqNoInput] = useState("1");
   const [ready, setReady] = useState(false);
   const [title, setTitle] = useState("");
   const [fileLabel, setFileLabel] = useState("");
@@ -40,14 +40,16 @@ export function VideoOriginalVaultRoom() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
 
-  async function refresh() {
+  async function refresh(options?: { fillNextSeq?: boolean }) {
     const result = await listVideoOriginalsAction();
     if (!result.ok) {
       setMessage(result.message);
       return;
     }
     setItems(result.items);
-    setNextSeqNo(result.nextSeqNo);
+    if (options?.fillNextSeq !== false) {
+      setSeqNoInput(String(result.nextSeqNo));
+    }
   }
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function VideoOriginalVaultRoom() {
         return;
       }
       setItems(result.items);
-      setNextSeqNo(result.nextSeqNo);
+      setSeqNoInput(String(result.nextSeqNo));
       setReady(true);
     })();
     return () => {
@@ -94,12 +96,24 @@ export function VideoOriginalVaultRoom() {
       return;
     }
 
+    const seqNo = Math.floor(Number(seqNoInput));
+    if (!Number.isFinite(seqNo) || seqNo < 1) {
+      setMessage("보관 번호는 1 이상으로 적어 주세요.");
+      return;
+    }
+    if (items.some((it) => it.seqNo === seqNo)) {
+      setMessage(
+        `이미 ${seqNo}번이 있어요. 다른 번호를 적어 주세요.`,
+      );
+      return;
+    }
+
     setAdding(true);
-    setMessage(`${nextSeqNo}번 「${trimmedTitle}」을(를) 창고에 넣는 중이에요…`);
+    setMessage(`${seqNo}번 「${trimmedTitle}」을(를) 창고에 넣는 중이에요…`);
     try {
       const item = await publishVideoOriginalWithFile({
         id: makeVideoOriginalId(),
-        seqNo: nextSeqNo,
+        seqNo,
         title: trimmedTitle,
         name: pendingFile.name,
         addedAt: new Date().toISOString(),
@@ -110,7 +124,6 @@ export function VideoOriginalVaultRoom() {
           (a, b) => a.seqNo - b.seqNo,
         ),
       );
-      setNextSeqNo(item.seqNo + 1);
       setTitle("");
       setPendingFile(null);
       setFileLabel("");
@@ -229,8 +242,19 @@ export function VideoOriginalVaultRoom() {
         </p>
 
         <label>
-          다음에 들어갈 번호
-          <input type="text" value={`${nextSeqNo}번`} readOnly />
+          보관 번호
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            value={seqNoInput}
+            onChange={(e) => setSeqNoInput(e.target.value)}
+            placeholder="예: 1"
+            required
+            disabled={adding}
+          />
+          <span className="file-note">원하는 번호를 직접 적을 수 있어요.</span>
         </label>
 
         <label>
