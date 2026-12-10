@@ -3,13 +3,17 @@
 import { useEffect, useState } from "react";
 import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
 
+type Props = {
+  /** 서버에서 이미 본 로그인 표시 (전화·이메일). 있으면 「부모 나가기」부터 시작 */
+  initialLabel?: string | null;
+};
+
 /**
  * 로비 맨 왼쪽 아래 — 부모 로그인 / 로그아웃.
  * 아이 전용 계정은 없음.
- * Next 링크 대신 일반 링크로 열어, 폰에서 화면 전환이 멈추는 일을 줄임.
  */
-export function ParentLobbyAuthButton() {
-  const [email, setEmail] = useState<string | null>(null);
+export function ParentLobbyAuthButton({ initialLabel = null }: Props) {
+  const [email, setEmail] = useState<string | null>(initialLabel);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -52,11 +56,6 @@ export function ParentLobbyAuthButton() {
     }
   }
 
-  function goLogin(e: React.MouseEvent<HTMLAnchorElement>) {
-    e.preventDefault();
-    window.location.assign("/parent-login?next=/");
-  }
-
   if (email) {
     return (
       <button
@@ -71,11 +70,11 @@ export function ParentLobbyAuthButton() {
     );
   }
 
+  // 일반 <a> — JS 없이도 들어가게 (preventDefault 쓰지 않음)
   return (
     <a
       href="/parent-login?next=/"
       className="btn btn-soft living-ctrl living-login"
-      onClick={goLogin}
     >
       로그인
     </a>
