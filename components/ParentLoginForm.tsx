@@ -8,17 +8,24 @@ import {
   parentPasswordResetRedirectUrl,
   safeNextPath,
 } from "@/lib/parent-auth";
+import {
+  PARENT_PHONE_COUNTRIES,
+  toParentPhoneE164,
+  type ParentPhoneCountry,
+} from "@/lib/parent-phone";
 
 type Props = {
   nextPath?: string;
   initialError?: string | null;
 };
 
-type Mode = "login" | "signup" | "forgot";
+type Mode = "login" | "signup" | "forgot" | "phone";
+type PhoneStep = "phone" | "code";
 
 /**
  * 소설가와 같이: 이메일+비밀번호로 같은 화면에서 바로 가입/로그인.
- * 구글 로그인도 여기. 비밀번호 찾기 포함.
+ * 구글·전화(문자 번호)도 여기. 비밀번호 찾기 포함.
+ * 전화: 나라만 고르고 번호만 넣음 (국가번호는 뒤에서 붙임).
  */
 export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const router = useRouter();
@@ -27,6 +34,11 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [phoneCountry, setPhoneCountry] = useState<ParentPhoneCountry>("kr");
+  const [phoneLocal, setPhoneLocal] = useState("");
+  const [phoneE164, setPhoneE164] = useState("");
+  const [phoneStep, setPhoneStep] = useState<PhoneStep>("phone");
+  const [smsCode, setSmsCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState(false);
   const [message, setMessage] = useState(
@@ -34,6 +46,10 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       ? "로그인에 실패했어요. 다시 해 주세요."
       : "",
   );
+
+  const phonePlaceholder =
+    PARENT_PHONE_COUNTRIES.find((c) => c.id === phoneCountry)?.placeholder ??
+    "전화번호";
 
   function friendlyAuthError(raw: string): string {
     const text = (raw || "").toLowerCase();
@@ -58,6 +74,19 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       text.includes("missing oauth secret")
     ) {
       return "구글 로그인이 아직 준비 중이에요. 사장님께 말씀해 주세요.";
+    }
+    if (
+      text.includes("phone_provider") ||
+      text.includes("unsupported phone") ||
+      (text.includes("sms") && text.includes("provider"))
+    ) {
+      return "전화 로그인이 아직 준비 중이에요. 사장님께 말씀해 주세요.";
+    }
+    if (text.includes("invalid") && text.includes("phone")) {
+      return "전화번호를 확인해 주세요.";
+    }
+    if (text.includes("token") && (text.includes("invalid") || text.includes("expired"))) {
+      return "문자 번호가 맞지 않거나 시간이 지났어요. 다시 받아 주세요.";
     }
     if (text.includes("rate limit") || text.includes("too many")) {
       return "요청이 너무 많아요. 잠시 뒤에 다시 해 주세요.";
@@ -94,6 +123,80 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     } catch {
       setMessage("구글 창을 열지 못했어요. 다시 해 주세요.");
       setOauthBusy(false);
+    }
+  }
+
+  async function sendPhoneCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || oauthBusy) return;
+
+    const e164 = toParentPhoneE164(phoneCountry, phoneLocal);
+    if (!e164) {
+      setMessage("전화번호를 확인해 주세요.");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+    const supabase = createParentAuthBrowserClient();
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        phone: e164,
+        options: { shouldCreateUser: true },
+      });
+      if (error) {
+        setMessage(friendlyAuthError(error.message));
+        setBusy(false);
+        return;
+      }
+      setPhoneE164(e164);
+      setPhoneStep("code");
+      setSmsCode("");
+      setMessage(
+        "문자로 번호를 보냈어요. 받은 번호를 아래에 적고 「확인」을 눌러 주세요.",
+      );
+      setBusy(false);
+    } catch {
+      setMessage("문자를 보내지 못했어요. 다시 해 주세요.");
+      setBusy(false);
+    }
+  }
+
+  async function confirmPhoneCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || oauthBusy) return;
+
+    const token = smsCode.trim();
+    if (!token) {
+      setMessage("문자로 받은 번호를 적어 주세요.");
+      return;
+    }
+    if (!phoneE164) {
+      setMessage("전화번호를 다시 확인해 주세요.");
+      setPhoneStep("phone");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+    const supabase = createParentAuthBrowserClient();
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        phone: phoneE164,
+        token,
+        type: "sms",
+      });
+      if (error) {
+        setMessage(friendlyAuthError(error.message));
+        setBusy(false);
+        return;
+      }
+      setMessage("로그인됐어요. 거실로 이동해요.");
+      router.replace(next);
+      router.refresh();
+    } catch {
+      setMessage("확인하지 못했어요. 다시 해 주세요.");
+      setBusy(false);
     }
   }
 
@@ -167,7 +270,6 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
           return;
         }
         if (!data.session) {
-          // 메일 확인이 켜져 있으면 세션이 없음 → 바로 로그인 시도로 한 번 더
           const again = await supabase.auth.signInWithPassword({
             email: trimmedEmail,
             password,
@@ -188,6 +290,15 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     } catch {
       setMessage("처리하지 못했어요. 다시 해 주세요.");
       setBusy(false);
+    }
+  }
+
+  function switchMode(nextMode: Mode) {
+    setMode(nextMode);
+    setMessage("");
+    if (nextMode === "phone") {
+      setPhoneStep("phone");
+      setSmsCode("");
     }
   }
 
@@ -234,7 +345,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       <hr className="parent-login-rule" />
 
       <p className="tiny muted">
-        또는 이메일과 비밀번호로 바로 들어와요.
+        또는 이메일·비밀번호, 전화(문자 번호)로 들어와요.
       </p>
 
       <div
@@ -244,10 +355,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         <button
           type="button"
           className={`btn btn-soft${mode === "login" ? " is-active" : ""}`}
-          onClick={() => {
-            setMode("login");
-            setMessage("");
-          }}
+          onClick={() => switchMode("login")}
           disabled={busy || oauthBusy}
         >
           접속하기
@@ -255,10 +363,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         <button
           type="button"
           className={`btn btn-soft${mode === "signup" ? " is-active" : ""}`}
-          onClick={() => {
-            setMode("signup");
-            setMessage("");
-          }}
+          onClick={() => switchMode("signup")}
           disabled={busy || oauthBusy}
         >
           가입하기
@@ -266,80 +371,173 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         <button
           type="button"
           className={`btn btn-soft${mode === "forgot" ? " is-active" : ""}`}
-          onClick={() => {
-            setMode("forgot");
-            setMessage("");
-          }}
+          onClick={() => switchMode("forgot")}
           disabled={busy || oauthBusy}
         >
           비밀번호 찾기
         </button>
-      </div>
-
-      <form className="admin-form" onSubmit={(e) => void onSubmit(e)}>
-        <label>
-          이메일
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(ev) => setEmail(ev.target.value)}
-            placeholder="부모 이메일"
-            disabled={busy || oauthBusy}
-          />
-        </label>
-        {mode !== "forgot" ? (
-          <label>
-            비밀번호
-            <input
-              type="password"
-              autoComplete={
-                mode === "signup" ? "new-password" : "current-password"
-              }
-              value={password}
-              onChange={(ev) => setPassword(ev.target.value)}
-              placeholder="6자 이상"
-              disabled={busy || oauthBusy}
-            />
-          </label>
-        ) : (
-          <p className="tiny muted" style={{ margin: "0.25rem 0 0.75rem" }}>
-            가입한 이메일을 넣으면, 비밀번호 바꾸는 메일을 보내 드려요.
-          </p>
-        )}
-        {mode === "signup" ? (
-          <label>
-            비밀번호 확인
-            <input
-              type="password"
-              autoComplete="new-password"
-              value={passwordConfirm}
-              onChange={(ev) => setPasswordConfirm(ev.target.value)}
-              placeholder="한 번 더"
-              disabled={busy || oauthBusy}
-            />
-          </label>
-        ) : null}
-        {mode === "signup" ? (
-          <p className="tiny muted" style={{ margin: "0.25rem 0 0.5rem" }}>
-            가입하면 이용약관·개인정보 안내에 동의한 것으로 봅니다. 부모
-            계정으로 시청·구독·결제에 쓸 수 있어요.
-          </p>
-        ) : null}
         <button
-          type="submit"
-          className="btn btn-primary btn-wide"
+          type="button"
+          className={`btn btn-soft${mode === "phone" ? " is-active" : ""}`}
+          onClick={() => switchMode("phone")}
           disabled={busy || oauthBusy}
         >
-          {busy
-            ? "처리 중…"
-            : mode === "signup"
-              ? "가입하기"
-              : mode === "forgot"
-                ? "바꾸는 메일 받기"
-                : "접속하기"}
+          전화
         </button>
-      </form>
+      </div>
+
+      {mode === "phone" ? (
+        phoneStep === "phone" ? (
+          <form className="admin-form" onSubmit={(e) => void sendPhoneCode(e)}>
+            <label>
+              나라
+              <select
+                className="parent-phone-country"
+                value={phoneCountry}
+                onChange={(ev) =>
+                  setPhoneCountry(ev.target.value as ParentPhoneCountry)
+                }
+                disabled={busy || oauthBusy}
+              >
+                {PARENT_PHONE_COUNTRIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              전화번호
+              <input
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                value={phoneLocal}
+                onChange={(ev) => setPhoneLocal(ev.target.value)}
+                placeholder={phonePlaceholder}
+                disabled={busy || oauthBusy}
+              />
+            </label>
+            <p className="tiny muted" style={{ margin: "0.15rem 0 0.5rem" }}>
+              쓰는 나라만 고르고, 평소 쓰는 번호만 넣으면 돼요. 국가 번호는 안
+              넣어도 됩니다.
+            </p>
+            <button
+              type="submit"
+              className="btn btn-primary btn-wide"
+              disabled={busy || oauthBusy}
+            >
+              {busy ? "보내는 중…" : "문자 번호 받기"}
+            </button>
+          </form>
+        ) : (
+          <form
+            className="admin-form"
+            onSubmit={(e) => void confirmPhoneCode(e)}
+          >
+            <p className="tiny muted" style={{ margin: "0 0 0.5rem" }}>
+              문자로 받은 6자리 번호를 넣어 주세요.
+            </p>
+            <label>
+              문자 번호
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={smsCode}
+                onChange={(ev) => setSmsCode(ev.target.value)}
+                placeholder="6자리"
+                disabled={busy || oauthBusy}
+              />
+            </label>
+            <button
+              type="submit"
+              className="btn btn-primary btn-wide"
+              disabled={busy || oauthBusy}
+            >
+              {busy ? "확인 중…" : "확인"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-soft btn-wide"
+              style={{ marginTop: "0.5rem" }}
+              disabled={busy || oauthBusy}
+              onClick={() => {
+                setPhoneStep("phone");
+                setSmsCode("");
+                setMessage("");
+              }}
+            >
+              번호 다시 넣기
+            </button>
+          </form>
+        )
+      ) : (
+        <form className="admin-form" onSubmit={(e) => void onSubmit(e)}>
+          <label>
+            이메일
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(ev) => setEmail(ev.target.value)}
+              placeholder="부모 이메일"
+              disabled={busy || oauthBusy}
+            />
+          </label>
+          {mode !== "forgot" ? (
+            <label>
+              비밀번호
+              <input
+                type="password"
+                autoComplete={
+                  mode === "signup" ? "new-password" : "current-password"
+                }
+                value={password}
+                onChange={(ev) => setPassword(ev.target.value)}
+                placeholder="6자 이상"
+                disabled={busy || oauthBusy}
+              />
+            </label>
+          ) : (
+            <p className="tiny muted" style={{ margin: "0.25rem 0 0.75rem" }}>
+              가입한 이메일을 넣으면, 비밀번호 바꾸는 메일을 보내 드려요.
+            </p>
+          )}
+          {mode === "signup" ? (
+            <label>
+              비밀번호 확인
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={passwordConfirm}
+                onChange={(ev) => setPasswordConfirm(ev.target.value)}
+                placeholder="한 번 더"
+                disabled={busy || oauthBusy}
+              />
+            </label>
+          ) : null}
+          {mode === "signup" ? (
+            <p className="tiny muted" style={{ margin: "0.25rem 0 0.5rem" }}>
+              가입하면 이용약관·개인정보 안내에 동의한 것으로 봅니다. 부모
+              계정으로 시청·구독·결제에 쓸 수 있어요.
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="btn btn-primary btn-wide"
+            disabled={busy || oauthBusy}
+          >
+            {busy
+              ? "처리 중…"
+              : mode === "signup"
+                ? "가입하기"
+                : mode === "forgot"
+                  ? "바꾸는 메일 받기"
+                  : "접속하기"}
+          </button>
+        </form>
+      )}
 
       {message ? (
         <p className="form-msg" role="status">
