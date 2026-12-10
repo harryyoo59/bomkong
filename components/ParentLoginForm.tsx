@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
 import {
+  parentAuthCallbackUrl,
   parentPasswordResetRedirectUrl,
   safeNextPath,
 } from "@/lib/parent-auth";
@@ -17,7 +18,7 @@ type Mode = "login" | "signup" | "forgot";
 
 /**
  * 소설가와 같이: 이메일+비밀번호로 같은 화면에서 바로 가입/로그인.
- * 비밀번호 찾기도 여기서. 구글·애플은 당분간 안 켬.
+ * 구글 로그인도 여기. 비밀번호 찾기 포함. 애플은 당분간 안 켬.
  */
 export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const router = useRouter();
@@ -27,6 +28,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState(false);
   const [message, setMessage] = useState(
     initialError === "login"
       ? "로그인에 실패했어요. 다시 해 주세요."
@@ -50,15 +52,48 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     if (text.includes("email not confirmed")) {
       return "메일 확인이 아직 켜져 있어요. 사장님께 말씀해 주시면 바로 풀어 드릴게요.";
     }
+    if (text.includes("provider is not enabled") || text.includes("unsupported provider")) {
+      return "구글 로그인이 아직 준비 중이에요. 사장님께 말씀해 주세요.";
+    }
     if (text.includes("rate limit") || text.includes("too many")) {
       return "요청이 너무 많아요. 잠시 뒤에 다시 해 주세요.";
     }
     return raw || "처리하지 못했어요. 다시 해 주세요.";
   }
 
+  async function startGoogleLogin() {
+    if (busy || oauthBusy) return;
+    setOauthBusy(true);
+    setMessage("");
+    try {
+      const supabase = createParentAuthBrowserClient();
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: parentAuthCallbackUrl(next),
+          skipBrowserRedirect: false,
+        },
+      });
+      if (error) {
+        setMessage(friendlyAuthError(error.message) || "구글 로그인을 시작하지 못했어요.");
+        setOauthBusy(false);
+        return;
+      }
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      setMessage("구글 창을 열지 못했어요. 다시 해 주세요.");
+      setOauthBusy(false);
+    } catch {
+      setMessage("구글 창을 열지 못했어요. 다시 해 주세요.");
+      setOauthBusy(false);
+    }
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || oauthBusy) return;
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail.includes("@")) {
@@ -157,8 +192,21 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         구독·상품 결제도 부모 계정으로 해요.
       </p>
 
+      <div className="parent-login-primary" aria-label="구글 로그인">
+        <button
+          type="button"
+          className="btn btn-primary btn-wide"
+          disabled={busy || oauthBusy}
+          onClick={() => void startGoogleLogin()}
+        >
+          {oauthBusy ? "구글 여는 중…" : "구글로 들어가기"}
+        </button>
+      </div>
+
+      <hr className="parent-login-rule" />
+
       <p className="tiny muted">
-        이메일과 비밀번호로 바로 들어와요. 구글·애플은 당분간 나중에 켤게요.
+        또는 이메일과 비밀번호로 바로 들어와요. 애플은 당분간 나중에 켤게요.
       </p>
 
       <div
@@ -172,7 +220,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             setMode("login");
             setMessage("");
           }}
-          disabled={busy}
+          disabled={busy || oauthBusy}
         >
           접속하기
         </button>
@@ -183,7 +231,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             setMode("signup");
             setMessage("");
           }}
-          disabled={busy}
+          disabled={busy || oauthBusy}
         >
           가입하기
         </button>
@@ -194,7 +242,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             setMode("forgot");
             setMessage("");
           }}
-          disabled={busy}
+          disabled={busy || oauthBusy}
         >
           비밀번호 찾기
         </button>
@@ -209,7 +257,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             value={email}
             onChange={(ev) => setEmail(ev.target.value)}
             placeholder="부모 이메일"
-            disabled={busy}
+            disabled={busy || oauthBusy}
           />
         </label>
         {mode !== "forgot" ? (
@@ -223,7 +271,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               value={password}
               onChange={(ev) => setPassword(ev.target.value)}
               placeholder="6자 이상"
-              disabled={busy}
+              disabled={busy || oauthBusy}
             />
           </label>
         ) : (
@@ -240,7 +288,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               value={passwordConfirm}
               onChange={(ev) => setPasswordConfirm(ev.target.value)}
               placeholder="한 번 더"
-              disabled={busy}
+              disabled={busy || oauthBusy}
             />
           </label>
         ) : null}
@@ -253,7 +301,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         <button
           type="submit"
           className="btn btn-primary btn-wide"
-          disabled={busy}
+          disabled={busy || oauthBusy}
         >
           {busy
             ? "처리 중…"
