@@ -3,10 +3,12 @@
 import { requireAdminSession } from "@/lib/admin-auth";
 import type { LogoItem } from "@/lib/logo-catalog";
 import {
+  LOGO_FILES_BUCKET,
   deleteLogoItemOnServer,
   fetchLogoItemsFromServer,
   upsertLogoItemOnServer,
 } from "@/lib/logo-catalog-server";
+import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
 
 export async function listLogoItemsAction(): Promise<
   | { ok: true; items: LogoItem[]; count: number }
@@ -29,6 +31,38 @@ export async function listLogoItemsAction(): Promise<
         err instanceof Error
           ? err.message
           : "인터넷 로고 목록을 불러오지 못했어요.",
+    };
+  }
+}
+
+/**
+ * 로고 그림은 기기에서 바로 올리기 전에, 관리자만 임시 표를 받음.
+ */
+export async function requestLogoUploadTicketAction(input: {
+  storagePath: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const gate = await requireAdminSession();
+  if (!gate.ok) {
+    return {
+      ok: false,
+      message:
+        "관리자 문이 풀렸어요. 다시 들어간 뒤 한 번 더 해 주세요.",
+    };
+  }
+  const storagePath = String(input.storagePath || "").trim();
+  if (!storagePath || storagePath.includes("..")) {
+    return { ok: false, message: "파일 위치가 올바르지 않아요." };
+  }
+  try {
+    await requestMediaUploadTicket(LOGO_FILES_BUCKET, storagePath);
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "올리기 준비를 못 했어요. 다시 해 주세요.",
     };
   }
 }

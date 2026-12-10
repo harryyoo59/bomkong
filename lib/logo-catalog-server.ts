@@ -1,3 +1,5 @@
+import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
+import { getMediaWriteSecret } from "@/lib/media-write-secret";
 import { createSupabaseServerClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
   LOGO_FILES_BUCKET,
@@ -105,24 +107,20 @@ export async function upsertLogoItemOnServer(input: {
       : new Date().toISOString();
   const storagePath = input.storagePath?.trim() || null;
 
-  const { error } = await supabase.from("logo_items").upsert(
-    {
-      id: input.id,
-      serial,
-      title,
-      blurb: input.blurb || "",
-      name: input.name || "",
-      note: "",
-      added_at: addedAt,
-      built_in: Boolean(input.builtIn),
-      storage_path: storagePath,
-      mime_type: input.mimeType || "image/png",
-      width: input.width ?? null,
-      height: input.height ?? null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "id" },
-  );
+  const { error } = await supabase.rpc("upsert_logo_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: input.id,
+    p_serial: serial,
+    p_title: title,
+    p_blurb: input.blurb || "",
+    p_name: input.name || "",
+    p_added_at: addedAt,
+    p_built_in: Boolean(input.builtIn),
+    p_storage_path: storagePath,
+    p_mime_type: input.mimeType || "image/png",
+    p_width: input.width ?? null,
+    p_height: input.height ?? null,
+  });
 
   if (error) {
     throw new Error(error.message || "로고 정보를 저장하지 못했어요.");
@@ -155,23 +153,21 @@ export async function deleteLogoItemOnServer(
   storagePath?: string | null,
 ): Promise<void> {
   const supabase = createSupabaseServerClient();
-  let path = storagePath?.trim() || "";
-  if (!path) {
-    const { data } = await supabase
-      .from("logo_items")
-      .select("storage_path")
-      .eq("id", id)
-      .maybeSingle();
-    if (data && typeof data.storage_path === "string") {
-      path = data.storage_path;
-    }
-  }
+  void storagePath;
 
-  const { error } = await supabase.from("logo_items").delete().eq("id", id);
+  const { data, error } = await supabase.rpc("delete_logo_item", {
+    p_secret: getMediaWriteSecret(),
+    p_id: id,
+  });
+
   if (error) {
     throw new Error(error.message || "로고 정보를 빼지 못했어요.");
   }
-  if (path) {
-    await supabase.storage.from(LOGO_FILES_BUCKET).remove([path]);
-  }
+
+  const paths = (data ?? {}) as { main_path?: string };
+  const path = typeof paths.main_path === "string" ? paths.main_path.trim() : "";
+  if (!path) return;
+
+  await requestMediaUploadTicket(LOGO_FILES_BUCKET, path);
+  await supabase.storage.from(LOGO_FILES_BUCKET).remove([path]);
 }

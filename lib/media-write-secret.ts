@@ -9,4 +9,9 @@ export function getMediaWriteSecret(): string {
   );
 }
 
-export type MediaWriteBucket = "emoticon-files" | "character-photos";
+export type MediaWriteBucket =
+  | "emoticon-files"
+  | "character-photos"
+  | "video-originals"
+  | "unreleased-videos"
+  | "logo-files";

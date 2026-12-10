@@ -1,3 +1,5 @@
+import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
+import { getMediaWriteSecret } from "@/lib/media-write-secret";
 import { createSupabaseServerClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
   VIDEO_ORIGINALS_BUCKET,
@@ -103,20 +105,16 @@ export async function upsertVideoOriginalOnServer(input: {
   const storagePath = input.storagePath?.trim() || null;
   const mimeType = input.mimeType || "video/mp4";
 
-  const { error } = await supabase.from("video_originals").upsert(
-    {
-      id: input.id,
-      seq_no: input.seqNo,
-      title,
-      name: input.name || "",
-      note: "",
-      added_at: addedAt,
-      storage_path: storagePath,
-      mime_type: mimeType,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "id" },
-  );
+  const { error } = await supabase.rpc("upsert_video_original", {
+    p_secret: getMediaWriteSecret(),
+    p_id: input.id,
+    p_seq_no: input.seqNo,
+    p_title: title,
+    p_name: input.name || "",
+    p_added_at: addedAt,
+    p_storage_path: storagePath,
+    p_mime_type: mimeType,
+  });
 
   if (error) {
     throw new Error(error.message || "원본 정보를 저장하지 못했어요.");
@@ -145,15 +143,24 @@ export async function updateVideoOriginalTitleOnServer(
     throw new Error("영상 제목을 적어 주세요.");
   }
   const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("video_originals")
-    .update({ title: trimmed, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .select("id,seq_no,title,name,note,added_at,storage_path,mime_type")
-    .maybeSingle();
+  const { error } = await supabase.rpc("update_video_original_title", {
+    p_secret: getMediaWriteSecret(),
+    p_id: id,
+    p_title: trimmed,
+  });
 
   if (error) {
     throw new Error(error.message || "제목을 고치지 못했어요.");
+  }
+
+  const { data, error: readError } = await supabase
+    .from("video_originals")
+    .select("id,seq_no,title,name,note,added_at,storage_path,mime_type")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (readError) {
+    throw new Error(readError.message || "제목을 고치지 못했어요.");
   }
   const item = data ? rowToItem(data as VideoOriginalRow) : null;
   if (!item) {
@@ -167,25 +174,21 @@ export async function deleteVideoOriginalOnServer(
   storagePath?: string | null,
 ): Promise<void> {
   const supabase = createSupabaseServerClient();
+  void storagePath;
 
-  let path = storagePath?.trim() || "";
-  if (!path) {
-    const { data } = await supabase
-      .from("video_originals")
-      .select("storage_path")
-      .eq("id", id)
-      .maybeSingle();
-    if (data && typeof data.storage_path === "string") {
-      path = data.storage_path;
-    }
-  }
+  const { data, error } = await supabase.rpc("delete_video_original", {
+    p_secret: getMediaWriteSecret(),
+    p_id: id,
+  });
 
-  const { error } = await supabase.from("video_originals").delete().eq("id", id);
   if (error) {
     throw new Error(error.message || "원본을 빼지 못했어요.");
   }
 
-  if (path) {
-    await supabase.storage.from(VIDEO_ORIGINALS_BUCKET).remove([path]);
-  }
+  const paths = (data ?? {}) as { main_path?: string };
+  const path = typeof paths.main_path === "string" ? paths.main_path.trim() : "";
+  if (!path) return;
+
+  await requestMediaUploadTicket(VIDEO_ORIGINALS_BUCKET, path);
+  await supabase.storage.from(VIDEO_ORIGINALS_BUCKET).remove([path]);
 }

@@ -1,4 +1,7 @@
-import { publishVideoOriginalMetaAction } from "@/app/admin/video-originals/actions";
+import {
+  publishVideoOriginalMetaAction,
+  requestVideoOriginalUploadTicketAction,
+} from "@/app/admin/video-originals/actions";
 import { getSupabaseBrowserClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
   VIDEO_ORIGINALS_BUCKET,
@@ -20,6 +23,10 @@ export async function publishVideoOriginalWithFile(input: {
 }): Promise<VideoOriginalItem> {
   const mimeType = input.file.type || "video/mp4";
   const storagePath = videoOriginalStoragePath(input.id, mimeType);
+  const ticket = await requestVideoOriginalUploadTicketAction({ storagePath });
+  if (!ticket.ok) {
+    throw new Error(ticket.message);
+  }
   const supabase = getSupabaseBrowserClient();
   const { error } = await supabase.storage
     .from(VIDEO_ORIGINALS_BUCKET)

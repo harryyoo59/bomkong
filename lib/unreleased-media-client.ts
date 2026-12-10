@@ -1,4 +1,7 @@
-import { publishUnreleasedItemMetaAction } from "@/app/admin/unreleased/actions";
+import {
+  publishUnreleasedItemMetaAction,
+  requestUnreleasedUploadTicketAction,
+} from "@/app/admin/unreleased/actions";
 import { getMediaPreview } from "@/lib/media-preview-store";
 import { getSupabaseBrowserClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
@@ -25,6 +28,10 @@ export async function publishUnreleasedItemWithFile(
   if (preview?.blob && preview.blob.size > 0) {
     mimeType = preview.mimeType || preview.blob.type || "video/mp4";
     storagePath = unreleasedStoragePath(lang, item.id, mimeType);
+    const ticket = await requestUnreleasedUploadTicketAction({ storagePath });
+    if (!ticket.ok) {
+      throw new Error(ticket.message);
+    }
     const supabase = getSupabaseBrowserClient();
     const { error } = await supabase.storage
       .from(UNRELEASED_VIDEOS_BUCKET)

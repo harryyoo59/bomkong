@@ -1,3 +1,4 @@
+import { getMediaWriteSecret } from "@/lib/media-write-secret";
 import { createSupabaseServerClient } from "@/lib/supabase-public";
 import {
   normalizeAdminCopyStore,
@@ -58,14 +59,10 @@ export async function upsertAdminCopyOnServer(
   const supabase = createSupabaseServerClient();
   const normalized = normalizeAdminCopyStore(store);
   const updatedAt = new Date().toISOString();
-  const { error } = await supabase.from("admin_copy_store").upsert(
-    {
-      id: 1,
-      payload: normalized,
-      updated_at: updatedAt,
-    },
-    { onConflict: "id" },
-  );
+  const { error } = await supabase.rpc("upsert_admin_copy_store", {
+    p_secret: getMediaWriteSecret(),
+    p_payload: normalized,
+  });
   if (error) {
     throw new Error(error.message || "관리자실 글씨를 저장하지 못했어요.");
   }

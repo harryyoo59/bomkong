@@ -1,3 +1,4 @@
+import { getMediaWriteSecret } from "@/lib/media-write-secret";
 import { createSupabaseServerClient } from "@/lib/supabase-public";
 
 export type VideoRulesRemoteStore = {
@@ -72,18 +73,14 @@ export async function upsertVideoRulesOnServer(input: {
 }): Promise<VideoRulesRemoteStore> {
   const supabase = createSupabaseServerClient();
   const updatedAt = new Date().toISOString();
-  const { error } = await supabase.from("video_rules_store").upsert(
-    {
-      id: 1,
-      admin_body: input.adminBody ?? "",
-      ai_body: input.aiBody ?? "",
-      checklist_body: input.checklistBody ?? "",
-      english_body: input.englishBody ?? "",
-      cookie_body: input.cookieBody ?? "",
-      updated_at: updatedAt,
-    },
-    { onConflict: "id" },
-  );
+  const { error } = await supabase.rpc("upsert_video_rules_store", {
+    p_secret: getMediaWriteSecret(),
+    p_admin_body: input.adminBody ?? "",
+    p_ai_body: input.aiBody ?? "",
+    p_checklist_body: input.checklistBody ?? "",
+    p_english_body: input.englishBody ?? "",
+    p_cookie_body: input.cookieBody ?? "",
+  });
 
   if (error) {
     throw new Error(error.message || "영상 규칙을 저장하지 못했어요.");
