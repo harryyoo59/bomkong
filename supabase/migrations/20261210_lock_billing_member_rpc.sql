@@ -34,7 +34,7 @@ begin
 end;
 $$;
 
-revoke all on function public.billing_secret_ok(text) from public;
+revoke all on function public.billing_secret_ok(text) from public, anon, authenticated;
 grant execute on function public.billing_secret_ok(text) to service_role;
 
 -- 기존 결제 함수들의 느슨한 비밀 검사를 billing_secret_ok 로 교체
