@@ -1366,7 +1366,8 @@ label.form-row textarea {
   max-height: 96px;
   object-fit: contain;
   display: block;
-  background: #111;
+  /* 까만 바탕이면 장면 나오기 전에도 검은 네모로만 보임 → 투명 */
+  background: transparent;
   pointer-events: none;
 }
 

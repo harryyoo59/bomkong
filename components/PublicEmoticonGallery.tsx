@@ -42,6 +42,34 @@ function emoticonDisplayUrl(src: string): string {
   return `${bare}?v=20261201-thumb`;
 }
 
+/** 동영상 목록이 까만 네모로만 보이지 않게, 한 컷을 잡아 보여 줌 */
+function showVideoThumbFrame(video: HTMLVideoElement) {
+  try {
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      if (video.currentTime < 0.01) video.currentTime = 0.05;
+      return;
+    }
+    const t = Math.min(0.2, Math.max(0.05, video.duration * 0.08));
+    if (video.currentTime < 0.02) video.currentTime = t;
+  } catch {
+    /* 일부 기기에서 시간 옮기기 실패해도 목록은 유지 */
+  }
+}
+
+function PublicEmoticonVideoThumb({ src }: { src: string }) {
+  return (
+    <video
+      src={src}
+      muted
+      playsInline
+      preload="metadata"
+      onLoadedMetadata={(e) => showVideoThumbFrame(e.currentTarget)}
+      onLoadedData={(e) => showVideoThumbFrame(e.currentTarget)}
+      aria-hidden
+    />
+  );
+}
+
 type Props = {
   /** 정기 구독 또는 이모티콘 결제 중이면 true */
   canUse?: boolean;
@@ -390,14 +418,8 @@ export function PublicEmoticonGallery({
                     aria-controls={dialogId}
                     aria-label={`${nameLabel}${listTitle ? ` ${listTitle}` : ""} 크게 보기`}
                   >
-                    {motion ? (
-                      <video
-                        src={src}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        aria-hidden
-                      />
+                    {motion || isVideosTab ? (
+                      <PublicEmoticonVideoThumb src={src} />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
