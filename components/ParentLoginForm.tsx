@@ -19,13 +19,13 @@ type Props = {
   initialError?: string | null;
 };
 
-type Method = "choose" | "google" | "phone" | "email";
+type Method = "choose" | "phone" | "email";
 type EmailMode = "login" | "signup" | "forgot";
 type PhoneStep = "phone" | "code";
 
 /**
- * 1단계: 구글 / 전화 / 이메일 큰 버튼 3개
- * 2단계: 고른 방식으로 진행
+ * 첫 화면: 구글(바로 열림) / 전화 / 이메일
+ * 전화·이메일은 고른 뒤 다음 단계로 진행
  */
 export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const router = useRouter();
@@ -332,58 +332,6 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             type="button"
             className="btn-google btn-wide"
             disabled={busy}
-            onClick={() => pickMethod("google")}
-          >
-            <span className="btn-google-logo" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 48 48" focusable="false">
-                <path
-                  fill="#EA4335"
-                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                />
-                <path
-                  fill="#4285F4"
-                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                />
-              </svg>
-            </span>
-            <span className="btn-google-label">구글로 로그인하기</span>
-          </button>
-          <button
-            type="button"
-            className="btn-login-method btn-wide"
-            disabled={busy}
-            onClick={() => pickMethod("phone")}
-          >
-            전화로 로그인하기
-          </button>
-          <button
-            type="button"
-            className="btn-login-method btn-wide"
-            disabled={busy}
-            onClick={() => pickMethod("email")}
-          >
-            이메일로 로그인하기
-          </button>
-        </div>
-      ) : null}
-
-      {method === "google" ? (
-        <div className="parent-login-step">
-          <p className="tiny muted" style={{ margin: "0 0 0.75rem" }}>
-            구글 계정으로 바로 들어와요.
-          </p>
-          <button
-            type="button"
-            className="btn-google btn-wide"
-            disabled={busy}
             onClick={() => void startGoogleLogin()}
           >
             <span className="btn-google-logo" aria-hidden="true">
@@ -407,17 +355,24 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               </svg>
             </span>
             <span className="btn-google-label">
-              {busy ? "구글 여는 중…" : "구글로 들어가기"}
+              {busy ? "구글 여는 중…" : "구글로 로그인하기"}
             </span>
           </button>
           <button
             type="button"
-            className="btn btn-soft btn-wide"
-            style={{ marginTop: "0.65rem" }}
+            className="btn-login-method btn-wide"
             disabled={busy}
-            onClick={goChoose}
+            onClick={() => pickMethod("phone")}
           >
-            뒤로
+            전화로 로그인하기
+          </button>
+          <button
+            type="button"
+            className="btn-login-method btn-wide"
+            disabled={busy}
+            onClick={() => pickMethod("email")}
+          >
+            이메일로 로그인하기
           </button>
         </div>
       ) : null}
