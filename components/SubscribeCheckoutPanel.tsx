@@ -138,8 +138,9 @@ export function SubscribeCheckoutPanel({
           </button>
         )}
         <p className="tiny muted center-text">
-          해지해도 이미 낸 달은 만료일까지 볼 수 있어요. 다음 달부터 돈이 나가지
-          않아요. 환불(돈 돌려받기)은 되지 않아요.
+          해지해도 이미 낸 달은 만료일까지 그대로 볼 수 있어요. 다음 달부터는
+          돈이 나가지 않아요. 이미 낸 요금은 원칙적으로 돌려드리지 않아요.
+          잘못된 결제면 문의해 주세요.
         </p>
         {message ? (
           <p className="status-box status-box-info tiny" role="status">
@@ -162,7 +163,7 @@ export function SubscribeCheckoutPanel({
           </p>
           <p className="muted tiny">
             이미 낸 이번 달은 만료일까지 그대로 이용할 수 있어요. 지금 당장
-            끊기지 않고, 돈도 바로 돌려주지 않아요.
+            끊기지 않아요.
           </p>
         </GuardianGate>
       </div>
