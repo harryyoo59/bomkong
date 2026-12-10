@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
 
 type Props = {
-  /** 서버가 로그인으로 본 경우 true — 라벨이 비어도 「부모 나가기」 */
+  /** 서버가 로그인으로 본 경우 true — 라벨이 비어도 「로그 아웃」 */
   initialLoggedIn?: boolean;
   /** 서버에서 본 표시용 (이메일·전화) */
   initialLabel?: string | null;
@@ -22,7 +22,7 @@ function labelFrom(user: AuthUser): string | null {
 
 /**
  * 로비 맨 왼쪽 아래 — 부모 로그인 / 로그아웃.
- * 서버가 로그인으로 보면 무조건 「부모 나가기」부터 시작.
+ * 서버가 로그인으로 보면 무조건 「로그 아웃」부터 시작.
  */
 export function ParentLobbyAuthButton({
   initialLoggedIn = false,
@@ -100,7 +100,7 @@ export function ParentLobbyAuthButton({
         disabled={busy}
         title={email ?? "부모"}
       >
-        {busy ? "나가는 중…" : "부모 나가기"}
+        {busy ? "로그 아웃 중…" : "로그 아웃"}
       </button>
     );
   }

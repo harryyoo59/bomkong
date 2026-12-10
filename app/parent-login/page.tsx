@@ -31,7 +31,7 @@ export default async function ParentLoginPage({ searchParams }: Props) {
             거실로 가기
           </Link>
           <p className="tiny muted" style={{ margin: 0 }}>
-            다른 계정으로 하려면 거실에서 「부모 나가기」를 누른 뒤 다시 들어와
+            다른 계정으로 하려면 거실에서 「로그 아웃」을 누른 뒤 다시 들어와
             주세요.
           </p>
         </div>
