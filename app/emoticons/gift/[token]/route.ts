@@ -5,7 +5,7 @@ import {
   isEmoticonGiftActive,
   type EmoticonGiftRow,
 } from "@/lib/emoticon-gifts";
-import { getSiteOrigin } from "@/lib/parent-auth";
+import { getPublicSiteOrigin } from "@/lib/parent-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ function attachGiftCookie(res: NextResponse, gift: EmoticonGiftRow) {
 export async function GET(_request: Request, ctx: Ctx) {
   const { token: raw } = await ctx.params;
   const token = decodeURIComponent(String(raw || "")).trim();
-  const origin = getSiteOrigin();
+  const origin = getPublicSiteOrigin();
 
   if (token.length < 16) {
     return NextResponse.redirect(`${origin}/emoticons?gift=invalid`);

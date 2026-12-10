@@ -1,77 +1,47 @@
-import { shareSiteViaKakao } from "@/lib/kakao-share";
-
 export const GIFT_SHARE_TEXT =
   "봄이콩이 이모티콘 선물이에요. 로그인 없이 바로 쓸 수 있어요.";
-
-export type EmoticonGiftSendMethod = "sms" | "kakao";
-
-const INTENT_KEY = "bomkong_emoticon_gift_send";
-
-export type EmoticonGiftSendIntent = {
-  method: EmoticonGiftSendMethod;
-  phone: string;
-};
 
 export function giftShareMessage(shareUrl: string) {
   return `${GIFT_SHARE_TEXT}\n${shareUrl}`;
 }
 
-/** 전화 문자 앱 열기 (번호 없으면 문자 앱만 열고 본문만 채움) */
-export function openSmsWithGift(phoneRaw: string, shareUrl: string) {
-  const phone = phoneRaw.replace(/[^\d+]/g, "");
-  const body = encodeURIComponent(giftShareMessage(shareUrl));
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-  const isIos = /iPhone|iPad|iPod/i.test(ua);
-  const href = phone
-    ? isIos
-      ? `sms:${phone}&body=${body}`
-      : `sms:${phone}?body=${body}`
-    : isIos
-      ? `sms:&body=${body}`
-      : `sms:?body=${body}`;
-  // 거실 9번 「지인에게 알리기」와 같은 방식
-  window.location.href = href;
-}
+export type GiftNativeShareResult = "shared" | "copied" | "failed";
 
-export function saveEmoticonGiftSendIntent(intent: EmoticonGiftSendIntent) {
-  try {
-    sessionStorage.setItem(INTENT_KEY, JSON.stringify(intent));
-  } catch {
-    /* 저장 실패해도 결제는 진행 */
+/**
+ * 폰 공유 창을 바로 연다. (카톡·문자 등은 폰에서 고름)
+ * 공유 창이 없으면 주소를 복사한다.
+ */
+export async function openNativeGiftShare(
+  shareUrl: string,
+): Promise<GiftNativeShareResult> {
+  const text = GIFT_SHARE_TEXT;
+  const message = giftShareMessage(shareUrl);
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({
+        title: "봄이콩이 이모티콘 선물",
+        text,
+        url: shareUrl,
+      });
+      return "shared";
+    } catch (err) {
+      const name =
+        err && typeof err === "object" && "name" in err
+          ? String((err as { name?: string }).name)
+          : "";
+      // 사용자가 닫으면 실패로 보지 않음 — 다시 열기 안내
+      if (name === "AbortError") return "failed";
+    }
   }
-}
 
-export function readEmoticonGiftSendIntent(): EmoticonGiftSendIntent | null {
   try {
-    const raw = sessionStorage.getItem(INTENT_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<EmoticonGiftSendIntent>;
-    if (parsed.method !== "sms" && parsed.method !== "kakao") return null;
-    return {
-      method: parsed.method,
-      phone: typeof parsed.phone === "string" ? parsed.phone : "",
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function clearEmoticonGiftSendIntent() {
-  try {
-    sessionStorage.removeItem(INTENT_KEY);
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(message);
+      return "copied";
+    }
   } catch {
     /* ignore */
   }
-}
-
-/** 결제 전 고른 방법으로 보내기. 안내 문장을 돌려줄 수 있음. */
-export async function sendEmoticonGiftByIntent(
-  intent: EmoticonGiftSendIntent,
-  shareUrl: string,
-): Promise<string | null> {
-  if (intent.method === "sms") {
-    openSmsWithGift(intent.phone, shareUrl);
-    return null;
-  }
-  return shareSiteViaKakao(shareUrl, GIFT_SHARE_TEXT);
+  return "failed";
 }

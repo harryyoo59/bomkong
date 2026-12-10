@@ -19,6 +19,23 @@ export function getSiteOrigin(): string {
   return "https://www.bom-kong.com";
 }
 
+/**
+ * 손님·지인에게 보내는 공개 주소.
+ * 미리보기 주소(베셀)로 가지 않게, 사이트 주소만 씀.
+ */
+export function getPublicSiteOrigin(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (fromEnv) {
+    if (fromEnv.startsWith("http")) return fromEnv.replace(/\/$/, "");
+    return `https://${fromEnv.replace(/\/$/, "")}`;
+  }
+  if (typeof window !== "undefined" && window.location?.origin) {
+    const origin = window.location.origin.replace(/\/$/, "");
+    if (!origin.includes("vercel.app")) return origin;
+  }
+  return "https://www.bom-kong.com";
+}
+
 export function parentAuthCallbackUrl(nextPath = "/"): string {
   const origin = getSiteOrigin();
   const next = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
