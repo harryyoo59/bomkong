@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
 
 /**
  * 로비 맨 왼쪽 아래 — 부모 로그인 / 로그아웃.
  * 아이 전용 계정은 없음.
- * 로그인 확인이 느려도 「로그인」은 바로 누를 수 있게 둠.
+ * Next 링크 대신 일반 링크로 열어, 폰에서 화면 전환이 멈추는 일을 줄임.
  */
 export function ParentLobbyAuthButton() {
   const [email, setEmail] = useState<string | null>(null);
@@ -24,7 +23,6 @@ export function ParentLobbyAuthButton() {
       setEmail(user?.email ?? user?.phone ?? null);
     }
 
-    // 로컬 세션 먼저 (빠름) → 서버 확인은 이어서
     void supabase.auth.getSession().then(({ data }) => {
       applyUser(data.session?.user);
     });
@@ -54,6 +52,11 @@ export function ParentLobbyAuthButton() {
     }
   }
 
+  function goLogin(e: React.MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault();
+    window.location.assign("/parent-login?next=/");
+  }
+
   if (email) {
     return (
       <button
@@ -69,11 +72,12 @@ export function ParentLobbyAuthButton() {
   }
 
   return (
-    <Link
+    <a
       href="/parent-login?next=/"
       className="btn btn-soft living-ctrl living-login"
+      onClick={goLogin}
     >
       로그인
-    </Link>
+    </a>
   );
 }
