@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { restoreEmoticonGiftCookieAction } from "@/app/emoticons/actions";
+import {
+  readStoredEmoticonGiftToken,
+  rememberEmoticonGiftToken,
+} from "@/lib/emoticon-gift-client";
 import {
   createParentAuthBrowserClient,
   rememberParentLoginEmail,
@@ -87,10 +92,22 @@ export function ParentLobbyAuthButton({
     if (busy) return;
     setBusy(true);
     try {
+      // 선물 이용은 로그아웃해도 남김
+      const giftToken = readStoredEmoticonGiftToken();
+      if (giftToken) rememberEmoticonGiftToken(giftToken);
+
       const supabase = createParentAuthBrowserClient();
       await supabase.auth.signOut({ scope: "local" });
       setEmail(null);
       setLoggedIn(false);
+
+      if (giftToken) {
+        try {
+          await restoreEmoticonGiftCookieAction(giftToken);
+        } catch {
+          /* 선물은 다음에 이모티콘 방에서 다시 붙임 */
+        }
+      }
       // 로그인 찌꺼기 없이 거실부터 다시 — 구글 재로그인이 꼬이지 않게
       window.location.assign("/");
     } catch {

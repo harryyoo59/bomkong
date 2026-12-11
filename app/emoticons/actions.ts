@@ -10,7 +10,10 @@ import {
   fetchMemberById,
   isEmoticonAccessActive,
 } from "@/lib/members-billing";
-import { getActiveEmoticonGiftAccess } from "@/lib/emoticon-gifts";
+import {
+  getActiveEmoticonGiftAccess,
+  restoreEmoticonGiftAccessFromToken,
+} from "@/lib/emoticon-gifts";
 import { getParentSession } from "@/lib/parent-auth-server";
 
 const NEED_PAY_MESSAGE =
@@ -31,6 +34,18 @@ async function assertEmoticonUseAllowed(): Promise<
     return { ok: false, message: NEED_PAY_MESSAGE };
   }
   return { ok: true };
+}
+
+/** 로그아웃 등으로 빠진 선물 쿠키를 토큰으로 다시 붙임 */
+export async function restoreEmoticonGiftCookieAction(
+  token: string,
+): Promise<{ ok: true } | { ok: false }> {
+  try {
+    const gift = await restoreEmoticonGiftAccessFromToken(token);
+    return gift ? { ok: true } : { ok: false };
+  } catch {
+    return { ok: false };
+  }
 }
 
 /** 이용 결제 전에는 그림·영상 주소를 폰으로 내려보내지 않음 */

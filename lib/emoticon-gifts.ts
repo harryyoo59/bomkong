@@ -1,10 +1,12 @@
 import { createHash, randomBytes } from "crypto";
 import { cookies } from "next/headers";
+import { EMOTICON_GIFT_CLIENT_COOKIE } from "@/lib/emoticon-gift-client";
 import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 import type { MemberBillingStatus } from "@/lib/members-billing";
 import { getPublicSiteOrigin } from "@/lib/parent-auth";
 
 export const EMOTICON_GIFT_COOKIE = "bomkong_emoticon_gift";
+export { EMOTICON_GIFT_CLIENT_COOKIE };
 
 export type EmoticonGiftPlan = "monthly" | "yearly";
 
@@ -160,36 +162,76 @@ function cookieMaxAgeSeconds(paidUntil: string | null): number {
   return Math.min(seconds, 60 * 60 * 24 * 400);
 }
 
+function giftCookieSecure(): boolean {
+  return (
+    process.env.NODE_ENV === "production" ||
+    Boolean(process.env.VERCEL) ||
+    Boolean(process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"))
+  );
+}
+
 export async function setEmoticonGiftCookie(
   gift: EmoticonGiftRow,
 ): Promise<void> {
   const jar = await cookies();
+  const maxAge = cookieMaxAgeSeconds(gift.paid_until);
+  const secure = giftCookieSecure();
   jar.set(EMOTICON_GIFT_COOKIE, gift.token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure,
     sameSite: "lax",
     path: "/",
-    maxAge: cookieMaxAgeSeconds(gift.paid_until),
+    maxAge,
+  });
+  // 로그아웃·로그인 후에도 JS가 다시 살릴 수 있게 보조 기억
+  jar.set(EMOTICON_GIFT_CLIENT_COOKIE, gift.token, {
+    httpOnly: false,
+    secure,
+    sameSite: "lax",
+    path: "/",
+    maxAge,
   });
 }
 
 export async function clearEmoticonGiftCookie(): Promise<void> {
   const jar = await cookies();
   jar.delete(EMOTICON_GIFT_COOKIE);
+  jar.delete(EMOTICON_GIFT_CLIENT_COOKIE);
 }
 
 /** 브라우저에 저장된 선물 토큰으로 이용 가능 여부 */
 export async function getActiveEmoticonGiftAccess(): Promise<EmoticonGiftRow | null> {
   const jar = await cookies();
-  const token = jar.get(EMOTICON_GIFT_COOKIE)?.value;
+  const token =
+    jar.get(EMOTICON_GIFT_COOKIE)?.value?.trim() ||
+    jar.get(EMOTICON_GIFT_CLIENT_COOKIE)?.value?.trim() ||
+    "";
   if (!token) return null;
   try {
     const gift = await fetchEmoticonGiftByToken(token);
-    if (!isEmoticonGiftActive(gift)) return null;
+    if (!isEmoticonGiftActive(gift) || !gift) return null;
+    // 아직 살아 있으면 쿠키를 다시 붙여 로그아웃 뒤에도 남기기
+    try {
+      await setEmoticonGiftCookie(gift);
+    } catch {
+      /* Server Component 등에서 쓰기 실패할 수 있음 */
+    }
     return gift;
   } catch {
     return null;
   }
+}
+
+/** 토큰으로 선물 쿠키를 다시 붙임 (로그아웃 뒤 복구용) */
+export async function restoreEmoticonGiftAccessFromToken(
+  rawToken: string,
+): Promise<EmoticonGiftRow | null> {
+  const token = rawToken.trim();
+  if (token.length < 16) return null;
+  const gift = await fetchEmoticonGiftByToken(token);
+  if (!isEmoticonGiftActive(gift) || !gift) return null;
+  await setEmoticonGiftCookie(gift);
+  return gift;
 }
 
 /** 같은 결제 세션인지 가볍게 가리기용(로그용) */

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { EMOTICON_GIFT_CLIENT_COOKIE } from "@/lib/emoticon-gift-client";
 import {
   EMOTICON_GIFT_COOKIE,
   fetchEmoticonGiftByToken,
@@ -23,12 +24,22 @@ function cookieMaxAgeSeconds(paidUntil: string | null): number {
 }
 
 function attachGiftCookie(res: NextResponse, gift: EmoticonGiftRow) {
+  const maxAge = cookieMaxAgeSeconds(gift.paid_until);
+  const secure =
+    process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
   res.cookies.set(EMOTICON_GIFT_COOKIE, gift.token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure,
     sameSite: "lax",
     path: "/",
-    maxAge: cookieMaxAgeSeconds(gift.paid_until),
+    maxAge,
+  });
+  res.cookies.set(EMOTICON_GIFT_CLIENT_COOKIE, gift.token, {
+    httpOnly: false,
+    secure,
+    sameSite: "lax",
+    path: "/",
+    maxAge,
   });
 }
 

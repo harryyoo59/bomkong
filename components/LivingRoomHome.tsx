@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { enterAdminByKnock } from "@/app/admin/actions";
+import { EmoticonGiftKeepAlive } from "@/components/EmoticonGiftKeepAlive";
 import { GuardianGate } from "@/components/GuardianGate";
 import { ParentLobbyAuthButton } from "@/components/ParentLobbyAuthButton";
 import { PLACEHOLDER_VIDEO } from "@/lib/episodes";
@@ -754,6 +755,7 @@ export function LivingRoomHome({
 
   return (
     <div className="living-root">
+      <EmoticonGiftKeepAlive />
       <div
         className={`living-stage${storyClass("room")}`}
         aria-labelledby={captionId}

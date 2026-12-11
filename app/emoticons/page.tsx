@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { EmoticonCheckoutPanel } from "@/components/EmoticonCheckoutPanel";
+import { EmoticonGiftAccessGate } from "@/components/EmoticonGiftAccessGate";
+import { EmoticonGiftKeepAlive } from "@/components/EmoticonGiftKeepAlive";
 import { EmoticonGiftLinkCard } from "@/components/EmoticonGiftLinkCard";
 import { EmoticonGiftPanel } from "@/components/EmoticonGiftPanel";
 import { PublicEmoticonGallery } from "@/components/PublicEmoticonGallery";
@@ -116,8 +117,16 @@ export default async function EmoticonsPage({ searchParams }: Props) {
   const giftNoticeOnly =
     giftParam === "expired" || giftParam === "invalid";
 
+  // 서버 기억이 없어도 폰에 선물 토큰이 있으면 다시 붙일 기회를 줌
   if (!parent && !giftAccess && !giftNoticeOnly) {
-    redirect(`/parent-login?next=${encodeURIComponent("/emoticons")}`);
+    return (
+      <SiteShell title="이모티콘">
+        <EmoticonGiftKeepAlive />
+        <EmoticonGiftAccessGate
+          loginHref={`/parent-login?next=${encodeURIComponent("/emoticons")}`}
+        />
+      </SiteShell>
+    );
   }
 
   const member = parent ? await fetchMemberById(parent.id) : null;
@@ -157,6 +166,7 @@ export default async function EmoticonsPage({ searchParams }: Props) {
 
   return (
     <SiteShell title="이모티콘">
+      <EmoticonGiftKeepAlive token={giftAccess?.token ?? null} />
       {isGiftGuest ? (
         <section className="panel stub-card">
           <p className="eyebrow">선물로 이용 중</p>
@@ -164,8 +174,8 @@ export default async function EmoticonsPage({ searchParams }: Props) {
           <p>
             지인이 보내 준 선물이에요.{" "}
             {parent
-              ? "로그인해도 선물은 그대로 쓸 수 있어요."
-              : "로그인 없이 바로 쓸 수 있어요."}
+              ? "로그인·로그아웃해도 선물은 그대로 쓸 수 있어요."
+              : "로그인 없이 바로 쓸 수 있어요. 로그아웃해도 유지돼요."}
           </p>
           {giftAccess ? (
             <p className="status-box status-box-info tiny" role="status">
