@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { GoodsBuyPanel } from "@/components/GoodsBuyPanel";
-import { requireParentPage } from "@/lib/require-parent-page";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +16,8 @@ const GOODS = [
   { id: "sticker", name: "스티커", note: "로고·얼굴" },
 ] as const;
 
+/** 쿠팡 소개는 로그인 없이 열림 */
 export default async function GoodsPage() {
-  await requireParentPage("/goods");
   return (
     <SiteShell title="상품">
       <section className="panel stub-card">

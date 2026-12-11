@@ -101,7 +101,8 @@ const MENUS: {
     id: "goods",
     label: "상품구매",
     href: "/goods",
-    needsLogin: true,
+    // 쿠팡 소개는 로그인 없이 들어가게
+    needsLogin: false,
   },
   {
     id: "comment",
@@ -1104,8 +1105,8 @@ export function LivingRoomHome({
           없어요.
         </p>
         <p className="muted tiny">
-          1번 영상보기, 6·7번 유튜브, 9번 알리기, 10번 제작회사는 로그인 없이
-          갈 수 있어요.
+          1번 영상보기, 3번 상품구매, 6·7번 유튜브, 9번 알리기, 10번 제작회사는
+          로그인 없이 갈 수 있어요.
         </p>
       </GuardianGate>
 
