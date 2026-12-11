@@ -36,12 +36,16 @@ async function assertEmoticonUseAllowed(): Promise<
   return { ok: true };
 }
 
-/** 로그아웃 등으로 빠진 선물 쿠키를 토큰으로 다시 붙임 */
+/** 빠진 선물 쿠키를 다시 붙이고, 로그인이면 계정에도 묶음 */
 export async function restoreEmoticonGiftCookieAction(
   token: string,
 ): Promise<{ ok: true } | { ok: false }> {
   try {
-    const gift = await restoreEmoticonGiftAccessFromToken(token);
+    const user = await getParentSession();
+    const gift = await restoreEmoticonGiftAccessFromToken(
+      token,
+      user?.id ?? null,
+    );
     return gift ? { ok: true } : { ok: false };
   } catch {
     return { ok: false };

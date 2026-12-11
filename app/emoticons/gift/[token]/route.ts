@@ -62,7 +62,8 @@ export async function GET(request: NextRequest, ctx: Ctx) {
       return NextResponse.redirect(`${origin}/emoticons?gift=expired`);
     }
 
-    // 로그인되어 있으면 이 선물을 그 계정에 붙임
+    // 로그인되어 있으면 이 선물을 그 계정에 붙임 (쿠키가 없어도 다음에 열리게)
+    let bound = gift;
     try {
       const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         cookies: {
@@ -77,14 +78,15 @@ export async function GET(request: NextRequest, ctx: Ctx) {
       const { data } = await supabase.auth.getUser();
       const userId = data.user?.id?.trim() || "";
       if (userId) {
-        await claimEmoticonGiftForMember(gift.token, userId);
+        const claimed = await claimEmoticonGiftForMember(gift.token, userId);
+        if (claimed) bound = claimed;
       }
     } catch (bindErr) {
       console.error("emoticon gift bind recipient", bindErr);
     }
 
     const res = NextResponse.redirect(`${origin}/emoticons?gift=ok`);
-    attachGiftCookie(res, gift);
+    attachGiftCookie(res, bound);
     return res;
   } catch (err) {
     console.error("emoticon gift claim failed", err);

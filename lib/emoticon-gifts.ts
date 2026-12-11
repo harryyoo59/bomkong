@@ -287,14 +287,24 @@ export async function getActiveEmoticonGiftAccess(
   }
 }
 
-/** 토큰으로 선물 쿠키를 다시 붙임 (로그아웃 뒤 복구용) */
+/** 토큰으로 선물 쿠키를 다시 붙임 (+로그인이면 계정에도 묶음) */
 export async function restoreEmoticonGiftAccessFromToken(
   rawToken: string,
+  memberId?: string | null,
 ): Promise<EmoticonGiftRow | null> {
   const token = rawToken.trim();
   if (token.length < 16) return null;
-  const gift = await fetchEmoticonGiftByToken(token);
+  let gift = await fetchEmoticonGiftByToken(token);
   if (!isEmoticonGiftActive(gift) || !gift) return null;
+  const uid = memberId?.trim() || "";
+  if (uid) {
+    try {
+      const claimed = await claimEmoticonGiftForMember(gift.token, uid);
+      if (claimed) gift = claimed;
+    } catch {
+      /* 쿠키 복구는 유지 */
+    }
+  }
   await setEmoticonGiftCookie(gift);
   return gift;
 }

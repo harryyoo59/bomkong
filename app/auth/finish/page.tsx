@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { restoreEmoticonGiftCookieAction } from "@/app/emoticons/actions";
+import {
+  readStoredEmoticonGiftToken,
+  rememberEmoticonGiftToken,
+} from "@/lib/emoticon-gift-client";
 import {
   createParentAuthBrowserClient,
   rememberParentLoginEmail,
@@ -24,6 +29,16 @@ export default function AuthFinishPage() {
     async function goHome(email?: string | null) {
       if (cancelled) return;
       rememberParentLoginEmail(email);
+      // 로그인 직후 선물 이용을 계정에 다시 붙임 (로그아웃·다른 창에서도 유지)
+      try {
+        const giftToken = readStoredEmoticonGiftToken();
+        if (giftToken) {
+          rememberEmoticonGiftToken(giftToken);
+          await restoreEmoticonGiftCookieAction(giftToken);
+        }
+      } catch {
+        /* 선물은 이모티콘 방에서 다시 붙일 수 있음 */
+      }
       // 주소창의 code 를 지운 뒤 홈으로 — 두 번 처리되지 않게
       window.history.replaceState(null, "", "/auth/finish");
       window.location.replace(next);

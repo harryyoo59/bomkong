@@ -3,6 +3,7 @@ import { EmoticonCheckoutPanel } from "@/components/EmoticonCheckoutPanel";
 import { EmoticonGiftAccessGate } from "@/components/EmoticonGiftAccessGate";
 import { EmoticonGiftKeepAlive } from "@/components/EmoticonGiftKeepAlive";
 import { EmoticonGiftLinkCard } from "@/components/EmoticonGiftLinkCard";
+import { EmoticonGiftLoggedInReclaim } from "@/components/EmoticonGiftLoggedInReclaim";
 import { EmoticonGiftPanel } from "@/components/EmoticonGiftPanel";
 import { PublicEmoticonGallery } from "@/components/PublicEmoticonGallery";
 import { SiteShell } from "@/components/SiteShell";
@@ -167,7 +168,11 @@ export default async function EmoticonsPage({ searchParams }: Props) {
 
   return (
     <SiteShell title="이모티콘">
-      <EmoticonGiftKeepAlive token={giftAccess?.token ?? null} />
+      <EmoticonGiftKeepAlive
+        token={giftAccess?.token ?? null}
+        refreshIfRestored={Boolean(parent) && !canUseEmoticons}
+      />
+      {parent && !canUseEmoticons ? <EmoticonGiftLoggedInReclaim /> : null}
       {isGiftGuest ? (
         <section className="panel stub-card">
           <p className="eyebrow">선물로 이용 중</p>
