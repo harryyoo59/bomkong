@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { YOUTUBE_CHANNEL_BY_LANG } from "@/lib/watch-media";
 
 /** 손님용만. 관리자실(올리기)은 거실 문 → 서버 확인 후에만. */
 const NAV = [
@@ -11,8 +12,9 @@ const NAV = [
   { href: "/goods", label: "상품" },
   { href: "/characters/bomi", label: "봄이" },
   { href: "/characters/kongi", label: "콩이" },
-  { href: "/logos", label: "로고" },
-];
+] as const;
+
+const YOUTUBE_URL = YOUTUBE_CHANNEL_BY_LANG.ko;
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -37,6 +39,14 @@ export function BottomNav() {
           </Link>
         );
       })}
+      <a
+        href={YOUTUBE_URL}
+        className="nav-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        유튜브로 가기
+      </a>
     </nav>
   );
 }
