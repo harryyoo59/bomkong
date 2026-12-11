@@ -38,7 +38,7 @@ const TABS: { id: GalleryTab; label: string }[] = [
 /** 그림 파일을 새로 바꿨을 때 옛 그림이 남지 않게 */
 function emoticonDisplayUrl(src: string): string {
   const bare = src.split("?")[0];
-  return `${bare}?v=20261212-gif3`;
+  return `${bare}?v=20261212-gif4`;
 }
 
 /**
