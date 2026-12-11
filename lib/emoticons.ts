@@ -67,7 +67,7 @@ export function isGifEmoticon(
   return /\.gif(\?|$)/i.test(path);
 }
 
-/** 손님용: 움직이는 것(GIF·영상)만 공유 버튼 — 정지 PNG/JPG 등은 복사 */
+/** GIF·영상인지 (목록 미리보기·재생용). 공유는 멈춘 그림도 같이 씀 */
 export function isMotionEmoticon(
   item: Pick<EmoticonItem, "mimeType" | "name" | "storagePath" | "publicUrl">,
   blob?: Blob | null,

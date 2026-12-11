@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  isGifEmoticon,
-  isMotionEmoticon,
-  type EmoticonItem,
-} from "@/lib/emoticons";
+import { isGifEmoticon, type EmoticonItem } from "@/lib/emoticons";
 
 function safeBaseName(fileName: string): string {
   const raw = (fileName || "emoticon").trim() || "emoticon";
@@ -16,20 +12,38 @@ function mimeAndExt(
   blob: Blob,
 ): { mime: string; ext: string } {
   const hint = (blob.type || item.mimeType || "").toLowerCase();
+  const path = `${item.storagePath || ""} ${item.name || ""} ${item.publicUrl || ""}`.toLowerCase();
   if (hint.startsWith("video/")) {
     const sub = hint.split("/")[1]?.split(";")[0] || "mp4";
     const ext =
       sub === "quicktime" ? "mov" : sub === "x-m4v" ? "m4v" : sub || "mp4";
     return { mime: hint.split(";")[0] || "video/mp4", ext };
   }
-  if (isGifEmoticon(item, blob) || hint === "image/gif") {
-    return { mime: "image/gif", ext: "gif" };
-  }
-  const path = `${item.storagePath || ""} ${item.name || ""} ${item.publicUrl || ""}`.toLowerCase();
   if (/\.mp4(\?|$)/i.test(path)) return { mime: "video/mp4", ext: "mp4" };
   if (/\.webm(\?|$)/i.test(path)) return { mime: "video/webm", ext: "webm" };
   if (/\.mov(\?|$)/i.test(path)) return { mime: "video/quicktime", ext: "mov" };
-  return { mime: "image/gif", ext: "gif" };
+  if (isGifEmoticon(item, blob) || hint === "image/gif" || /\.gif(\?|$)/i.test(path)) {
+    return { mime: "image/gif", ext: "gif" };
+  }
+  // 멈춘 그림: 공유 창에 넣을 때 실제 형식 유지 (예전 기본값이 GIF라 붙여넣기·공유가 깨질 수 있었음)
+  if (hint === "image/png" || /\.png(\?|$)/i.test(path)) {
+    return { mime: "image/png", ext: "png" };
+  }
+  if (
+    hint === "image/jpeg" ||
+    hint === "image/jpg" ||
+    /\.jpe?g(\?|$)/i.test(path)
+  ) {
+    return { mime: "image/jpeg", ext: "jpg" };
+  }
+  if (hint === "image/webp" || /\.webp(\?|$)/i.test(path)) {
+    return { mime: "image/webp", ext: "webp" };
+  }
+  if (hint.startsWith("image/")) {
+    const sub = hint.split("/")[1]?.split(";")[0] || "png";
+    return { mime: hint.split(";")[0] || "image/png", ext: sub || "png" };
+  }
+  return { mime: "image/png", ext: "png" };
 }
 
 async function fetchEmoticonBlob(item: EmoticonItem): Promise<Blob> {
@@ -106,7 +120,7 @@ export function openSmsWithVideoLink(videoUrl: string, name: string): void {
 }
 
 /**
- * 움직이는 이모티콘(GIF·영상)만: 휴대폰 공유 창으로 파일 보내기.
+ * 이모티콘 파일(멈춘 그림·GIF·영상)을 휴대폰 공유 창으로 보내기.
  * 파일 공유가 안 되면 다운로드로 대신함.
  * 사용자 클릭 안에서 호출해야 함.
  */
@@ -145,14 +159,13 @@ export async function shareEmoticonFile(
   return "downloaded";
 }
 
-/** 움직이는 것만 미리 받아 두면, 공유 클릭 직후 창을 띄우기 쉬움 */
+/** 목록에 있는 그림을 미리 받아 두면, 공유 클릭 직후 창을 띄우기 쉬움 */
 export function prefetchEmoticonBlobs(
   items: EmoticonItem[],
 ): Map<string, Promise<Blob>> {
   const map = new Map<string, Promise<Blob>>();
   for (const item of items) {
     if (!item.publicUrl?.trim()) continue;
-    if (!isMotionEmoticon(item)) continue;
     map.set(
       item.id,
       fetchEmoticonBlob(item).catch((err) => {

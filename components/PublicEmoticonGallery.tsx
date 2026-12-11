@@ -4,9 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   listPublicCharacterVideosAction,
   listPublicEmoticonsAction,
-  recordEmoticonCopyAction,
 } from "@/app/emoticons/actions";
-import { copyEmoticonToClipboard } from "@/lib/emoticon-copy-client";
 import {
   openSmsWithVideoLink,
   prefetchEmoticonBlobs,
@@ -157,44 +155,6 @@ export function PublicEmoticonGallery({
     writeEmoticonSortMode(mode);
   }
 
-  async function onCopy(item: EmoticonItem) {
-    if (busyId) return;
-    if (!useAllowed) {
-      setMessage(
-        "이모티콘을 쓰려면 정기 구독하거나 이모티콘 이용 결제가 필요해요.",
-      );
-      return;
-    }
-    setBusyId(item.id);
-    setBusyKind("share");
-    setMessage("");
-    try {
-      await copyEmoticonToClipboard(item, item.name || "emoticon");
-      setMessage("복사했어요. 카톡이나 메시지 창에 붙여 넣으면 돼요.");
-      const recorded = await recordEmoticonCopyAction(item.id);
-      if (recorded.ok) {
-        setItems((prev) =>
-          prev.map((row) =>
-            row.id === item.id
-              ? { ...row, copyCount: recorded.copyCount }
-              : row,
-          ),
-        );
-      } else {
-        setMessage(recorded.message);
-      }
-    } catch (err) {
-      setMessage(
-        err instanceof Error
-          ? err.message
-          : "복사하지 못했어요. 다시 해 주세요.",
-      );
-    } finally {
-      setBusyId(null);
-      setBusyKind(null);
-    }
-  }
-
   async function onShare(item: EmoticonItem) {
     if (busyId) return;
     if (!useAllowed) {
@@ -309,30 +269,29 @@ export function PublicEmoticonGallery({
 
   return (
     <section className="panel public-emoticon-panel" aria-label="이모티콘 목록">
-      <p className="eyebrow">{giftGuest ? "쓰기" : "복사 · 공유"}</p>
+      <p className="eyebrow">{giftGuest ? "쓰기" : "공유"}</p>
       <h1 className="section-title">
         {giftGuest ? "이모티콘 쓰기" : "이모티콘 구매및 선물하기"}
       </h1>
       <p className="muted">
         {giftGuest ? (
           <>
-            그림을 누르면 크게 볼 수 있어요. 멈춘 그림은 「복사」, 움직이는
-            그림은 「공유」로 보내요. 동영상은 「카톡으로」 또는 「문자로」를
-            누르면 돼요.
+            그림을 누르면 크게 볼 수 있어요. 「공유」를 누르면 공유 창이
+            열려요. 거기서 카톡을 고르면 돼요. 동영상은 「카톡으로」 또는
+            「문자로」를 누르면 돼요.
           </>
         ) : (
           <>
-            그림을 누르면 크게 볼 수 있어요. 정지 그림은 「복사」, 움직이는
-            그림은 「공유」로 보낼 수 있어요. 동영상은 「카톡으로」·「문자로」를
-            골라 보내면 돼요.
+            그림을 누르면 크게 볼 수 있어요. 「공유」를 누르면 공유 창이
+            열려요. 거기서 카톡·메시지를 고르면 돼요. 동영상은
+            「카톡으로」·「문자로」를 골라 보내면 돼요.
           </>
         )}
       </p>
       {!useAllowed && !giftGuest ? (
         <p className="status-box status-box-warn tiny" role="status">
-          지금은 이름만 볼 수 있어요. 그림·영상·복사·공유는 정기 구독
-          중이거나 이모티콘 이용 결제를 한 뒤에 열려요. 위쪽에서 이용을
-          시작해 주세요.
+          지금은 이름만 볼 수 있어요. 그림·영상·공유는 정기 구독 중이거나
+          이모티콘 이용 결제를 한 뒤에 열려요. 위쪽에서 이용을 시작해 주세요.
         </p>
       ) : null}
 
@@ -480,7 +439,7 @@ export function PublicEmoticonGallery({
                           : "이용 결제 후"}
                     </button>
                   </div>
-                ) : motion ? (
+                ) : (
                   <button
                     type="button"
                     className="btn btn-primary btn-wide"
@@ -492,19 +451,6 @@ export function PublicEmoticonGallery({
                       : useAllowed
                         ? "공유"
                         : "이용 결제 후 공유"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-wide"
-                    disabled={Boolean(busyId) || !src || !useAllowed}
-                    onClick={() => void onCopy(item)}
-                  >
-                    {busyId === item.id
-                      ? "복사 중…"
-                      : useAllowed
-                        ? "복사"
-                        : "이용 결제 후 복사"}
                   </button>
                 )}
               </li>
