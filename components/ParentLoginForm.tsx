@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   createParentAuthBrowserClient,
-  readLastParentLoginEmail,
   rememberParentLoginEmail,
 } from "@/lib/parent-auth-browser";
 import {
@@ -50,7 +49,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(
     initialError === "login"
-      ? "로그인에 실패했어요. 다시 해 주세요."
+      ? "구글 로그인이 끝까지 안 됐어요. 위 동의에 체크한 뒤 「구글로 로그인하기」를 다시 눌러 주세요."
       : "",
   );
 
@@ -137,17 +136,12 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     setMessage("");
     try {
       const supabase = createParentAuthBrowserClient();
-      const loginHint = readLastParentLoginEmail();
+      // 계정 고르기·이메일 다시 치기는 빼서, 구글에 이미 들어와 있으면 바로 이어지게
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: parentAuthCallbackUrl(next),
           skipBrowserRedirect: false,
-          // 로그아웃 뒤에도 계정 고르기 · 예전에 쓴 이메일은 미리 채워 둠
-          queryParams: {
-            prompt: "select_account",
-            ...(loginHint ? { login_hint: loginHint } : {}),
-          },
         },
       });
       if (error) {
