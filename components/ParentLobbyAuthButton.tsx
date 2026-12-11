@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
+import {
+  createParentAuthBrowserClient,
+  rememberParentLoginEmail,
+} from "@/lib/parent-auth-browser";
 
 type Props = {
   /** 서버가 로그인으로 본 경우 true — 라벨이 비어도 「로그 아웃」 */
@@ -42,12 +45,14 @@ export function ParentLobbyAuthButton({
       if (cancelled) return;
       const next = labelFrom(user);
       if (next) {
+        rememberParentLoginEmail(user?.email);
         setEmail(next);
         setLoggedIn(true);
         return;
       }
       if (user) {
         // 유저는 있는데 표시 글이 없으면 로그인만 유지
+        rememberParentLoginEmail(user.email);
         setLoggedIn(true);
         return;
       }
@@ -83,10 +88,12 @@ export function ParentLobbyAuthButton({
     setBusy(true);
     try {
       const supabase = createParentAuthBrowserClient();
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
       setEmail(null);
       setLoggedIn(false);
-    } finally {
+      // 로그인 찌꺼기 없이 거실부터 다시 — 구글 재로그인이 꼬이지 않게
+      window.location.assign("/");
+    } catch {
       setBusy(false);
     }
   }

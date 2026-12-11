@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
+import {
+  createParentAuthBrowserClient,
+  readLastParentLoginEmail,
+  rememberParentLoginEmail,
+} from "@/lib/parent-auth-browser";
 import {
   parentAuthCallbackUrl,
   parentPasswordResetRedirectUrl,
@@ -133,11 +137,17 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     setMessage("");
     try {
       const supabase = createParentAuthBrowserClient();
+      const loginHint = readLastParentLoginEmail();
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: parentAuthCallbackUrl(next),
           skipBrowserRedirect: false,
+          // 로그아웃 뒤에도 계정 고르기 · 예전에 쓴 이메일은 미리 채워 둠
+          queryParams: {
+            prompt: "select_account",
+            ...(loginHint ? { login_hint: loginHint } : {}),
+          },
         },
       });
       if (error) {
@@ -331,6 +341,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         }
       }
 
+      rememberParentLoginEmail(trimmedEmail);
       setMessage("로그인됐어요. 거실로 이동해요.");
       router.replace(next);
       router.refresh();
