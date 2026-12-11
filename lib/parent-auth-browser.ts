@@ -9,7 +9,32 @@ const LAST_PARENT_LOGIN_EMAIL_KEY = "bomkong_last_parent_login_email";
 
 /** 부모 로그인 전용. 사진·로고 올리기용 공용 클라와 따로 둠. */
 export function createParentAuthBrowserClient() {
-  return createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookieOptions: {
+      path: "/",
+      sameSite: "lax",
+      secure:
+        typeof window !== "undefined"
+          ? window.location.protocol === "https:"
+          : true,
+    },
+    auth: {
+      // /auth/finish 에서 우리가 직접 코드를 바꾸므로 자동 처리와 겹치지 않게
+      detectSessionInUrl: false,
+      flowType: "pkce",
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  });
+}
+
+/** 카톡·인스타 등 앱 안 브라우저 — 구글 로그인이 자주 막힘 */
+export function isInAppBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|SamsungBrowser\/.*CrossApp/i.test(
+    ua,
+  );
 }
 
 export function readLastParentLoginEmail(): string {

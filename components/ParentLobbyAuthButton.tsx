@@ -74,7 +74,7 @@ export function ParentLobbyAuthButton({
         applyUser(null, true);
         return;
       }
-      applyUser(session?.user, false);
+      applyUser(session?.user, Boolean(session?.user));
     });
 
     return () => {

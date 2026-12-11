@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   createParentAuthBrowserClient,
+  isInAppBrowser,
+  readLastParentLoginEmail,
   rememberParentLoginEmail,
 } from "@/lib/parent-auth-browser";
 import {
@@ -47,11 +49,16 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const [smsCode, setSmsCode] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [inAppBrowser, setInAppBrowser] = useState(false);
   const [message, setMessage] = useState(
     initialError === "login"
       ? "구글 로그인이 끝까지 안 됐어요. 위 동의에 체크한 뒤 「구글로 로그인하기」를 다시 눌러 주세요."
       : "",
   );
+
+  useEffect(() => {
+    setInAppBrowser(isInAppBrowser());
+  }, []);
 
   const phonePlaceholder =
     PARENT_PHONE_COUNTRIES.find((c) => c.id === phoneCountry)?.placeholder ??
@@ -132,16 +139,26 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   async function startGoogleLogin() {
     if (busy) return;
     if (!requireConsent()) return;
+    if (inAppBrowser) {
+      setMessage(
+        "카톡·인스타 앱 안에서는 구글 로그인이 막혀요. Safari나 Chrome으로 연 뒤 다시 눌러 주세요.",
+      );
+      return;
+    }
     setBusy(true);
     setMessage("");
     try {
       const supabase = createParentAuthBrowserClient();
+      const remembered = readLastParentLoginEmail();
       // 쿠키를 먼저 붙인 뒤 구글로 이동 (바로 보내면 폰에서 로그인이 끊길 수 있음)
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: parentAuthFinishUrl(next),
           skipBrowserRedirect: true,
+          queryParams: remembered
+            ? { login_hint: remembered }
+            : undefined,
         },
       });
       if (error) {
@@ -152,7 +169,8 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         return;
       }
       if (data.url) {
-        await new Promise((resolve) => window.setTimeout(resolve, 120));
+        // 코드 확인용 쿠키가 붙을 시간을 조금 줌
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
         window.location.assign(data.url);
         return;
       }
@@ -368,6 +386,24 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             구글을 누르면 구글 화면이 열려요. 거기서 이메일·비밀번호를 넣으면
             봄콩으로 돌아옵니다.
           </p>
+          {inAppBrowser ? (
+            <p
+              className="tiny"
+              role="alert"
+              style={{
+                margin: "0 0 0.75rem",
+                padding: "0.65rem 0.75rem",
+                borderRadius: "0.65rem",
+                background: "rgba(180, 60, 40, 0.12)",
+                color: "#7a2e22",
+                lineHeight: 1.45,
+              }}
+            >
+              카톡·인스타 같은 <strong>앱 안</strong>에서 열면 구글 로그인이
+              자주 막혀요. 오른쪽 위 ··· 또는 공유에서{" "}
+              <strong>Safari·Chrome으로 열기</strong> 한 뒤 다시 눌러 주세요.
+            </p>
+          ) : null}
           <button
             type="button"
             className="btn-google btn-wide"

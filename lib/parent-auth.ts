@@ -48,7 +48,8 @@ export function parentAuthCallbackUrl(nextPath = "/"): string {
 
 /** 구글 OAuth가 돌아올 주소 — 브라우저에서 로그인 마무리 */
 export function parentAuthFinishUrl(nextPath = "/"): string {
-  const origin = getSiteOrigin();
+  // 미리보기·다른 주소로 돌아가면 구글 로그인이 막히므로 공개 주소만 씀
+  const origin = getPublicSiteOrigin();
   const next = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
   const url = new URL(PARENT_AUTH_FINISH_PATH, origin);
   url.searchParams.set("next", next);

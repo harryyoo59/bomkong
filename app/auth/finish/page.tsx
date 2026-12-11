@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createParentAuthBrowserClient } from "@/lib/parent-auth-browser";
+import {
+  createParentAuthBrowserClient,
+  rememberParentLoginEmail,
+} from "@/lib/parent-auth-browser";
 import { safeNextPath } from "@/lib/parent-auth";
 
 /**
@@ -18,36 +21,83 @@ export default function AuthFinishPage() {
     const next = safeNextPath(params.get("next"));
     const oauthError = params.get("error");
 
+    async function goHome(email?: string | null) {
+      if (cancelled) return;
+      rememberParentLoginEmail(email);
+      // 주소창의 code 를 지운 뒤 홈으로 — 두 번 처리되지 않게
+      window.history.replaceState(null, "", "/auth/finish");
+      window.location.replace(next);
+    }
+
+    async function goFail(detail?: string) {
+      if (cancelled) return;
+      // 이미 로그인이 된 상태면 실패로 보내지 않음
+      try {
+        const supabase = createParentAuthBrowserClient();
+        const { data } = await supabase.auth.getUser();
+        if (data.user) {
+          await goHome(data.user.email);
+          return;
+        }
+      } catch {
+        /* ignore */
+      }
+      setMessage(
+        detail?.trim()
+          ? `로그인 마무리를 못 했어요. (${detail})`
+          : "로그인 마무리를 못 했어요. 다시 시도해 주세요.",
+      );
+      window.setTimeout(() => {
+        window.location.replace("/parent-login?error=login");
+      }, 1200);
+    }
+
     async function finish() {
       if (oauthError) {
-        window.location.replace("/parent-login?error=login");
+        await goFail(oauthError);
         return;
       }
 
       const supabase = createParentAuthBrowserClient();
 
-      if (code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
+      // 이미 세션이 있으면(자동 처리됐으면) 바로 입장
+      {
+        const { data: existing } = await supabase.auth.getUser();
         if (cancelled) return;
-        if (error) {
-          setMessage("로그인 마무리를 못 했어요. 다시 시도해 주세요.");
-          window.setTimeout(() => {
-            window.location.replace("/parent-login?error=login");
-          }, 700);
+        if (existing.user) {
+          await goHome(existing.user.email);
           return;
         }
-        window.location.replace(next);
+      }
+
+      if (code) {
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+        if (cancelled) return;
+        if (error) {
+          // 코드가 이미 쓰였어도 세션이 붙었을 수 있음
+          const { data: again } = await supabase.auth.getUser();
+          if (again.user) {
+            await goHome(again.user.email);
+            return;
+          }
+          await goFail(error.message);
+          return;
+        }
+        const user = data.session?.user ?? null;
+        if (!user) {
+          const { data: again } = await supabase.auth.getUser();
+          if (again.user) {
+            await goHome(again.user.email);
+            return;
+          }
+          await goFail("세션이 안 붙었어요");
+          return;
+        }
+        await goHome(user.email);
         return;
       }
 
-      // 코드 없이 온 경우: 이미 세션이 붙었는지 확인
-      const { data } = await supabase.auth.getSession();
-      if (cancelled) return;
-      if (data.session?.user) {
-        window.location.replace(next);
-        return;
-      }
-      window.location.replace("/parent-login?error=login");
+      await goFail("로그인 코드가 없어요");
     }
 
     void finish();
