@@ -64,7 +64,7 @@ async function fetchEmoticonBlob(item: EmoticonItem): Promise<Blob> {
   return blob;
 }
 
-/** 문자·카톡에 넣을 짧은 글 (제목·이름) */
+/** 카톡에 같이 붙일 글 — 「진짜? / 봄40」처럼 제목 / 이름 */
 export function buildEmoticonShareText(
   item: EmoticonItem,
   fileName?: string,
@@ -72,7 +72,7 @@ export function buildEmoticonShareText(
   const title = (item.title || "").split(/\r?\n/)[0]?.trim() || "";
   const name =
     (fileName || item.name || "").trim() || "봄이콩이 이모티콘";
-  if (title && title !== name) return `${title}\n${name}`;
+  if (title && name && title !== name) return `${title} / ${name}`;
   return title || name;
 }
 
@@ -272,10 +272,10 @@ export async function shareEmoticonFile(
 
   if (canShareFiles(file)) {
     try {
-      // 글(text)을 꼭 넣음 — 문자 앱이 파일만 받으면 본문 글이 비어 보임
+      // 그림(아래 글 포함) + 같은 글을 본문으로도 넣어 「이중」으로 보이게
       await navigator.share({
         files: [file],
-        title,
+        title: text || title,
         text,
       });
       return "shared";
@@ -283,11 +283,11 @@ export async function shareEmoticonFile(
       if (err instanceof DOMException && err.name === "AbortError") {
         return "cancelled";
       }
-      // 일부 기기는 파일+글을 같이 거부함 → 파일이라도 보냄
+      // 일부 기기는 파일+글을 같이 거부함 → 그림(글 도장 포함)만이라도 보냄
       try {
         await navigator.share({
           files: [file],
-          title,
+          title: text || title,
         });
         return "shared";
       } catch (err2) {
