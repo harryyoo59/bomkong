@@ -5,6 +5,9 @@ import { requireParentPage } from "@/lib/require-parent-page";
 
 export const dynamic = "force-dynamic";
 
+/** 쿠팡 파트너스 소개 링크 (지인 계정) */
+const COUPANG_PARTNERS_HOME_URL = "https://link.coupang.com/a/jn95WptSvI";
+
 const GOODS = [
   { id: "doll", name: "봄이콩이 인형", note: "캐릭터 인형" },
   { id: "tee", name: "로고 티셔츠", note: "공식 로고 부착" },
@@ -19,11 +22,16 @@ export default async function GoodsPage() {
   return (
     <SiteShell title="상품">
       <section className="panel stub-card">
-        <button type="button" className="btn btn-primary btn-wide" disabled>
+        <a
+          className="btn btn-primary btn-wide"
+          href={COUPANG_PARTNERS_HOME_URL}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+        >
           쿠팡 상품 보기
-        </button>
+        </a>
         <p className="tiny muted center-text">
-          나중에 쿠팡 매장·소개 링크로 연결할 예정이에요.
+          쿠팡 파트너스 활동을 통해 일정액의 수수료를 제공받을 수 있습니다.
         </p>
       </section>
 
