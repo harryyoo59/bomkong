@@ -46,7 +46,11 @@ async function fetchEmoticonBlob(item: EmoticonItem): Promise<Blob> {
   if (!remote) {
     throw new Error("이모티콘이 없어요. 잠시 후 다시 해 주세요.");
   }
-  const res = await fetch(remote, { cache: "force-cache" });
+  // 캐시 옛 GIF(첫 컷에 글 없음)가 남지 않게
+  const bust = remote.includes("?") ? "&" : "?";
+  const res = await fetch(`${remote}${bust}v=20261212-gif1`, {
+    cache: "no-store",
+  });
   if (!res.ok) {
     throw new Error("이모티콘을 읽지 못했어요.");
   }

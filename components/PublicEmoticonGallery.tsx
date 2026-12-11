@@ -38,7 +38,65 @@ const TABS: { id: GalleryTab; label: string }[] = [
 /** 그림 파일을 새로 바꿨을 때 옛 그림이 남지 않게 */
 function emoticonDisplayUrl(src: string): string {
   const bare = src.split("?")[0];
-  return `${bare}?v=20261201-thumb`;
+  return `${bare}?v=20261212-gif1`;
+}
+
+/**
+ * GIF 목록: 첫 컷만 멈춰 보여 글이 바로 보이게 함.
+ * (크게 보기·공유에서는 GIF가 재생되며 글이 하나씩 나옴)
+ */
+function PublicEmoticonGifThumb({ src }: { src: string }) {
+  const [poster, setPoster] = useState<string | null>(null);
+  const url = emoticonDisplayUrl(src);
+
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    void (async () => {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const bmp = await createImageBitmap(blob);
+        if (cancelled) {
+          bmp.close();
+          return;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = bmp.width;
+        canvas.height = bmp.height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          bmp.close();
+          return;
+        }
+        ctx.drawImage(bmp, 0, 0);
+        bmp.close();
+        const still = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((b) => resolve(b), "image/png"),
+        );
+        if (!still || cancelled) return;
+        objectUrl = URL.createObjectURL(still);
+        setPoster(objectUrl);
+      } catch {
+        /* 포스터 실패 시 GIF 주소로 대체 */
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [url]);
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={poster || url}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  );
 }
 
 /** 동영상 목록이 까만 네모로만 보이지 않게, 한 컷을 잡아 보여 줌 */
@@ -380,6 +438,8 @@ export function PublicEmoticonGallery({
                   >
                     {isVideosTab || (motion && !isGifEmoticon(item)) ? (
                       <PublicEmoticonVideoThumb src={src} />
+                    ) : isGifEmoticon(item) ? (
+                      <PublicEmoticonGifThumb src={src} />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
