@@ -48,7 +48,7 @@ async function fetchEmoticonBlob(item: EmoticonItem): Promise<Blob> {
   }
   // 캐시 옛 GIF(첫 컷에 글 없음)가 남지 않게
   const bust = remote.includes("?") ? "&" : "?";
-  const res = await fetch(`${remote}${bust}v=20261212-gif1`, {
+  const res = await fetch(`${remote}${bust}v=20261212-gif2`, {
     cache: "no-store",
   });
   if (!res.ok) {
