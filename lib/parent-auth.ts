@@ -1,6 +1,8 @@
 /** 부모(보호자) 로그인 — 아이 전용 계정은 없음 · 이메일·구글·전화 */
 
 export const PARENT_AUTH_CALLBACK_PATH = "/auth/callback";
+/** 구글 로그인 마무리(폰에서도 쿠키가 맞게 붙도록 브라우저에서 처리) */
+export const PARENT_AUTH_FINISH_PATH = "/auth/finish";
 export const PARENT_AUTH_CONFIRM_PATH = "/auth/confirm";
 /** 메일 링크 타고 온 뒤 새 비밀번호 정하는 화면 */
 export const PARENT_RESET_PASSWORD_PATH = "/parent-reset-password";
@@ -40,6 +42,15 @@ export function parentAuthCallbackUrl(nextPath = "/"): string {
   const origin = getSiteOrigin();
   const next = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
   const url = new URL(PARENT_AUTH_CALLBACK_PATH, origin);
+  url.searchParams.set("next", next);
+  return url.toString();
+}
+
+/** 구글 OAuth가 돌아올 주소 — 브라우저에서 로그인 마무리 */
+export function parentAuthFinishUrl(nextPath = "/"): string {
+  const origin = getSiteOrigin();
+  const next = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
+  const url = new URL(PARENT_AUTH_FINISH_PATH, origin);
   url.searchParams.set("next", next);
   return url.toString();
 }
