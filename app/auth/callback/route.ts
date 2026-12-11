@@ -4,7 +4,8 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase-public";
 import { safeNextPath } from "@/lib/parent-auth";
 
 /**
- * 구글·이메일(비밀번호 찾기 등)로 돌아온 뒤 부모 로그인 마무리.
+ * 이메일(비밀번호 찾기 등)로 돌아온 뒤 부모 로그인 마무리.
+ * 구글은 /auth/finish 에서 브라우저로 마무리합니다.
  */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;

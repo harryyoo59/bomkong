@@ -7,7 +7,7 @@ import {
   rememberParentLoginEmail,
 } from "@/lib/parent-auth-browser";
 import {
-  parentAuthCallbackUrl,
+  parentAuthFinishUrl,
   parentPasswordResetRedirectUrl,
   safeNextPath,
 } from "@/lib/parent-auth";
@@ -136,12 +136,12 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     setMessage("");
     try {
       const supabase = createParentAuthBrowserClient();
-      // 계정 고르기·이메일 다시 치기는 빼서, 구글에 이미 들어와 있으면 바로 이어지게
+      // 쿠키를 먼저 붙인 뒤 구글로 이동 (바로 보내면 폰에서 로그인이 끊길 수 있음)
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: parentAuthCallbackUrl(next),
-          skipBrowserRedirect: false,
+          redirectTo: parentAuthFinishUrl(next),
+          skipBrowserRedirect: true,
         },
       });
       if (error) {
@@ -152,6 +152,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         return;
       }
       if (data.url) {
+        await new Promise((resolve) => window.setTimeout(resolve, 120));
         window.location.assign(data.url);
         return;
       }
@@ -363,6 +364,10 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             onChange={setAgreed}
             disabled={busy}
           />
+          <p className="tiny muted" style={{ margin: "0 0 0.5rem" }}>
+            구글을 누르면 구글 화면이 열려요. 거기서 이메일·비밀번호를 넣으면
+            봄콩으로 돌아옵니다.
+          </p>
           <button
             type="button"
             className="btn-google btn-wide"
