@@ -10,8 +10,6 @@ const NAV = [
   { href: "/episodes", label: "편 목록" },
   { href: "/subscribe", label: "구독" },
   { href: "/goods", label: "상품" },
-  { href: "/characters/bomi", label: "봄이" },
-  { href: "/characters/kongi", label: "콩이" },
 ] as const;
 
 const YOUTUBE_URL = YOUTUBE_CHANNEL_BY_LANG.ko;
