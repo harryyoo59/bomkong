@@ -48,7 +48,7 @@ async function fetchEmoticonBlob(item: EmoticonItem): Promise<Blob> {
   }
   // 캐시 옛 GIF(첫 컷에 글 없음)가 남지 않게
   const bust = remote.includes("?") ? "&" : "?";
-  const res = await fetch(`${remote}${bust}v=20261212-gif2`, {
+  const res = await fetch(`${remote}${bust}v=20261212-gif3`, {
     cache: "no-store",
   });
   if (!res.ok) {
@@ -75,6 +75,49 @@ function loadImageFromBlob(blob: Blob): Promise<HTMLImageElement> {
     };
     el.src = url;
   });
+}
+
+/**
+ * GIF 첫 컷(글이 있는 장면)을 멈춘 그림으로 만듦.
+ * 카톡 등은 움직이는 중간 장면을 보여 글이 빠질 수 있음.
+ */
+async function stillPngFromGifFirstFrame(blob: Blob): Promise<Blob> {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bmp.close();
+      return blob;
+    }
+    ctx.drawImage(bmp, 0, 0);
+    bmp.close();
+    const png = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((b) => resolve(b), "image/png");
+    });
+    return png && png.size > 0 ? png : blob;
+  } catch {
+    try {
+      const img = await loadImageFromBlob(blob);
+      const width = img.naturalWidth || img.width;
+      const height = img.naturalHeight || img.height;
+      if (width < 1 || height < 1) return blob;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return blob;
+      ctx.drawImage(img, 0, 0);
+      const png = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob((b) => resolve(b), "image/png");
+      });
+      return png && png.size > 0 ? png : blob;
+    } catch {
+      return blob;
+    }
+  }
 }
 
 /**
@@ -135,8 +178,23 @@ export async function buildEmoticonShareFile(
   cached?: Blob | null,
 ): Promise<File> {
   let blob = cached && cached.size > 0 ? cached : await fetchEmoticonBlob(item);
-  // 멈춘 그림만 채팅용 크기로 줄임. 아래에 제목·이름을 그려 넣지 않음.
-  if (!isGifEmoticon(item, blob) && !(blob.type || "").toLowerCase().startsWith("video/")) {
+  // GIF는 카톡에서 글 없는 중간 장면이 잡히지 않게, 글 있는 첫 컷만 멈춘 그림으로 보냄.
+  // 앱 안 크게 보기·목록에서는 그대로 움직이며 글이 하나씩 나옴.
+  if (isGifEmoticon(item, blob)) {
+    blob = await stillPngFromGifFirstFrame(blob);
+    blob = await shrinkStillImageForChat(blob);
+    const png =
+      blob.type === "image/png"
+        ? blob
+        : new Blob([await blob.arrayBuffer()], { type: "image/png" });
+    void fileName;
+    return new File([png], "emoticon.png", {
+      type: "image/png",
+      lastModified: Date.now(),
+    });
+  }
+  if (!(blob.type || "").toLowerCase().startsWith("video/")) {
+    // 멈춘 그림만 채팅용 크기로 줄임. 아래에 제목·이름을 그려 넣지 않음.
     blob = await shrinkStillImageForChat(blob);
   }
   const { mime, ext } = mimeAndExt(item, blob);
