@@ -22,10 +22,10 @@ const NEED_PAY_MESSAGE =
 async function assertEmoticonUseAllowed(): Promise<
   { ok: true } | { ok: false; message: string }
 > {
-  const gift = await getActiveEmoticonGiftAccess();
+  const user = await getParentSession();
+  const gift = await getActiveEmoticonGiftAccess(user?.id ?? null);
   if (gift) return { ok: true };
 
-  const user = await getParentSession();
   if (!user) {
     return { ok: false, message: "부모 로그인 후 이용할 수 있어요." };
   }

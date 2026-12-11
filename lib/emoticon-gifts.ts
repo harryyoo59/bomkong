@@ -14,6 +14,7 @@ export type EmoticonGiftRow = {
   id: string;
   token: string;
   gifter_member_id: string;
+  recipient_member_id?: string | null;
   plan: EmoticonGiftPlan;
   billing_status: MemberBillingStatus;
   stripe_customer_id: string | null;
@@ -40,6 +41,10 @@ function parseGiftJson(data: unknown): EmoticonGiftRow | null {
     id,
     token,
     gifter_member_id: String(row.gifter_member_id || ""),
+    recipient_member_id:
+      typeof row.recipient_member_id === "string"
+        ? row.recipient_member_id.trim() || null
+        : null,
     plan,
     billing_status,
     stripe_customer_id:
@@ -199,22 +204,82 @@ export async function clearEmoticonGiftCookie(): Promise<void> {
   jar.delete(EMOTICON_GIFT_CLIENT_COOKIE);
 }
 
-/** 브라우저에 저장된 선물 토큰으로 이용 가능 여부 */
-export async function getActiveEmoticonGiftAccess(): Promise<EmoticonGiftRow | null> {
+export async function fetchEmoticonGiftForMember(
+  memberId: string,
+): Promise<EmoticonGiftRow | null> {
+  const want = memberId.trim();
+  if (!want) return null;
+  const data = await callMemberAdminRpc<unknown>(
+    "get_emoticon_gift_for_member",
+    { p_member_id: want },
+  );
+  return parseGiftJson(data);
+}
+
+/** 선물 토큰을 로그인 계정에 붙임 */
+export async function claimEmoticonGiftForMember(
+  token: string,
+  memberId: string,
+): Promise<EmoticonGiftRow | null> {
+  const wantToken = token.trim();
+  const wantMember = memberId.trim();
+  if (wantToken.length < 16 || !wantMember) return null;
+  const data = await callMemberAdminRpc<unknown>(
+    "claim_emoticon_gift_recipient",
+    {
+      p_token: wantToken,
+      p_member_id: wantMember,
+    },
+  );
+  return parseGiftJson(data);
+}
+
+/** 쿠키 또는 로그인 계정에 묶인 선물로 이용 가능 여부 */
+export async function getActiveEmoticonGiftAccess(
+  memberId?: string | null,
+): Promise<EmoticonGiftRow | null> {
   const jar = await cookies();
   const token =
     jar.get(EMOTICON_GIFT_COOKIE)?.value?.trim() ||
     jar.get(EMOTICON_GIFT_CLIENT_COOKIE)?.value?.trim() ||
     "";
-  if (!token) return null;
+
+  // 1) 폰 쿠키에 선물이 있으면 그걸 쓰고, 로그인이면 계정에도 붙임
+  if (token) {
+    try {
+      let gift = await fetchEmoticonGiftByToken(token);
+      if (isEmoticonGiftActive(gift) && gift) {
+        const uid = memberId?.trim() || "";
+        if (uid) {
+          try {
+            const claimed = await claimEmoticonGiftForMember(gift.token, uid);
+            if (claimed) gift = claimed;
+          } catch {
+            /* 계정 묶기 실패해도 쿠키 이용은 유지 */
+          }
+        }
+        try {
+          await setEmoticonGiftCookie(gift);
+        } catch {
+          /* Server Component 등에서 쓰기 실패할 수 있음 */
+        }
+        return gift;
+      }
+    } catch {
+      /* 쿠키 조회 실패 → 계정 조회로 이어감 */
+    }
+  }
+
+  // 2) 쿠키가 없어도 로그인 계정에 묶인 선물이 있으면 사용
+  const uid = memberId?.trim() || "";
+  if (!uid) return null;
   try {
-    const gift = await fetchEmoticonGiftByToken(token);
+    const gift = await fetchEmoticonGiftForMember(uid);
     if (!isEmoticonGiftActive(gift) || !gift) return null;
-    // 아직 살아 있으면 쿠키를 다시 붙여 로그아웃 뒤에도 남기기
     try {
       await setEmoticonGiftCookie(gift);
     } catch {
-      /* Server Component 등에서 쓰기 실패할 수 있음 */
+      /* ignore */
     }
     return gift;
   } catch {

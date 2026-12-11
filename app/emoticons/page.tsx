@@ -113,7 +113,8 @@ export default async function EmoticonsPage({ searchParams }: Props) {
 
   const parent = await getParentSession();
   const canSendFreeGift = isOperatorParentEmail(parent?.email);
-  const giftAccess = await getActiveEmoticonGiftAccess();
+  // 쿠키 + 로그인 계정에 묶인 선물 모두 확인
+  const giftAccess = await getActiveEmoticonGiftAccess(parent?.id ?? null);
   const giftNoticeOnly =
     giftParam === "expired" || giftParam === "invalid";
 

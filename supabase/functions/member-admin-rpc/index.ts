@@ -10,10 +10,12 @@ const ALLOWED = new Set([
   "apply_emoticon_billing",
   "apply_emoticon_gift_billing",
   "apply_emoticon_gift_billing_by_subscription",
+  "claim_emoticon_gift_recipient",
   "create_emoticon_gift",
   "find_member_id_by_email",
   "get_emoticon_gift_by_id",
   "get_emoticon_gift_by_token",
+  "get_emoticon_gift_for_member",
   "parent_signup_counts",
   "parent_active_counts",
 ]);
@@ -23,10 +25,12 @@ const NEEDS_SECRET_ARG = new Set([
   "apply_emoticon_billing",
   "apply_emoticon_gift_billing",
   "apply_emoticon_gift_billing_by_subscription",
+  "claim_emoticon_gift_recipient",
   "create_emoticon_gift",
   "find_member_id_by_email",
   "get_emoticon_gift_by_id",
   "get_emoticon_gift_by_token",
+  "get_emoticon_gift_for_member",
 ]);
 
 Deno.serve(async (req: Request) => {

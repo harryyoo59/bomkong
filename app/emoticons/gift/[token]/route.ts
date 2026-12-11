@@ -1,12 +1,15 @@
-import { NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 import { EMOTICON_GIFT_CLIENT_COOKIE } from "@/lib/emoticon-gift-client";
 import {
   EMOTICON_GIFT_COOKIE,
+  claimEmoticonGiftForMember,
   fetchEmoticonGiftByToken,
   isEmoticonGiftActive,
   type EmoticonGiftRow,
 } from "@/lib/emoticon-gifts";
 import { getPublicSiteOrigin } from "@/lib/parent-auth";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase-public";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,8 +46,8 @@ function attachGiftCookie(res: NextResponse, gift: EmoticonGiftRow) {
   });
 }
 
-/** 선물 링크 열기 → 로그인 없이 이용 기억 → 이모티콘 방으로 */
-export async function GET(_request: Request, ctx: Ctx) {
+/** 선물 링크 열기 → 이용 기억(+로그인 계정이면 계정에도 묶음) → 이모티콘 방 */
+export async function GET(request: NextRequest, ctx: Ctx) {
   const { token: raw } = await ctx.params;
   const token = decodeURIComponent(String(raw || "")).trim();
   const origin = getPublicSiteOrigin();
@@ -58,6 +61,28 @@ export async function GET(_request: Request, ctx: Ctx) {
     if (!isEmoticonGiftActive(gift) || !gift) {
       return NextResponse.redirect(`${origin}/emoticons?gift=expired`);
     }
+
+    // 로그인되어 있으면 이 선물을 그 계정에 붙임
+    try {
+      const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll() {
+            /* redirect 응답에 선물 쿠키만 씀 */
+          },
+        },
+      });
+      const { data } = await supabase.auth.getUser();
+      const userId = data.user?.id?.trim() || "";
+      if (userId) {
+        await claimEmoticonGiftForMember(gift.token, userId);
+      }
+    } catch (bindErr) {
+      console.error("emoticon gift bind recipient", bindErr);
+    }
+
     const res = NextResponse.redirect(`${origin}/emoticons?gift=ok`);
     attachGiftCookie(res, gift);
     return res;
