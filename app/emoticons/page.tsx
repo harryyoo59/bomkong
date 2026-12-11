@@ -124,11 +124,14 @@ export default async function EmoticonsPage({ searchParams }: Props) {
   const videoSubscribed = isMemberSubscriptionActive(member);
   const emoticonPaid = !videoSubscribed && isEmoticonOnlyPaid(member);
   const memberCanUse = isEmoticonAccessActive(member);
-  const canUseEmoticons = memberCanUse || Boolean(giftAccess);
+  const giftActive =
+    Boolean(giftAccess) && isEmoticonGiftActive(giftAccess);
+  const canUseEmoticons = memberCanUse || giftActive;
   const checkoutReady = isEmoticonCheckoutConfigured();
   const monthlyLabel = `${EMOTICON_MONTHLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
   const yearlyLabel = `${EMOTICON_YEARLY_DISPLAY_KRW.toLocaleString("ko-KR")}원`;
-  const isGiftGuest = Boolean(giftAccess) && !parent;
+  // 선물로 쓰는 중이면 로그인해도 선물 받은 사람 화면 유지 (구매 화면으로 바꾸지 않음)
+  const isGiftGuest = giftActive && !memberCanUse;
 
   // 선물 보내기 칸: 토큰으로 바로 띄우고, 있으면 기간도 맞춤 (결제 없이 보낸 경우 포함)
   let giftShare: { url: string; untilLabel: string | null } | null = null;
@@ -159,9 +162,12 @@ export default async function EmoticonsPage({ searchParams }: Props) {
           <p className="eyebrow">선물로 이용 중</p>
           <h1 className="section-title">이모티콘</h1>
           <p>
-            지인이 보내 준 선물이에요. 로그인 없이 바로 쓸 수 있어요.
+            지인이 보내 준 선물이에요.{" "}
+            {parent
+              ? "로그인해도 선물은 그대로 쓸 수 있어요."
+              : "로그인 없이 바로 쓸 수 있어요."}
           </p>
-          {giftAccess && isEmoticonGiftActive(giftAccess) ? (
+          {giftAccess ? (
             <p className="status-box status-box-info tiny" role="status">
               {formatUntilLabel(giftAccess.paid_until)
                 ? `이용은 ${formatUntilLabel(giftAccess.paid_until)}까지예요.`
