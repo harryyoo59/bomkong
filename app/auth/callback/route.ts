@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const code = url.searchParams.get("code");
   const next = safeNextPath(url.searchParams.get("next"));
+  const oauthError = url.searchParams.get("error");
 
   const redirectUrl = request.nextUrl.clone();
   redirectUrl.pathname = next;
@@ -18,6 +19,9 @@ export async function GET(request: NextRequest) {
   if (!code) {
     redirectUrl.pathname = "/parent-login";
     redirectUrl.searchParams.set("error", "login");
+    if (oauthError) {
+      redirectUrl.searchParams.set("reason", oauthError);
+    }
     return NextResponse.redirect(redirectUrl);
   }
 
