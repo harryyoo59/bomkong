@@ -76,6 +76,22 @@ export function buildEmoticonShareText(
   return title || name;
 }
 
+function loadImageFromBlob(blob: Blob): Promise<HTMLImageElement> {
+  const url = URL.createObjectURL(blob);
+  return new Promise((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(el);
+    };
+    el.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("이모티콘을 읽지 못했어요."));
+    };
+    el.src = url;
+  });
+}
+
 /**
  * 멈춘 그림을 문자·채팅용 크기로 줄임.
  * 원본이 크면 문자에서 화면을 가득 채워 「글씨가 안 보이는」 느낌이 남.
@@ -87,14 +103,8 @@ async function shrinkStillImageForChat(
   const type = (blob.type || "").toLowerCase();
   if (type === "image/gif" || type.startsWith("video/")) return blob;
 
-  const url = URL.createObjectURL(blob);
   try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("이모티콘을 읽지 못했어요."));
-      el.src = url;
-    });
+    const img = await loadImageFromBlob(blob);
     const srcW = img.naturalWidth || img.width;
     const srcH = img.naturalHeight || img.height;
     if (srcW < 1 || srcH < 1) return blob;
@@ -114,8 +124,58 @@ async function shrinkStillImageForChat(
       canvas.toBlob((b) => resolve(b), "image/png");
     });
     return png && png.size > 0 ? png : blob;
-  } finally {
-    URL.revokeObjectURL(url);
+  } catch {
+    return blob;
+  }
+}
+
+/**
+ * 카톡·문자는 그림 파일만 받고 본문 글을 버리는 경우가 많음.
+ * 그래서 제목 글을 그림 아래쪽에 같이 그려 넣음.
+ */
+async function stampCaptionOnStillImage(
+  blob: Blob,
+  caption: string,
+): Promise<Blob> {
+  const type = (blob.type || "").toLowerCase();
+  if (type === "image/gif" || type.startsWith("video/")) return blob;
+  const lines = caption
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 2);
+  if (!lines.length) return blob;
+
+  try {
+    const img = await loadImageFromBlob(blob);
+    const width = Math.max(1, img.naturalWidth || img.width);
+    const height = Math.max(1, img.naturalHeight || img.height);
+    const padX = Math.max(10, Math.round(width * 0.04));
+    const fontSize = Math.max(16, Math.min(28, Math.round(width * 0.07)));
+    const lineGap = Math.round(fontSize * 1.25);
+    const padY = Math.max(10, Math.round(fontSize * 0.55));
+    const barH = padY * 2 + lineGap * lines.length;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height + barH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return blob;
+    ctx.drawImage(img, 0, 0, width, height);
+    ctx.fillStyle = "#fffdf8";
+    ctx.fillRect(0, height, width, barH);
+    ctx.fillStyle = "#2a241c";
+    ctx.font = `600 ${fontSize}px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+    ctx.textBaseline = "top";
+    lines.forEach((line, index) => {
+      const y = height + padY + index * lineGap;
+      ctx.fillText(line, padX, y, width - padX * 2);
+    });
+    const png = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((b) => resolve(b), "image/png");
+    });
+    return png && png.size > 0 ? png : blob;
+  } catch {
+    return blob;
   }
 }
 
@@ -138,11 +198,16 @@ export async function buildEmoticonShareFile(
   item: EmoticonItem,
   fileName: string,
   cached?: Blob | null,
+  options?: { caption?: string },
 ): Promise<File> {
   let blob = cached && cached.size > 0 ? cached : await fetchEmoticonBlob(item);
-  // GIF·영상이 아닌 멈춘 그림만 채팅용 크기로 줄임
+  // GIF·영상이 아닌 멈춘 그림만 채팅용 크기로 줄이고, 글도 그림에 같이 넣음
   if (!isGifEmoticon(item, blob) && !(blob.type || "").toLowerCase().startsWith("video/")) {
     blob = await shrinkStillImageForChat(blob);
+    const caption = (options?.caption || "").trim();
+    if (caption) {
+      blob = await stampCaptionOnStillImage(blob, caption);
+    }
   }
   const { mime, ext } = mimeAndExt(item, blob);
   const body =
@@ -199,8 +264,10 @@ export async function shareEmoticonFile(
     }
   }
 
-  const file = await buildEmoticonShareFile(item, fileName, cached);
   const text = buildEmoticonShareText(item, fileName);
+  const file = await buildEmoticonShareFile(item, fileName, cached, {
+    caption: text,
+  });
   const title = (fileName || "이모티콘").trim() || "이모티콘";
 
   if (canShareFiles(file)) {
