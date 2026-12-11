@@ -703,7 +703,8 @@ export function LivingRoomHome({
 
   const leaveSite = () => {
     stopStoryVoiceNow();
-    // 핸드폰 바탕화면(홈)으로 나가기 — 흰 화면(about:blank)은 쓰지 않음
+    // 핸드폰 바탕화면(홈)으로 나가기
+    // 이전 페이지(상품 등)로 돌아가면 안 됨 → history.back 쓰지 않음
     try {
       window.close();
     } catch {
@@ -718,12 +719,7 @@ export function LivingRoomHome({
       return;
     }
 
-    // 아이폰 등: 탭을 못 닫으면 이전 화면으로 (흰 화면 대신)
-    if (window.history.length > 1) {
-      window.history.back();
-      return;
-    }
-
+    // 아이폰·기타: 탭 닫기만 다시 시도 (사이트 안 다른 칸으로 이동 금지)
     try {
       window.open("", "_self");
       window.close();
