@@ -312,6 +312,10 @@ export function LivingRoomHome({
   const beatCount = LIVING_ROOM_BEATS.length;
   const speakTokenRef = useRef(0);
   const storyAudioRef = useRef<HTMLAudioElement | null>(null);
+  /** 재생 중 여부 · 버튼 연타 때 상태보다 먼저 맞춤 */
+  const playingRef = useRef(false);
+  /** 재생/일시정지 버튼 연타 막기 */
+  const playToggleLockRef = useRef(false);
   const doorKnockFormRef = useRef<HTMLFormElement>(null);
   const doorKnockRef = useRef<{ count: number; lastAt: number }>({
     count: 0,
@@ -341,6 +345,7 @@ export function LivingRoomHome({
     const apply = () => {
       setReduceMotion(mq.matches);
       if (mq.matches) {
+        playingRef.current = false;
         setPlaying(false);
         roomVideoRef.current?.pause();
       }
@@ -518,7 +523,9 @@ export function LivingRoomHome({
   // 버튼 누른 직후(사용자 제스처)에서 재생해야 폰에서 소리가 남
   const playStoryFrom = useCallback(
     (startIndex: number) => {
-      const token = ++speakTokenRef.current;
+      // 이전 말·겹친 재생을 먼저 끊고, 그 번호로만 이어서 말함
+      stopStoryVoiceNow();
+      const token = speakTokenRef.current;
       const playOne = (index: number) => {
         if (speakTokenRef.current !== token) return;
         const nextBeat = LIVING_ROOM_BEATS[index] ?? LIVING_ROOM_BEATS[0];
@@ -535,6 +542,7 @@ export function LivingRoomHome({
             setTimeout(advance, 700);
             return;
           }
+          window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(nextBeat.speak);
           utter.lang = "ko-KR";
           // 최후 수단: 봄이=높고 밝고 맑은 6살 · 콩이=조금 더 낮은 동생
@@ -556,6 +564,13 @@ export function LivingRoomHome({
           prev.onended = null;
           prev.onerror = null;
           prev.pause();
+          prev.removeAttribute("src");
+          try {
+            prev.load();
+          } catch {
+            /* ignore */
+          }
+          storyAudioRef.current = null;
         }
 
         const audio = new Audio(nextBeat.audioSrc);
@@ -571,7 +586,7 @@ export function LivingRoomHome({
 
       playOne(startIndex);
     },
-    [beatCount],
+    [beatCount, stopStoryVoiceNow],
   );
 
   useEffect(() => {
@@ -640,6 +655,13 @@ export function LivingRoomHome({
   };
 
   const togglePlay = () => {
+    // 연타하면 재생이 두 번 시작되어 말이 겹침 → 잠깐 막음
+    if (playToggleLockRef.current) return;
+    playToggleLockRef.current = true;
+    window.setTimeout(() => {
+      playToggleLockRef.current = false;
+    }, 400);
+
     const v = roomVideoRef.current;
     if (reduceMotion) {
       setReduceMotion(false);
@@ -647,15 +669,20 @@ export function LivingRoomHome({
         v.muted = true;
         v.defaultMuted = true;
         v.volume = 0;
-        void v.play().catch(() => setPlaying(false));
+        void v.play().catch(() => {
+          playingRef.current = false;
+          setPlaying(false);
+        });
       }
+      playingRef.current = true;
       setPlaying(true);
       // 재생 버튼 누른 직후라서 폰에서도 아이 목소리가 바로 남
       playStoryFrom(0);
       return;
     }
-    if (playing) {
+    if (playingRef.current) {
       if (v) v.pause();
+      playingRef.current = false;
       setPlaying(false);
       stopStoryVoiceNow();
       return;
@@ -664,8 +691,12 @@ export function LivingRoomHome({
       v.muted = true;
       v.defaultMuted = true;
       v.volume = 0;
-      void v.play().catch(() => setPlaying(false));
+      void v.play().catch(() => {
+        playingRef.current = false;
+        setPlaying(false);
+      });
     }
+    playingRef.current = true;
     setPlaying(true);
     playStoryFrom(0);
   };
