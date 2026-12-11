@@ -19,6 +19,7 @@ import {
 } from "@/lib/emoticon-sort";
 import {
   emoticonShelfLabel,
+  isGifEmoticon,
   isMotionEmoticon,
   type EmoticonItem,
   type EmoticonShelf,
@@ -377,7 +378,7 @@ export function PublicEmoticonGallery({
                     aria-controls={dialogId}
                     aria-label={`${nameLabel}${listTitle ? ` ${listTitle}` : ""} 크게 보기`}
                   >
-                    {motion || isVideosTab ? (
+                    {isVideosTab || (motion && !isGifEmoticon(item)) ? (
                       <PublicEmoticonVideoThumb src={src} />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -485,7 +486,7 @@ export function PublicEmoticonGallery({
               </p>
             ) : null}
             {previewSrc ? (
-              isMotionEmoticon(preview) ? (
+              isMotionEmoticon(preview) && !isGifEmoticon(preview) ? (
                 <video
                   src={previewSrc}
                   controls
