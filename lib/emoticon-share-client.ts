@@ -64,18 +64,6 @@ async function fetchEmoticonBlob(item: EmoticonItem): Promise<Blob> {
   return blob;
 }
 
-/** 문자·카톡에 넣을 짧은 글 (제목·이름) */
-export function buildEmoticonShareText(
-  item: EmoticonItem,
-  fileName?: string,
-): string {
-  const title = (item.title || "").split(/\r?\n/)[0]?.trim() || "";
-  const name =
-    (fileName || item.name || "").trim() || "봄이콩이 이모티콘";
-  if (title && title !== name) return `${title}\n${name}`;
-  return title || name;
-}
-
 function loadImageFromBlob(blob: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(blob);
   return new Promise((resolve, reject) => {
@@ -129,56 +117,6 @@ async function shrinkStillImageForChat(
   }
 }
 
-/**
- * 카톡·문자는 그림 파일만 받고 본문 글을 버리는 경우가 많음.
- * 그래서 제목 글을 그림 아래쪽에 같이 그려 넣음.
- */
-async function stampCaptionOnStillImage(
-  blob: Blob,
-  caption: string,
-): Promise<Blob> {
-  const type = (blob.type || "").toLowerCase();
-  if (type === "image/gif" || type.startsWith("video/")) return blob;
-  const lines = caption
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .slice(0, 2);
-  if (!lines.length) return blob;
-
-  try {
-    const img = await loadImageFromBlob(blob);
-    const width = Math.max(1, img.naturalWidth || img.width);
-    const height = Math.max(1, img.naturalHeight || img.height);
-    const padX = Math.max(10, Math.round(width * 0.04));
-    const fontSize = Math.max(16, Math.min(28, Math.round(width * 0.07)));
-    const lineGap = Math.round(fontSize * 1.25);
-    const padY = Math.max(10, Math.round(fontSize * 0.55));
-    const barH = padY * 2 + lineGap * lines.length;
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height + barH;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return blob;
-    ctx.drawImage(img, 0, 0, width, height);
-    ctx.fillStyle = "#fffdf8";
-    ctx.fillRect(0, height, width, barH);
-    ctx.fillStyle = "#2a241c";
-    ctx.font = `600 ${fontSize}px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
-    ctx.textBaseline = "top";
-    lines.forEach((line, index) => {
-      const y = height + padY + index * lineGap;
-      ctx.fillText(line, padX, y, width - padX * 2);
-    });
-    const png = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob((b) => resolve(b), "image/png");
-    });
-    return png && png.size > 0 ? png : blob;
-  } catch {
-    return blob;
-  }
-}
-
 function downloadFile(file: File): void {
   const url = URL.createObjectURL(file);
   try {
@@ -198,21 +136,17 @@ export async function buildEmoticonShareFile(
   item: EmoticonItem,
   fileName: string,
   cached?: Blob | null,
-  options?: { caption?: string },
 ): Promise<File> {
   let blob = cached && cached.size > 0 ? cached : await fetchEmoticonBlob(item);
-  // GIF·영상이 아닌 멈춘 그림만 채팅용 크기로 줄이고, 글도 그림에 같이 넣음
+  // GIF·영상이 아닌 멈춘 그림만 채팅용 크기로 줄임 (그림 아래 글 도장은 하지 않음)
   if (!isGifEmoticon(item, blob) && !(blob.type || "").toLowerCase().startsWith("video/")) {
     blob = await shrinkStillImageForChat(blob);
-    const caption = (options?.caption || "").trim();
-    if (caption) {
-      blob = await stampCaptionOnStillImage(blob, caption);
-    }
   }
   const { mime, ext } = mimeAndExt(item, blob);
   const body =
     blob.type === mime ? blob : new Blob([await blob.arrayBuffer()], { type: mime });
-  const name = `${safeBaseName(fileName)}.${ext}`;
+  // 내부 관리 이름(봄03 등)은 파일명에 쓰지 않음 — 카톡에 그대로 보일 수 있음
+  const name = `emoticon.${ext}`;
   return new File([body], name, { type: mime, lastModified: Date.now() });
 }
 
@@ -264,36 +198,18 @@ export async function shareEmoticonFile(
     }
   }
 
-  const text = buildEmoticonShareText(item, fileName);
-  const file = await buildEmoticonShareFile(item, fileName, cached, {
-    caption: text,
-  });
-  const title = (fileName || "이모티콘").trim() || "이모티콘";
+  const file = await buildEmoticonShareFile(item, fileName, cached);
 
   if (canShareFiles(file)) {
     try {
-      // 글(text)을 꼭 넣음 — 문자 앱이 파일만 받으면 본문 글이 비어 보임
+      // 그림만 보냄. 제목·내부 이름을 같이 넣으면 카톡에 「화이팅!!! / 봄03」처럼 덧붙여짐
       await navigator.share({
         files: [file],
-        title,
-        text,
       });
       return "shared";
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return "cancelled";
-      }
-      // 일부 기기는 파일+글을 같이 거부함 → 파일이라도 보냄
-      try {
-        await navigator.share({
-          files: [file],
-          title,
-        });
-        return "shared";
-      } catch (err2) {
-        if (err2 instanceof DOMException && err2.name === "AbortError") {
-          return "cancelled";
-        }
       }
       // share 실패 → 아래로 다운로드
     }
