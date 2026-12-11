@@ -4,9 +4,32 @@ import { useEffect, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase-public";
 
+/** 구글 다시 로그인할 때 이메일 다시 치기 줄이려고 기억 */
+const LAST_PARENT_LOGIN_EMAIL_KEY = "bomkong_last_parent_login_email";
+
 /** 부모 로그인 전용. 사진·로고 올리기용 공용 클라와 따로 둠. */
 export function createParentAuthBrowserClient() {
   return createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+export function readLastParentLoginEmail(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(LAST_PARENT_LOGIN_EMAIL_KEY)?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
+export function rememberParentLoginEmail(email: string | null | undefined) {
+  if (typeof window === "undefined") return;
+  const next = email?.trim() || "";
+  if (!next) return;
+  try {
+    window.localStorage.setItem(LAST_PARENT_LOGIN_EMAIL_KEY, next);
+  } catch {
+    /* ignore */
+  }
 }
 
 /** 부모 로그인 여부 (영상보기 44번부터 등). ready 전에는 아직 모름. */
