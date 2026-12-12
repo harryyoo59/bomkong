@@ -515,7 +515,7 @@ export function WatchVideoRoom() {
               onChange={(e) => onLangChange(e.target.value as WatchLang)}
             >
               <option value="ko">한국어 (ko)</option>
-              <option value="en">상품 안내 (en)</option>
+              <option value="en">상품 안내</option>
             </select>
           </label>
         </div>
@@ -701,7 +701,7 @@ export function WatchVideoRoom() {
                                 }
                               >
                                 <option value="ko">한국어 (ko)</option>
-                                <option value="en">상품 안내 (en)</option>
+                                <option value="en">상품 안내</option>
                               </select>
                             </label>
                           </div>
