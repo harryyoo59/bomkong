@@ -14,9 +14,11 @@ import {
   resolveYoutubeWatchUrl,
   sortWatchItemsForPlay,
   sortWatchItemsNumberDesc,
+  suggestNextEpisodeNumberForLang,
   suggestNextWatchSlot,
   suggestWatchSlotAfterAdd,
   syncWatchMediaWithServer,
+  watchLangLabel,
   watchSlotLabel,
   writeWatchMediaStore,
   WATCH_SUBSCRIBE_GUIDE_AFTER_EPISODE,
@@ -261,7 +263,7 @@ export function WatchVideoRoom() {
     }
     if (findWatchSlot(items, num, lang)) {
       setMessage(
-        `이미 ${num}-${lang} 자리가 있어요. 번호를 바꾸거나 다른 언어를 골라 주세요.`,
+        `이미 ${num}번 ${watchLangLabel(lang)} 자리가 있어요. 번호를 바꾸거나 다른 종류를 골라 주세요.`,
       );
       return;
     }
@@ -283,7 +285,7 @@ export function WatchVideoRoom() {
       `「${item.title}」(${slot})을(를) 영상보기 방에 넣었어요. 유튜브 주소를 넣으면 옆에 화면이 나와요.`,
     );
     setTitle("");
-    // 한국어 넣었으면 같은 번호 영어가 다음 · 영어까지 넣었으면 다음 번호 한국어
+    // 한국어 넣었으면 같은 번호 상품 안내가 다음 · 상품 안내까지 넣었으면 다음 번호 한국어
     const nextSlot = suggestWatchSlotAfterAdd(next, item);
     setEpisodeNumberText(String(nextSlot.episodeNumber));
     setLang(nextSlot.lang);
@@ -292,7 +294,7 @@ export function WatchVideoRoom() {
 
   function onLangChange(nextLang: WatchLang) {
     setLang(nextLang);
-    // 언어를 바꾸면: 짝이 비어 있는 편 번호를 우선 맞춤
+    // 상품 안내로 바꾸면: 한국어만 있는 같은 번호를 우선 맞춤
     const numbers = [
       ...new Set(items.map((it) => it.episodeNumber)),
     ].sort((a, b) => a - b);
@@ -310,10 +312,8 @@ export function WatchVideoRoom() {
         return;
       }
     }
-    const slot = suggestNextWatchSlot(items);
-    if (slot.lang === nextLang) {
-      setEpisodeNumberText(String(slot.episodeNumber));
-    }
+    // 짝이 없으면 이 종류로 비어 있는 번호(또는 새 번호)
+    setEpisodeNumberText(String(suggestNextEpisodeNumberForLang(items, nextLang)));
   }
 
   function onSaveSlot(id: string, nextNumberText: string, nextLang: WatchLang) {
@@ -327,7 +327,7 @@ export function WatchVideoRoom() {
     const clash = findWatchSlot(items, num, nextLang);
     if (clash && clash.id !== id) {
       setMessage(
-        `이미 ${num}-${nextLang} 자리가 있어요. 다른 번호·언어로 바꿔 주세요.`,
+        `이미 ${num}번 ${watchLangLabel(nextLang)} 자리가 있어요. 다른 번호·종류로 바꿔 주세요.`,
       );
       return;
     }
@@ -343,7 +343,7 @@ export function WatchVideoRoom() {
       ),
     );
     setMessage(
-      `「${target.title}」 자리를 ${num}-${nextLang}(으)로 바꿨어요.`,
+      `「${target.title}」 자리를 ${num}번 ${watchLangLabel(nextLang)}(으)로 바꿨어요.`,
     );
   }
 
@@ -522,11 +522,11 @@ export function WatchVideoRoom() {
         <p className="tiny muted">
           지금 넣을 자리 ·{" "}
           {episodeNumberText.trim()
-            ? `${episodeNumberText.trim()}-${lang}`
-            : `(번호 입력)-${lang}`}
+            ? `${episodeNumberText.trim()}번 ${watchLangLabel(lang)}`
+            : `(번호 입력) · ${watchLangLabel(lang)}`}
           {lang === "en"
-            ? " (같은 편 한국어와 짝)"
-            : " (기본은 마지막 다음 번호 · 한국어)"}
+            ? " (같은 편 한국어 다음 상품 안내)"
+            : " (한국어 넣으면 같은 번호 상품 안내가 이어서 나와요)"}
         </p>
 
         <p className="tiny muted">
