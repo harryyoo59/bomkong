@@ -186,25 +186,47 @@ export function suggestNextEpisodeNumberForLang(
 
 /**
  * 다음에 넣을 자리 추천.
- * 마지막 편 번호 다음 + 한국어 (영어 짝 채우기로 0-en에 멈추지 않음).
- * 영어가 필요하면 사장님이 언어만 바꾸면 됨.
+ * 1) 한국어만 있고 상품 안내(en)가 비어 있는 같은 번호가 있으면 그 상품 안내
+ * 2) 없으면 마지막 다음 번호 · 한국어
  */
 export function suggestNextWatchSlot(items: WatchItem[]): {
   episodeNumber: number;
   lang: WatchLang;
 } {
   const ordered = sortWatchItemsForPlay(items);
+  const numbers = [
+    ...new Set(
+      ordered
+        .filter((it) => !isWatchSubscribeGuide(it))
+        .map((it) => it.episodeNumber),
+    ),
+  ].sort((a, b) => a - b);
+  for (const n of numbers) {
+    if (findWatchSlot(ordered, n, "ko") && !findWatchSlot(ordered, n, "en")) {
+      return { episodeNumber: n, lang: "en" };
+    }
+  }
   return {
     episodeNumber: suggestNextEpisodeNumber(ordered),
     lang: "ko",
   };
 }
 
-/** 방금 넣은 뒤에도 항상 「마지막 다음 번호 · 한국어」 */
+/**
+ * 방금 넣은 뒤 다음 자리.
+ * 한국어를 넣었고 같은 번호 상품 안내가 비면 → 같은 번호 · 상품 안내
+ * 상품 안내까지 넣었으면 → 다음 번호 · 한국어 (또는 다른 빈 상품 안내 짝)
+ */
 export function suggestWatchSlotAfterAdd(
   items: WatchItem[],
-  _justAdded: Pick<WatchItem, "episodeNumber" | "lang">,
+  justAdded: Pick<WatchItem, "episodeNumber" | "lang">,
 ): { episodeNumber: number; lang: WatchLang } {
+  if (
+    justAdded.lang === "ko" &&
+    !findWatchSlot(items, justAdded.episodeNumber, "en")
+  ) {
+    return { episodeNumber: justAdded.episodeNumber, lang: "en" };
+  }
   return suggestNextWatchSlot(items);
 }
 
