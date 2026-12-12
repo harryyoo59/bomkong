@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { GoodsBuyPanel } from "@/components/GoodsBuyPanel";
+import { MagneticLetterGoodsPanel } from "@/components/MagneticLetterGoodsPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +55,8 @@ export default async function GoodsPage() {
           </li>
         ))}
       </ul>
+
+      <MagneticLetterGoodsPanel />
 
       <Link className="btn btn-soft btn-wide" href="/">
         거실로 돌아가기
