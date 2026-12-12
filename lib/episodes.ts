@@ -44,8 +44,9 @@ function findNextKorean(afterNumber: number): QueueItem | null {
   return { episodeId: next.id, track: "ko" };
 }
 
+/** 화면용 이름. 재생 키(ko/en)는 그대로. en → 상품 안내 */
 export function trackLabel(track: PlayTrack): string {
-  return track === "ko" ? "한국어" : "영어";
+  return track === "ko" ? "한국어" : "상품 안내";
 }
 
 export function learnWord(episode: Episode, track: PlayTrack): string {
@@ -64,7 +65,7 @@ export function describeQueueItem(item: QueueItem): string {
   if (!ep) return trackLabel(item.track);
 
   if (item.track === "en") {
-    return `같은 편 영어 · ${ep.number}편`;
+    return `같은 편 상품 안내 · ${ep.number}편`;
   }
   return `다음 한국어 · ${ep.number}편 「${ep.titleKo}」`;
 }
@@ -73,6 +74,6 @@ export function shortQueueLabel(item: QueueItem): string {
   const ep = getEpisodeById(item.episodeId);
   if (!ep) return trackLabel(item.track);
   return item.track === "en"
-    ? `${ep.number}편 영어`
+    ? `${ep.number}편 상품 안내`
     : `${ep.number}편 한국어`;
 }

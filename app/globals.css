@@ -813,10 +813,11 @@ span.btn.is-disabled,
   text-align: center;
   padding: 12px 10px;
   border-radius: 14px;
-  background: white;
-  border: 1px solid var(--line);
+  /* 흰 바탕에 흰 버튼 금지 — 연한 채움 + 보이는 테두리 */
+  background: var(--btn-soft-bg);
+  border: 1.5px solid var(--btn-soft-border);
   font-weight: 800;
-  color: var(--muted);
+  color: var(--btn-soft-ink);
 }
 
 .lang-pill-on {

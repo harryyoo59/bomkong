@@ -9,6 +9,7 @@ import {
   isWatchSubscribeGuide,
   openYoutubePlayQueue,
   syncWatchMediaWithServer,
+  watchLangLabel,
   watchSlotLabel,
   type WatchItem,
 } from "@/lib/watch-media";
@@ -117,9 +118,7 @@ export function WatchLobbyList() {
                         ? "로그인"
                         : isGuide
                           ? "고정"
-                          : item.lang === "en"
-                            ? "영어"
-                            : "한국어"}
+                          : watchLangLabel(item.lang)}
                     </span>
                   )}
                 </div>

@@ -2,6 +2,11 @@
 
 export type WatchLang = "ko" | "en";
 
+/** 화면용 이름. 저장 값(ko/en)은 그대로 두고 글자만 바꿈. */
+export function watchLangLabel(lang: WatchLang): string {
+  return lang === "en" ? "상품 안내" : "한국어";
+}
+
 export type WatchItem = {
   id: string;
   /** 파일 이름 (관리용 미리보기 · 자리만) */
@@ -14,7 +19,7 @@ export type WatchItem = {
   addedAt: string;
   /** 편 번호 (0, 1, 2…) — 나중에 넣은 편이 큰 번호 */
   episodeNumber: number;
-  /** 같은 편의 한국어(ko) / 영어(en) */
+  /** 같은 편의 한국어(ko) / 영어(en) — en은 화면에서 「상품 안내」 */
   lang: WatchLang;
   /** 관리용 미리보기 인터넷 보관 경로 */
   previewStoragePath?: string;
