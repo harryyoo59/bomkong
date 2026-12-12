@@ -525,8 +525,8 @@ export function WatchVideoRoom() {
             ? `${episodeNumberText.trim()}번 ${watchLangLabel(lang)}`
             : `(번호 입력) · ${watchLangLabel(lang)}`}
           {lang === "en"
-            ? " (같은 편 한국어 다음 상품 안내)"
-            : " (한국어 넣으면 같은 번호 상품 안내가 이어서 나와요)"}
+            ? " (같은 편 한국어 다음 · 직접 고른 상품 안내)"
+            : " (한국어를 넣은 뒤에만 같은 번호 상품 안내가 이어서 나와요)"}
         </p>
 
         <p className="tiny muted">
