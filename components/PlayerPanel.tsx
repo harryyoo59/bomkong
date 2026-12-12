@@ -86,7 +86,7 @@ export function PlayerPanel({
             }
             aria-current={track === "ko" ? "true" : undefined}
           >
-            한국어
+            {trackLabel("ko")}
           </Link>
         ) : null}
         {episode.hasEn ? (
@@ -97,7 +97,7 @@ export function PlayerPanel({
             }
             aria-current={track === "en" ? "true" : undefined}
           >
-            영어
+            {trackLabel("en")}
           </Link>
         ) : null}
       </div>

@@ -47,7 +47,7 @@ const CHANNEL_ROWS = [
   },
   {
     id: "en" as const,
-    label: "유튜브 영어 채널",
+    label: "유튜브 상품 안내 채널",
     url: YOUTUBE_CHANNEL_BY_LANG.en,
     displayUrl: "https://www.youtube.com/@bomkong-En",
   },
@@ -515,7 +515,7 @@ export function WatchVideoRoom() {
               onChange={(e) => onLangChange(e.target.value as WatchLang)}
             >
               <option value="ko">한국어 (ko)</option>
-              <option value="en">영어 (en)</option>
+              <option value="en">상품 안내 (en)</option>
             </select>
           </label>
         </div>
@@ -545,7 +545,7 @@ export function WatchVideoRoom() {
         <h2 className="section-title">거실에 보이는 영상</h2>
         <p className="muted tiny">
           인터넷에 저장해요. 다른 사람도 같은 목록을 봐요. 아래는 번호 큰 것이
-          위, 0번은 맨 아래예요. 같은 번호는 한국어 → 영어 순이에요.
+          위, 0번은 맨 아래예요. 같은 번호는 한국어 → 상품 안내 순이에요.
         </p>
         {adminList.length === 0 ? (
           <AdminEmptyText roomKey="watch" />
@@ -701,7 +701,7 @@ export function WatchVideoRoom() {
                                 }
                               >
                                 <option value="ko">한국어 (ko)</option>
-                                <option value="en">영어 (en)</option>
+                                <option value="en">상품 안내 (en)</option>
                               </select>
                             </label>
                           </div>

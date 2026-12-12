@@ -28,7 +28,9 @@ export function EpisodeList({ episodes }: { episodes: Episode[] }) {
                 <span className={ep.hasKo ? "pair-chip pair-ok" : "pair-chip"}>
                   한국어 {ep.hasKo ? "있음" : "없음"}
                 </span>
-                <span className="pair-chip pair-ok">영어 · {ep.titleEn}</span>
+                <span className="pair-chip pair-ok">
+                  상품 안내 · {ep.titleEn}
+                </span>
               </div>
             ) : null}
           </div>
@@ -44,7 +46,7 @@ export function EpisodeList({ episodes }: { episodes: Episode[] }) {
             ) : null}
             {ep.hasEn ? (
               <Link className="btn btn-soft" href={`/watch/${ep.id}?lang=en`}>
-                영어 보기
+                상품 안내 보기
               </Link>
             ) : null}
           </div>
