@@ -1,7 +1,7 @@
-/** 부모(보호자) 로그인 — 아이 전용 계정은 없음 · 이메일·구글·전화 */
+/** 부모(보호자) 로그인 — 아이 전용 계정은 없음 · 이메일·카카오·구글·전화 */
 
 export const PARENT_AUTH_CALLBACK_PATH = "/auth/callback";
-/** 구글 로그인 마무리(폰에서도 쿠키가 맞게 붙도록 브라우저에서 처리) */
+/** 카카오·구글 로그인 마무리(폰에서도 쿠키가 맞게 붙도록 브라우저에서 처리) */
 export const PARENT_AUTH_FINISH_PATH = "/auth/finish";
 export const PARENT_AUTH_CONFIRM_PATH = "/auth/confirm";
 /** 메일 링크 타고 온 뒤 새 비밀번호 정하는 화면 */
@@ -46,9 +46,9 @@ export function parentAuthCallbackUrl(nextPath = "/"): string {
   return url.toString();
 }
 
-/** 구글 OAuth가 돌아올 주소 — 브라우저에서 로그인 마무리 */
+/** 카카오·구글 OAuth가 돌아올 주소 — 브라우저에서 로그인 마무리 */
 export function parentAuthFinishUrl(nextPath = "/"): string {
-  // 미리보기·다른 주소로 돌아가면 구글 로그인이 막히므로 공개 주소만 씀
+  // 미리보기·다른 주소로 돌아가면 OAuth 로그인이 막히므로 공개 주소만 씀
   const origin = getPublicSiteOrigin();
   const next = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
   const url = new URL(PARENT_AUTH_FINISH_PATH, origin);

@@ -30,9 +30,9 @@ type EmailMode = "login" | "signup" | "forgot";
 type PhoneStep = "phone" | "code";
 
 /**
- * 첫 화면: 구글(바로 열림) / 전화 / 이메일
+ * 첫 화면: 카카오·구글(바로 열림) / 전화 / 이메일
  * 전화·이메일은 고른 뒤 다음 단계로 진행
- * 신규 가입·구글·전화는 이용약관·개인정보 동의 체크 필수
+ * 신규 가입·카카오·구글·전화는 이용약관·개인정보 동의 체크 필수
  */
 export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const router = useRouter();
@@ -49,10 +49,11 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const [smsCode, setSmsCode] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState<"kakao" | "google" | null>(null);
   const [inAppBrowser, setInAppBrowser] = useState(false);
   const [message, setMessage] = useState(
     initialError === "login"
-      ? "구글 로그인이 끝까지 안 됐어요. 위 동의에 체크한 뒤 「구글로 로그인하기」를 다시 눌러 주세요."
+      ? "로그인이 끝까지 안 됐어요. 위 동의에 체크한 뒤 카카오 또는 구글로 다시 눌러 주세요."
       : "",
   );
 
@@ -86,7 +87,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       text.includes("unsupported provider") ||
       text.includes("missing oauth secret")
     ) {
-      return "구글 로그인이 아직 준비 중이에요. 사장님께 말씀해 주세요.";
+      return "카카오·구글 로그인이 아직 준비 중이에요. 사장님께 말씀해 주세요.";
     }
     if (
       text.includes("phone_provider") ||
@@ -136,16 +137,57 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
     return false;
   }
 
+  async function startKakaoLogin() {
+    if (busy || oauthBusy) return;
+    if (!requireConsent()) return;
+    setBusy(true);
+    setOauthBusy("kakao");
+    setMessage("");
+    try {
+      const supabase = createParentAuthBrowserClient();
+      // 구글과 같음 — 돌아올 주소는 /auth/finish (공개 사이트)
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "kakao",
+        options: {
+          redirectTo: parentAuthFinishUrl(next),
+          skipBrowserRedirect: true,
+        },
+      });
+      if (error) {
+        setMessage(
+          friendlyAuthError(error.message) ||
+            "카카오 로그인을 시작하지 못했어요.",
+        );
+        setBusy(false);
+        setOauthBusy(null);
+        return;
+      }
+      if (data.url) {
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+        window.location.assign(data.url);
+        return;
+      }
+      setMessage("카카오 창을 열지 못했어요. 다시 해 주세요.");
+      setBusy(false);
+      setOauthBusy(null);
+    } catch {
+      setMessage("카카오 창을 열지 못했어요. 다시 해 주세요.");
+      setBusy(false);
+      setOauthBusy(null);
+    }
+  }
+
   async function startGoogleLogin() {
-    if (busy) return;
+    if (busy || oauthBusy) return;
     if (!requireConsent()) return;
     if (inAppBrowser) {
       setMessage(
-        "카톡·인스타 앱 안에서는 구글 로그인이 막혀요. Safari나 Chrome으로 연 뒤 다시 눌러 주세요.",
+        "카톡·인스타 앱 안에서는 구글 로그인이 막혀요. Safari나 Chrome으로 연 뒤 다시 눌러 주세요. 카카오 로그인을 써 보셔도 돼요.",
       );
       return;
     }
     setBusy(true);
+    setOauthBusy("google");
     setMessage("");
     try {
       const supabase = createParentAuthBrowserClient();
@@ -166,6 +208,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
           friendlyAuthError(error.message) || "구글 로그인을 시작하지 못했어요.",
         );
         setBusy(false);
+        setOauthBusy(null);
         return;
       }
       if (data.url) {
@@ -176,9 +219,11 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       }
       setMessage("구글 창을 열지 못했어요. 다시 해 주세요.");
       setBusy(false);
+      setOauthBusy(null);
     } catch {
       setMessage("구글 창을 열지 못했어요. 다시 해 주세요.");
       setBusy(false);
+      setOauthBusy(null);
     }
   }
 
@@ -383,8 +428,8 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
             disabled={busy}
           />
           <p className="tiny muted" style={{ margin: "0 0 0.5rem" }}>
-            구글을 누르면 구글 화면이 열려요. 거기서 이메일·비밀번호를 넣으면
-            봄콩으로 돌아옵니다.
+            카카오·구글을 누르면 그 화면이 열려요. 로그인이 끝나면 봄콩으로
+            돌아옵니다. 한국에서는 카카오가 가장 편해요.
           </p>
           {inAppBrowser ? (
             <p
@@ -400,10 +445,28 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               }}
             >
               카톡·인스타 같은 <strong>앱 안</strong>에서 열면 구글 로그인이
-              자주 막혀요. 오른쪽 위 ··· 또는 공유에서{" "}
+              자주 막혀요. 카카오 로그인을 쓰시거나, 오른쪽 위 ··· 에서{" "}
               <strong>Safari·Chrome으로 열기</strong> 한 뒤 다시 눌러 주세요.
             </p>
           ) : null}
+          <button
+            type="button"
+            className="btn-kakao btn-wide"
+            disabled={busy}
+            onClick={() => void startKakaoLogin()}
+          >
+            <span className="btn-kakao-logo" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" focusable="false">
+                <path
+                  fill="#191919"
+                  d="M12 3C6.48 3 2 6.58 2 11c0 2.84 1.86 5.33 4.66 6.74-.15.55-.96 3.5-1 3.66 0 0-.02.17.09.24.11.07.24.01.24.01.32-.04 3.68-2.42 4.25-2.82.57.08 1.16.12 1.76.12 5.52 0 10-3.58 10-8S17.52 3 12 3z"
+                />
+              </svg>
+            </span>
+            <span className="btn-kakao-label">
+              {oauthBusy === "kakao" ? "카카오 여는 중…" : "카카오로 로그인하기"}
+            </span>
+          </button>
           <button
             type="button"
             className="btn-google btn-wide"
@@ -431,7 +494,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               </svg>
             </span>
             <span className="btn-google-label">
-              {busy ? "구글 여는 중…" : "구글로 로그인하기"}
+              {oauthBusy === "google" ? "구글 여는 중…" : "구글로 로그인하기"}
             </span>
           </button>
           <button
