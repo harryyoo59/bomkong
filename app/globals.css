@@ -2907,9 +2907,9 @@ label.form-row textarea {
 }
 
 .menu-mini-coupang {
-  background: #fff;
-  color: #1a1a1a;
-  border-color: #222;
+  background: #e94b22;
+  color: #fff;
+  border-color: #c93b17;
 }
 
 .menu-tile-cluster {
@@ -3118,9 +3118,9 @@ label.form-row textarea {
 }
 
 .menu-mini.menu-mini-coupang {
-  background: #fff;
-  color: #1a1a1a;
-  border: 2px solid #222;
+  background: #e94b22;
+  color: #fff;
+  border: 2px solid #c93b17;
 }
 
 .menu-mini-label {
