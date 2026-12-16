@@ -4,7 +4,7 @@ import { shopsRoomAccess } from "@/lib/shops-room-access";
 
 export const dynamic = "force-dynamic";
 
-/** 애드픽은 가게마다 주소가 따로. 지마켓·11번가는 사장님 구매 주소 */
+/** 지마켓·11번가는 사장님 구매 주소. 단추 이름에는 중간 업체 이름을 적지 않음 */
 const OTHER_SHOPS: {
   label: string;
   href?: string;
@@ -23,12 +23,12 @@ const OTHER_SHOPS: {
   { label: "지그재그", href: "https://www.zigzag.kr", tone: "btn-mall-zigzag" },
   { label: "오늘의집 큐레이터", href: "https://ohou.se", tone: "btn-mall-ohouse" },
   {
-    label: "애드픽 지마켓",
+    label: "지마켓",
     href: "https://bitl.bz/Z7xjS2",
     tone: "btn-mall-adpick",
   },
   {
-    label: "애드픽 11번가",
+    label: "11번가",
     href: "https://bitl.bz/64Rda9",
     tone: "btn-mall-adpick",
   },
@@ -90,8 +90,8 @@ export default async function ShopsPage() {
           ))}
         </ul>
         <p className="tiny muted center-text">
-          애드픽 지마켓과 애드픽 11번가로 들어가면, 그 가게에서 팔린 상품의 일정
-          금액을 받을 수 있어요. 다른 가게는 아직 가게 첫 화면으로 들어가요.
+          지마켓과 11번가로 들어가면, 그 가게에서 팔린 상품의 일정 금액을 받을 수
+          있어요. 다른 가게는 아직 가게 첫 화면으로 들어가요.
         </p>
       </section>
       <Link className="btn btn-soft btn-wide" href="/">
