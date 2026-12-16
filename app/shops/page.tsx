@@ -101,6 +101,11 @@ export default async function ShopsPage() {
       <section className="panel stub-card">
         <p className="eyebrow">쇼핑몰</p>
         <h1 className="section-title">상품 둘러보기</h1>
+        <p className="muted">
+          외국에서는 지마켓, 11번가, SSG, CJ온스타일, 롯데홈쇼핑, GS샵,
+          하이마트, 클리오, 풀무원, 올리브영, 지그재그, 오늘의집에서 구매할 수
+          없어요. 한국에서만 살 수 있습니다.
+        </p>
         <ul className="goods-group-list">
           <li>
             <Link className="btn btn-primary btn-wide" href="/shops/bomkong">
