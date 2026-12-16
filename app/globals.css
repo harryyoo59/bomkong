@@ -1490,9 +1490,9 @@ label.form-row textarea {
   pointer-events: none;
 }
 
-/* 멈춘 그림: 글 있는 예전 그림을 칸에 맞춰 더 크게 */
+/* 멈춘 그림: 글 있는 예전 그림을 핸드폰 너비로 크게 */
 .public-emoticon-grid.is-sticker-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .public-emoticon-thumb.is-wide {
