@@ -12,7 +12,7 @@ type Props = {
   roomKey: RoomKey;
   /** panel = 방 맨 위 카드 · plain = 우편함처럼 헤더 안 */
   variant?: "panel" | "plain";
-  /** 방 이름 바로 옆. 영상보기 방의 관리자실 버튼만 씀 */
+  /** 방 이름 바로 옆. 영상보기·원본 보관실의 관리자 버튼 */
   titleAside?: ReactNode;
 };
 

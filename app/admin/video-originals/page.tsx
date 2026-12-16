@@ -18,15 +18,17 @@ export default async function AdminVideoOriginalsPage() {
 
   return (
     <div className="study-room">
-      <AdminRoomHeader roomKey="video-originals" />
+      <AdminRoomHeader
+        roomKey="video-originals"
+        titleAside={
+          <Link className="btn btn-soft" href="/admin">
+            관리자실로
+          </Link>
+        }
+      />
       <section className="panel">
         <VideoOriginalVaultRoom />
       </section>
-      <div className="vault-nav-row">
-        <Link className="btn btn-soft" href="/admin">
-          관리자실로
-        </Link>
-      </div>
     </div>
   );
 }
