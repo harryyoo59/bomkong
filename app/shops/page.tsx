@@ -4,7 +4,7 @@ import { shopsRoomAccess } from "@/lib/shops-room-access";
 
 export const dynamic = "force-dynamic";
 
-/** 가입 전이라 각 쇼핑몰 사이트로만 연결. 수익 링크는 나중에 바꿈 */
+/** 애드픽만 사장님 구매 주소. 나머지 가게는 아직 첫 화면 */
 const OTHER_SHOPS = [
   {
     label: "네이버 쇼핑 커넥트",
@@ -20,7 +20,7 @@ const OTHER_SHOPS = [
   { label: "오늘의집 큐레이터", href: "https://ohou.se", tone: "btn-mall-ohouse" },
   {
     label: "애드픽 쇼핑메이트",
-    href: "https://www.adpick.co.kr/shopping/",
+    href: "https://bitl.bz/Z7xjS2",
     tone: "btn-mall-adpick",
   },
   {
@@ -75,7 +75,8 @@ export default async function ShopsPage() {
           ))}
         </ul>
         <p className="tiny muted center-text">
-          지금은 각 쇼핑몰 사이트로만 들어가요. 가입은 나중에 이어서 해요.
+          애드픽은 지마켓 상품으로 들어가요. 그 상품이 팔리면 일정 금액을 받을 수
+          있어요. 다른 가게는 아직 가게 첫 화면으로 들어가요.
         </p>
       </section>
       <Link className="btn btn-soft btn-wide" href="/">
