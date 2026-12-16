@@ -107,8 +107,7 @@ const MENUS: {
   {
     id: "goods",
     label: "상품구매",
-    href: "/goods",
-    // 쿠팡 소개는 로그인 없이 들어가게
+    href: "/shops",
     needsLogin: false,
   },
   {
