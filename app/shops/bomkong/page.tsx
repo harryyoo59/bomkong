@@ -6,7 +6,7 @@ import {
   isMemberSubscriptionActive,
 } from "@/lib/members-billing";
 import { getParentSession } from "@/lib/parent-auth-server";
-import { SHOPS_ROOM_OPEN } from "@/lib/shops-room";
+import { shopsRoomAccess } from "@/lib/shops-room-access";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,8 @@ const GOODS = [
 
 /** 구독한 사람만 기존 굿즈를 봄. 아니면 구독하기로 안내 */
 export default async function BomkongGoodsPage() {
-  if (!SHOPS_ROOM_OPEN) {
+  const access = await shopsRoomAccess();
+  if (!access.open) {
     return (
       <SiteShell title="봄이콩이 상품">
         <section className="panel stub-card">
@@ -40,7 +41,7 @@ export default async function BomkongGoodsPage() {
 
   const parent = await getParentSession();
   const member = parent ? await fetchMemberById(parent.id) : null;
-  const subscribed = isMemberSubscriptionActive(member);
+  const subscribed = access.boss || isMemberSubscriptionActive(member);
 
   if (!subscribed) {
     return (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
-import { SHOPS_ROOM_OPEN } from "@/lib/shops-room";
+import { shopsRoomAccess } from "@/lib/shops-room-access";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +30,10 @@ const OTHER_SHOPS = [
   },
 ] as const;
 
-/** 3번 방. 가입 전에는 닫아 둠 */
-export default function ShopsPage() {
-  if (!SHOPS_ROOM_OPEN) {
+/** 3번 방. 손님은 닫아 두고, 사장님만 들어감 */
+export default async function ShopsPage() {
+  const access = await shopsRoomAccess();
+  if (!access.open) {
     return (
       <SiteShell title="상품">
         <section className="panel stub-card">

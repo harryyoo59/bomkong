@@ -16,6 +16,7 @@ import { EmoticonGiftKeepAlive } from "@/components/EmoticonGiftKeepAlive";
 import { GuardianGate } from "@/components/GuardianGate";
 import { ParentLobbyAuthButton } from "@/components/ParentLobbyAuthButton";
 import { PLACEHOLDER_VIDEO } from "@/lib/episodes";
+import { shopsOpenForMeAction } from "@/app/shops/access-action";
 import { SHOPS_ROOM_OPEN } from "@/lib/shops-room";
 import { getMediaPreview } from "@/lib/media-preview-store";
 import {
@@ -284,6 +285,7 @@ export function LivingRoomHome({
   youtubeChannelUrl = null,
   initialParentLoggedIn = false,
   initialParentLabel = null,
+  shopsOpenForMe = false,
 }: {
   firstWatchHref: string | null;
   youtubeChannelUrl?: string | null;
@@ -291,6 +293,8 @@ export function LivingRoomHome({
   initialParentLoggedIn?: boolean;
   /** 서버가 본 부모 표시(이메일·전화) */
   initialParentLabel?: string | null;
+  /** 사장님이면 닫힌 3번 방도 들어감 */
+  shopsOpenForMe?: boolean;
 }) {
   const router = useRouter();
   const roomVideoRef = useRef<HTMLVideoElement>(null);
@@ -610,8 +614,14 @@ export function LivingRoomHome({
   const goFrame = useCallback(
     (id: LivingMenuId) => {
       const item = menuById(id);
-      if (id === "goods" && !SHOPS_ROOM_OPEN) {
-        setShopsClosedOpen(true);
+      if (id === "goods" && !SHOPS_ROOM_OPEN && !shopsOpenForMe) {
+        void shopsOpenForMeAction().then((open) => {
+          if (open) {
+            router.push(item.href);
+            return;
+          }
+          setShopsClosedOpen(true);
+        });
         return;
       }
       if (item.needsLogin && (!authReady || !loggedIn)) {
@@ -624,7 +634,7 @@ export function LivingRoomHome({
       }
       router.push(item.href);
     },
-    [authReady, firstWatchHref, loggedIn, progress, router],
+    [authReady, firstWatchHref, loggedIn, progress, router, shopsOpenForMe],
   );
 
   const onResume = () => {
