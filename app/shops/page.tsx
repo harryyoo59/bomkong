@@ -8,15 +8,25 @@ const OTHER_SHOPS = [
   {
     label: "네이버 쇼핑 커넥트",
     href: "https://brandconnect.naver.com/about",
+    tone: "btn-mall-naver",
   },
   {
     label: "올리브영 쇼핑 큐레이터",
     href: "https://www.oliveyoung.co.kr",
+    tone: "btn-mall-olive",
   },
-  { label: "지그재그", href: "https://www.zigzag.kr" },
-  { label: "오늘의집 큐레이터", href: "https://ohou.se" },
-  { label: "애드픽 쇼핑메이트", href: "https://www.adpick.co.kr/shopping/" },
-  { label: "링크프라이스", href: "https://www.linkprice.com" },
+  { label: "지그재그", href: "https://www.zigzag.kr", tone: "btn-mall-zigzag" },
+  { label: "오늘의집 큐레이터", href: "https://ohou.se", tone: "btn-mall-ohouse" },
+  {
+    label: "애드픽 쇼핑메이트",
+    href: "https://www.adpick.co.kr/shopping/",
+    tone: "btn-mall-adpick",
+  },
+  {
+    label: "링크프라이스",
+    href: "https://www.linkprice.com",
+    tone: "btn-mall-linkprice",
+  },
 ] as const;
 
 /** 3번 방. 로그인 없이 들어옴. 봄이콩이 상품만 구독 확인 */
@@ -35,7 +45,7 @@ export default function ShopsPage() {
           {OTHER_SHOPS.map((shop) => (
             <li key={shop.href}>
               <a
-                className="btn btn-shop btn-wide"
+                className={`btn btn-wide ${shop.tone}`}
                 href={shop.href}
                 target="_blank"
                 rel="noopener noreferrer"

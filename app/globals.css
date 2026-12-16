@@ -392,6 +392,61 @@ textarea {
   border-color: #111;
 }
 
+/* 3번 방 쇼핑몰: 각 회사가 주로 쓰는 색 */
+.btn-mall-naver,
+.btn-mall-olive,
+.btn-mall-zigzag,
+.btn-mall-ohouse,
+.btn-mall-adpick,
+.btn-mall-linkprice {
+  box-shadow: none;
+}
+
+.btn-mall-naver {
+  background: #03c75a;
+  color: #123822;
+  border-color: #02a34a;
+}
+
+.btn-mall-olive {
+  background: #82dc28;
+  color: #1a1a1a;
+  border-color: #6bb81a;
+}
+
+.btn-mall-zigzag {
+  background: #f55dd6;
+  color: #1a1a1a;
+  border-color: #e045c4;
+}
+
+.btn-mall-ohouse {
+  background: #00a1ff;
+  color: #062033;
+  border-color: #0086d6;
+}
+
+.btn-mall-adpick {
+  background: #0284c7;
+  color: #fff;
+  border-color: #0369a1;
+}
+
+.btn-mall-linkprice {
+  background: #c8181a;
+  color: #fff;
+  border-color: #9e1214;
+}
+
+.btn-mall-naver:hover,
+.btn-mall-olive:hover,
+.btn-mall-zigzag:hover,
+.btn-mall-ohouse:hover,
+.btn-mall-adpick:hover,
+.btn-mall-linkprice:hover {
+  filter: brightness(0.95);
+}
+
 /* 2번 방: 흰 카드 위의 흰 버튼이 밋밋해서 칸마다 색을 나눔 */
 .btn-room {
   color: #1f2a2e;
