@@ -26,6 +26,9 @@ type Props = {
 };
 
 type Method = "choose" | "phone" | "email";
+
+/** 전화 인증은 한국 문자가 안 가서 잠시 숨김. 다시 켤 때는 true. */
+const SHOW_PHONE_LOGIN = false;
 type EmailMode = "login" | "signup" | "forgot";
 type PhoneStep = "phone" | "code";
 
@@ -500,14 +503,16 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               {oauthBusy === "google" ? "구글 여는 중…" : "구글로 로그인하기"}
             </span>
           </button>
-          <button
-            type="button"
-            className="btn-login-method btn-wide"
-            disabled={busy}
-            onClick={() => pickMethod("phone")}
-          >
-            전화로 로그인하기
-          </button>
+          {SHOW_PHONE_LOGIN ? (
+            <button
+              type="button"
+              className="btn-login-method btn-wide"
+              disabled={busy}
+              onClick={() => pickMethod("phone")}
+            >
+              전화로 로그인하기
+            </button>
+          ) : null}
           <button
             type="button"
             className="btn-login-method btn-wide"
@@ -519,7 +524,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
         </div>
       ) : null}
 
-      {method === "phone" ? (
+      {SHOW_PHONE_LOGIN && method === "phone" ? (
         <div className="parent-login-step">
           <p className="tiny muted" style={{ margin: "0 0 0.75rem" }}>
             나라만 고르고, 평소 쓰는 번호만 넣으면 돼요.

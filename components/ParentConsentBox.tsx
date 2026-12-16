@@ -17,14 +17,19 @@ export function ParentConsentBox({
   id = "parent-consent",
 }: Props) {
   return (
-    <label className="parent-consent" htmlFor={id}>
+    <label
+      className={`parent-consent${checked ? " is-checked" : ""}`}
+      htmlFor={id}
+    >
       <input
         id={id}
+        className="parent-consent-box"
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(ev) => onChange(ev.target.checked)}
       />
+      <span className="parent-consent-mark" aria-hidden="true" />
       <span className="parent-consent-text">
         <Link href="/terms" target="_blank" rel="noopener noreferrer">
           이용약관
