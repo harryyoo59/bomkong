@@ -27,8 +27,8 @@ type Props = {
 
 type Method = "choose" | "phone" | "email";
 
-/** 전화 인증은 한국 문자가 안 가서 잠시 숨김. 다시 켤 때는 true. */
-const SHOW_PHONE_LOGIN = false;
+/** 전화 인증은 다시 보여 줌. 한국 문자가 안 가서 버튼에 해외라고 적음. */
+const SHOW_PHONE_LOGIN = true;
 type EmailMode = "login" | "signup" | "forgot";
 type PhoneStep = "phone" | "code";
 
@@ -45,7 +45,7 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [phoneCountry, setPhoneCountry] = useState<ParentPhoneCountry>("kr");
+  const [phoneCountry, setPhoneCountry] = useState<ParentPhoneCountry>("au");
   const [phoneLocal, setPhoneLocal] = useState("");
   const [phoneE164, setPhoneE164] = useState("");
   const [phoneStep, setPhoneStep] = useState<PhoneStep>("phone");
@@ -503,16 +503,6 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
               {oauthBusy === "google" ? "구글 여는 중…" : "구글로 로그인하기"}
             </span>
           </button>
-          {SHOW_PHONE_LOGIN ? (
-            <button
-              type="button"
-              className="btn-login-method btn-wide"
-              disabled={busy}
-              onClick={() => pickMethod("phone")}
-            >
-              전화로 로그인하기
-            </button>
-          ) : null}
           <button
             type="button"
             className="btn-login-method btn-wide"
@@ -521,6 +511,16 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
           >
             이메일로 로그인하기
           </button>
+          {SHOW_PHONE_LOGIN ? (
+            <button
+              type="button"
+              className="btn-login-method btn-wide"
+              disabled={busy}
+              onClick={() => pickMethod("phone")}
+            >
+              전화로 로그인하기 (해외)
+            </button>
+          ) : null}
         </div>
       ) : null}
 
