@@ -8,13 +8,21 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const GROUP_TONES = [
+  "btn-room-yellow",
+  "btn-room-green",
+  "btn-room-blue",
+  "btn-room-pink",
+  "btn-room-lilac",
+] as const;
+
 /** 쿠팡 소개는 로그인 없이 열림 */
 export default async function GoodsPage() {
   return (
     <SiteShell title="상품">
       <section className="panel stub-card">
         <a
-          className="btn btn-shop btn-wide"
+          className="btn btn-room btn-room-main btn-wide"
           href={COUPANG_PARTNERS_HOME_URL}
           target="_blank"
           rel="noopener noreferrer sponsored"
@@ -26,9 +34,12 @@ export default async function GoodsPage() {
 
       <nav className="panel stub-card" aria-label="나이별 상품">
         <ul className="goods-group-list">
-          {COUPANG_GOODS_GROUPS.map((group) => (
+          {COUPANG_GOODS_GROUPS.map((group, index) => (
             <li key={group.id}>
-              <Link className="btn btn-shop btn-wide" href={`/goods/${group.id}`}>
+              <Link
+                className={`btn btn-room btn-wide ${GROUP_TONES[index] ?? "btn-room-blue"}`}
+                href={`/goods/${group.id}`}
+              >
                 {group.label}
               </Link>
             </li>

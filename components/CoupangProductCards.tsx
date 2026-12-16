@@ -31,7 +31,7 @@ export function CoupangProductCards({
             <h3 className="magnetic-letter-product">{item.productName}</h3>
             <button
               type="button"
-              className="btn btn-shop btn-wide"
+              className="btn btn-room btn-room-main btn-wide"
               onClick={() => setOpenId(item.id)}
             >
               이 상품 보러 가기

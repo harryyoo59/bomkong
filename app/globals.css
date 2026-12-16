@@ -392,6 +392,56 @@ textarea {
   border-color: #111;
 }
 
+/* 2번 방: 흰 카드 위의 흰 버튼이 밋밋해서 칸마다 색을 나눔 */
+.btn-room {
+  color: #1f2a2e;
+  box-shadow: none;
+}
+
+.btn-room-main {
+  background: #17808e;
+  color: #fff;
+  border-color: #0f5c66;
+}
+
+.btn-room-main:hover {
+  background: #126874;
+  border-color: #0c4a52;
+}
+
+.btn-room-yellow {
+  background: #ffe08a;
+  border-color: #e2b63a;
+}
+
+.btn-room-green {
+  background: #b7ebc8;
+  border-color: #5cbf80;
+}
+
+.btn-room-blue {
+  background: #b7e4fb;
+  border-color: #5eb6e4;
+}
+
+.btn-room-pink {
+  background: #ffc6dc;
+  border-color: #e888b0;
+}
+
+.btn-room-lilac {
+  background: #ddd4ff;
+  border-color: #b09ae8;
+}
+
+.btn-room-yellow:hover,
+.btn-room-green:hover,
+.btn-room-blue:hover,
+.btn-room-pink:hover,
+.btn-room-lilac:hover {
+  filter: brightness(0.96);
+}
+
 /* 보조·탭·뒤로: 연한 색 채움 + 보이는 테두리 (흰 바탕에 흰 버튼 금지) */
 .btn-soft {
   background: var(--btn-soft-bg);
