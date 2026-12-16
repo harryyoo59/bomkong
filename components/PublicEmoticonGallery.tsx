@@ -18,6 +18,7 @@ import {
   type EmoticonSortMode,
 } from "@/lib/emoticon-sort";
 import {
+  emoticonRoomPictureUrl,
   emoticonShelfLabel,
   isGifEmoticon,
   isMotionEmoticon,
@@ -324,7 +325,7 @@ export function PublicEmoticonGallery({
       ? "동영상"
       : emoticonShelfLabel(tab);
   const isVideosTab = tab === "videos";
-  const previewSrc = preview?.publicUrl?.trim() || "";
+  const previewSrc = preview ? emoticonRoomPictureUrl(preview) : "";
 
   return (
     <section className="panel public-emoticon-panel" aria-label="이모티콘 목록">
@@ -419,7 +420,7 @@ export function PublicEmoticonGallery({
               );
             }
             const item = row.item;
-            const src = item.publicUrl?.trim();
+            const src = emoticonRoomPictureUrl(item);
             const motion = isMotionEmoticon(item);
             const nameLabel = item.name || who;
             // 목록에는 제목 첫 줄만 (줄바꿈이 있으면 겹쳐 보이므로)

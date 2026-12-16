@@ -79,6 +79,23 @@ export function isMotionEmoticon(
   return /\.(gif|mp4|webm|mov|m4v)(\?|$)/i.test(path);
 }
 
+/**
+ * 로비에 보이는 그림.
+ * 멈춘 그림은 글이 들어간 예전 크기(넓은 그림)를 쓰고,
+ * 이미 움직이는 그림은 지금 올린 파일을 그대로 둔다.
+ */
+export function emoticonRoomPictureUrl(
+  item: Pick<
+    EmoticonItem,
+    "mimeType" | "name" | "storagePath" | "publicUrl" | "copyPublicUrl"
+  >,
+): string {
+  if (isMotionEmoticon(item)) {
+    return item.publicUrl?.trim() || "";
+  }
+  return item.copyPublicUrl?.trim() || item.publicUrl?.trim() || "";
+}
+
 function normalizeItem(raw: Partial<EmoticonItem>): EmoticonItem | null {
   if (!raw || typeof raw.id !== "string" || !raw.id.trim()) return null;
   const title =

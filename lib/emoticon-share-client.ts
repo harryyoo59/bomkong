@@ -1,6 +1,10 @@
 "use client";
 
-import { isGifEmoticon, type EmoticonItem } from "@/lib/emoticons";
+import {
+  emoticonRoomPictureUrl,
+  isGifEmoticon,
+  type EmoticonItem,
+} from "@/lib/emoticons";
 
 function mimeAndExt(
   item: EmoticonItem,
@@ -41,8 +45,9 @@ function mimeAndExt(
 }
 
 async function fetchEmoticonBlob(item: EmoticonItem): Promise<Blob> {
-  // 목록에 보이는 그림(로비)을 보냄 — 복사용만 쓰면 글·구성이 달라질 수 있음
-  const remote = item.publicUrl?.trim() || item.copyPublicUrl?.trim() || "";
+  // 목록에 보이는 그림과 같은 파일을 보냄.
+  // 멈춘 그림은 글이 있는 예전 크기, 움직이는 그림은 그대로.
+  const remote = emoticonRoomPictureUrl(item);
   if (!remote) {
     throw new Error("이모티콘이 없어요. 잠시 후 다시 해 주세요.");
   }
