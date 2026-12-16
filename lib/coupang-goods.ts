@@ -1,0 +1,107 @@
+/** 쿠팡 파트너스 소개 링크. 상품이 아니라 파트너 경유로 들어감 */
+export const COUPANG_PARTNERS_HOME_URL =
+  "https://link.coupang.com/a/jn95WptSvI";
+
+export const COUPANG_PARTNERS_DISCLOSURE =
+  "이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+
+export type CoupangGoodsGroupId =
+  | "age-0-3"
+  | "age-3-5"
+  | "age-6-7"
+  | "age-0-7"
+  | "general";
+
+export type CoupangGoodsGroup = {
+  id: CoupangGoodsGroupId;
+  label: string;
+};
+
+export type CoupangGoodsProduct = {
+  id: string;
+  groupId: CoupangGoodsGroupId;
+  ageLabel: string;
+  productName: string;
+  coupangUrl: string;
+};
+
+/** 로비 2번 안에서 보이는 다섯 칸. 순서는 사장님이 정한 그대로 */
+export const COUPANG_GOODS_GROUPS: CoupangGoodsGroup[] = [
+  { id: "age-0-3", label: "0-3세용 물품" },
+  { id: "age-3-5", label: "3-5세용 물품" },
+  { id: "age-6-7", label: "6-7세용 물품" },
+  { id: "age-0-7", label: "0-7세용 공통" },
+  { id: "general", label: "일반 상품" },
+];
+
+/**
+ * 이미 방에 있던 파트너 상품만 나이 칸으로 옮김.
+ * 없는 칸은 비워 두고, 상품을 지어내지 않음.
+ */
+export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
+  {
+    id: "tulip-0-4",
+    groupId: "age-0-3",
+    ageLabel: "0~4세 · 국민 육아템 아기 동요",
+    productName:
+      "스마트베어 튤립 사운드북 분홍이 3종 + 실리콘 커버 세트 (예쁜아기동요·아기동요세상·아기똑똑동요)",
+    coupangUrl: "https://link.coupang.com/a/jpFoaPoOjs",
+  },
+  {
+    id: "magnet-3-4",
+    groupId: "age-3-5",
+    ageLabel: "3~4세 · 숫자 감각 익히기",
+    productName: "마이리틀타이거 한글 숫자 자석 놀이 가방, 혼합색상, 1개",
+    coupangUrl: "https://link.coupang.com/a/jpkBOAuTw4",
+  },
+  {
+    id: "magnet-4-5",
+    groupId: "age-3-5",
+    ageLabel: "4~5세 · 한글 자음·모음과 친해지기",
+    productName: "자석글자 세종 한글, 1개, 78피스",
+    coupangUrl: "https://link.coupang.com/a/jpkFsxGvBY",
+  },
+  {
+    id: "magnet-5-6",
+    groupId: "age-3-5",
+    ageLabel: "5~6세 · 한글 글자 조합하기",
+    productName:
+      "리드앤플레이 한글떼기 5세 6세 7세 가르치기 자석글자 한글교구 빨간색 자음 + 파란색 모음 세트, 1세트, 154피스",
+    coupangUrl: "https://link.coupang.com/a/jpkJVkQ7yu",
+  },
+  {
+    id: "peppa-3-6",
+    groupId: "age-3-5",
+    ageLabel: "3~6세 · 엄마표 영어 입문",
+    productName:
+      "Peppa Pig Favourite Stories: 10 Books Boxed Set (페파피그 영어 그림책 10권 박스 세트, 동방북스)",
+    coupangUrl: "https://link.coupang.com/a/jpv7w3Z0OO",
+  },
+  {
+    id: "magnet-6-7",
+    groupId: "age-6-7",
+    ageLabel: "6~7세 · 영어 알파벳 익히기",
+    productName:
+      "리틀빈 자석글자 한글교구 세이펜호환 4세 5세 6세 7세 유아 한글공부 입학전 학습 EVA KC인증, 4개, 145피스",
+    coupangUrl: "https://link.coupang.com/a/jpkOpMirRs",
+  },
+  {
+    id: "nap-blanket",
+    groupId: "general",
+    ageLabel: "어린이집·유치원 등원 준비물",
+    productName: "아리베베 어린이집 낮잠이불 세트 분리형, 화이트베어핑크",
+    coupangUrl: "https://link.coupang.com/a/jq8dR0VsVU",
+  },
+];
+
+export function coupangGoodsGroupById(
+  id: string,
+): CoupangGoodsGroup | undefined {
+  return COUPANG_GOODS_GROUPS.find((group) => group.id === id);
+}
+
+export function coupangGoodsProductsIn(
+  id: CoupangGoodsGroupId,
+): CoupangGoodsProduct[] {
+  return COUPANG_GOODS_PRODUCTS.filter((item) => item.groupId === id);
+}

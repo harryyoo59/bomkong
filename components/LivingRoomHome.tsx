@@ -72,6 +72,7 @@ const DOOR_KNOCKS_NEEDED = 5;
 /** 거실 메뉴·액자·핫스팟으로 들어가는 방 */
 export type LivingMenuId =
   | "watch"
+  | "coupang"
   | "subscribe"
   | "goods"
   | "comment"
@@ -82,13 +83,19 @@ const MENUS: {
   id: LivingMenuId;
   label: string;
   href: string;
-  /** 2·3·4·5·8번: 로그인 안내 후 입장 */
+  /** 4·6·7·8번: 로그인 안내 후 입장 */
   needsLogin: boolean;
 }[] = [
   {
     id: "watch",
     label: "영상보기",
     href: "/episodes",
+    needsLogin: false,
+  },
+  {
+    id: "coupang",
+    label: "쿠팡 상품 보기",
+    href: "/goods",
     needsLogin: false,
   },
   {
@@ -308,7 +315,6 @@ export function LivingRoomHome({
   const captionId = useId();
   const youtubeKoUrl =
     youtubeChannelUrl?.trim() || YOUTUBE_CHANNEL_BY_LANG.ko;
-  const youtubeEnUrl = YOUTUBE_CHANNEL_BY_LANG.en;
   const beat = LIVING_ROOM_BEATS[beatIndex] ?? LIVING_ROOM_BEATS[0];
   const storyTarget: LivingStoryTarget = beat.target;
   const beatCount = LIVING_ROOM_BEATS.length;
@@ -981,17 +987,14 @@ export function LivingRoomHome({
         <div
           className="menu-tile menu-tile-cluster menu-tile-shop-cluster"
           role="group"
-          aria-label="구독·상품"
+          aria-label="쿠팡·상품"
         >
           <button
             type="button"
-            className="menu-mini menu-mini-subscribe"
-            onClick={() => goFrame("subscribe")}
+            className="menu-mini menu-mini-coupang"
+            onClick={() => goFrame("coupang")}
           >
-            <TileIcon tone="blue" size="sm">
-              <IconBell />
-            </TileIcon>
-            <span className="menu-mini-label">2. 구독하기</span>
+            <span className="menu-mini-label">2. 쿠팡 상품 보기</span>
           </button>
           <button
             type="button"
@@ -1008,30 +1011,17 @@ export function LivingRoomHome({
         <div
           className="menu-tile menu-tile-cluster menu-tile-more-cluster"
           role="group"
-          aria-label="댓글·의견·유튜브"
+          aria-label="구독·유튜브·댓글·의견"
         >
           <button
             type="button"
-            className="menu-mini menu-mini-comment"
-            aria-label="댓글 쓰기"
-            onClick={() => goFrame("comment")}
+            className="menu-mini menu-mini-subscribe"
+            onClick={() => goFrame("subscribe")}
           >
-            <TileIcon tone="pink" size="sm">
-              <IconComment />
+            <TileIcon tone="blue" size="sm">
+              <IconBell />
             </TileIcon>
-            <span className="menu-mini-label">4. 댓글 쓰기</span>
-          </button>
-
-          <button
-            type="button"
-            className="menu-mini menu-mini-feedback"
-            aria-label="관리자에게 의견 보내기"
-            onClick={() => goFrame("feedback")}
-          >
-            <TileIcon tone="amber" size="sm">
-              <IconFeedback />
-            </TileIcon>
-            <span className="menu-mini-label">5. 관리자에게 의견 보내기</span>
+            <span className="menu-mini-label">4. 구독하기</span>
           </button>
 
           <a
@@ -1043,20 +1033,32 @@ export function LivingRoomHome({
             <TileIcon tone="coral" size="sm">
               <IconYoutube />
             </TileIcon>
-            <span className="menu-mini-label">6. 유튜브 한국어 계정</span>
+            <span className="menu-mini-label">5. 유튜브 봄콩남매 가기</span>
           </a>
 
-          <a
-            className="menu-mini menu-mini-youtube-en"
-            href={youtubeEnUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            className="menu-mini menu-mini-comment"
+            aria-label="댓글 쓰기"
+            onClick={() => goFrame("comment")}
           >
-            <TileIcon tone="violet" size="sm">
-              <IconYoutube />
+            <TileIcon tone="pink" size="sm">
+              <IconComment />
             </TileIcon>
-            <span className="menu-mini-label">7. 유튜브 영어 계정</span>
-          </a>
+            <span className="menu-mini-label">6. 댓글 쓰기</span>
+          </button>
+
+          <button
+            type="button"
+            className="menu-mini menu-mini-feedback"
+            aria-label="관리자에게 의견 보내기"
+            onClick={() => goFrame("feedback")}
+          >
+            <TileIcon tone="amber" size="sm">
+              <IconFeedback />
+            </TileIcon>
+            <span className="menu-mini-label">7. 관리자에게 의견 보내기</span>
+          </button>
         </div>
 
         <div
@@ -1123,8 +1125,8 @@ export function LivingRoomHome({
           없어요.
         </p>
         <p className="muted tiny">
-          1번 영상보기, 3번 상품구매, 6·7번 유튜브, 9번 알리기, 10번 제작회사는
-          로그인 없이 갈 수 있어요.
+          1번 영상보기, 2번 쿠팡 상품 보기, 3번 상품구매, 5번 유튜브, 9번
+          알리기, 10번 제작회사는 로그인 없이 갈 수 있어요.
         </p>
       </GuardianGate>
 

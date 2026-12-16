@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 import { GoodsBuyPanel } from "@/components/GoodsBuyPanel";
-import { MagneticLetterGoodsPanel } from "@/components/MagneticLetterGoodsPanel";
-import { PeppaEnglishBooksPanel } from "@/components/PeppaEnglishBooksPanel";
-import { TulipSoundBookPanel } from "@/components/TulipSoundBookPanel";
-import { NapBlanketPanel } from "@/components/NapBlanketPanel";
+import {
+  COUPANG_GOODS_GROUPS,
+  COUPANG_PARTNERS_DISCLOSURE,
+  COUPANG_PARTNERS_HOME_URL,
+} from "@/lib/coupang-goods";
 
 export const dynamic = "force-dynamic";
-
-/** 쿠팡 파트너스 소개 링크 (지인 계정) */
-const COUPANG_PARTNERS_HOME_URL = "https://link.coupang.com/a/jn95WptSvI";
 
 const GOODS = [
   { id: "doll", name: "봄이콩이 인형", note: "캐릭터 인형" },
@@ -26,17 +24,27 @@ export default async function GoodsPage() {
     <SiteShell title="상품">
       <section className="panel stub-card">
         <a
-          className="btn btn-primary btn-wide"
+          className="btn btn-shop btn-wide"
           href={COUPANG_PARTNERS_HOME_URL}
           target="_blank"
           rel="noopener noreferrer sponsored"
         >
           쿠팡 상품 보기
         </a>
-        <p className="tiny muted center-text">
-          쿠팡 파트너스 활동을 통해 일정액의 수수료를 제공받을 수 있습니다.
-        </p>
+        <p className="tiny muted center-text">{COUPANG_PARTNERS_DISCLOSURE}</p>
       </section>
+
+      <nav className="panel stub-card" aria-label="나이별 상품">
+        <ul className="goods-group-list">
+          {COUPANG_GOODS_GROUPS.map((group) => (
+            <li key={group.id}>
+              <Link className="btn btn-shop btn-wide" href={`/goods/${group.id}`}>
+                {group.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <section className="panel stub-card">
         <p className="eyebrow">캐릭터 상품</p>
@@ -58,11 +66,6 @@ export default async function GoodsPage() {
           </li>
         ))}
       </ul>
-
-      <MagneticLetterGoodsPanel />
-      <PeppaEnglishBooksPanel />
-      <TulipSoundBookPanel />
-      <NapBlanketPanel />
 
       <Link className="btn btn-soft btn-wide" href="/">
         거실로 돌아가기
