@@ -4,8 +4,12 @@ import { shopsRoomAccess } from "@/lib/shops-room-access";
 
 export const dynamic = "force-dynamic";
 
-/** 애드픽만 사장님 구매 주소. 나머지 가게는 아직 첫 화면 */
-const OTHER_SHOPS = [
+/** 애드픽은 가게마다 주소가 따로. 11번가는 주소가 오면 연결 */
+const OTHER_SHOPS: {
+  label: string;
+  href?: string;
+  tone: string;
+}[] = [
   {
     label: "네이버 쇼핑 커넥트",
     href: "https://brandconnect.naver.com/about",
@@ -19,8 +23,12 @@ const OTHER_SHOPS = [
   { label: "지그재그", href: "https://www.zigzag.kr", tone: "btn-mall-zigzag" },
   { label: "오늘의집 큐레이터", href: "https://ohou.se", tone: "btn-mall-ohouse" },
   {
-    label: "애드픽 쇼핑메이트",
+    label: "애드픽 지마켓",
     href: "https://bitl.bz/Z7xjS2",
+    tone: "btn-mall-adpick",
+  },
+  {
+    label: "애드픽 11번가",
     tone: "btn-mall-adpick",
   },
   {
@@ -28,7 +36,7 @@ const OTHER_SHOPS = [
     href: "https://www.linkprice.com",
     tone: "btn-mall-linkprice",
   },
-] as const;
+];
 
 /** 3번 방. 손님은 닫아 두고, 사장님만 들어감 */
 export default async function ShopsPage() {
@@ -62,21 +70,28 @@ export default async function ShopsPage() {
             </Link>
           </li>
           {OTHER_SHOPS.map((shop) => (
-            <li key={shop.href}>
-              <a
-                className={`btn btn-wide ${shop.tone}`}
-                href={shop.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {shop.label}
-              </a>
+            <li key={shop.label}>
+              {shop.href ? (
+                <a
+                  className={`btn btn-wide ${shop.tone}`}
+                  href={shop.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {shop.label}
+                </a>
+              ) : (
+                <span className={`btn btn-wide is-disabled ${shop.tone}`}>
+                  {shop.label}
+                </span>
+              )}
             </li>
           ))}
         </ul>
         <p className="tiny muted center-text">
-          애드픽은 지마켓 상품으로 들어가요. 그 상품이 팔리면 일정 금액을 받을 수
-          있어요. 다른 가게는 아직 가게 첫 화면으로 들어가요.
+          애드픽 지마켓으로 들어가면, 그 가게에서 팔린 상품의 일정 금액을 받을 수
+          있어요. 애드픽 11번가는 주소를 넣는 대로 연결해요. 다른 가게는 아직
+          가게 첫 화면으로 들어가요.
         </p>
       </section>
       <Link className="btn btn-soft btn-wide" href="/">
