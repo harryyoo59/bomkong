@@ -122,9 +122,7 @@ export const SUBSCRIBER_WATCH_AVG_PLACEHOLDER_LINE =
 export const MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES: string[] = [
   "이탈 회원(지난주 왔다가 이번주 안 옴) :  0명",
   "새 가입 재방문율 :  전월 0% · 금월 0% · 전주 0% · 금주 0% · 오늘 0%",
-  "덜 본 편 :  (자리)",
   "기기 비율 :  폰 0% · 컴퓨터 0%",
-  "로그인 실패 :  전월 0 · 금월 0 · 전주 0 · 금주 0 · 오늘 0",
   "손님 의견 :  전월 0 · 금월 0 · 전주 0 · 금주 0 · 오늘 0",
 ];
 
