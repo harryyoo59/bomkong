@@ -3,13 +3,20 @@ import { SiteShell } from "@/components/SiteShell";
 
 export const dynamic = "force-dynamic";
 
+/** 가입 전이라 각 쇼핑몰 사이트로만 연결. 수익 링크는 나중에 바꿈 */
 const OTHER_SHOPS = [
-  "다른 쇼핑몰 1",
-  "다른 쇼핑몰 2",
-  "다른 쇼핑몰 3",
-  "다른 쇼핑몰 4",
-  "다른 쇼핑몰 5",
-  "다른 쇼핑몰 6",
+  {
+    label: "네이버 쇼핑 커넥트",
+    href: "https://brandconnect.naver.com/about",
+  },
+  {
+    label: "올리브영 쇼핑 큐레이터",
+    href: "https://www.oliveyoung.co.kr",
+  },
+  { label: "지그재그", href: "https://www.zigzag.kr" },
+  { label: "오늘의집 큐레이터", href: "https://ohou.se" },
+  { label: "애드픽 쇼핑메이트", href: "https://www.adpick.co.kr/shopping/" },
+  { label: "링크프라이스", href: "https://www.linkprice.com" },
 ] as const;
 
 /** 3번 방. 로그인 없이 들어옴. 봄이콩이 상품만 구독 확인 */
@@ -25,16 +32,21 @@ export default function ShopsPage() {
               봄이콩이 상품 구매하기
             </Link>
           </li>
-          {OTHER_SHOPS.map((label) => (
-            <li key={label}>
-              <button type="button" className="btn btn-shop btn-wide" disabled>
-                {label}
-              </button>
+          {OTHER_SHOPS.map((shop) => (
+            <li key={shop.href}>
+              <a
+                className="btn btn-shop btn-wide"
+                href={shop.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {shop.label}
+              </a>
             </li>
           ))}
         </ul>
         <p className="tiny muted center-text">
-          다른 쇼핑몰 여섯 곳은 주소만 나중에 연결해요.
+          지금은 각 쇼핑몰 사이트로만 들어가요. 가입은 나중에 이어서 해요.
         </p>
       </section>
       <Link className="btn btn-soft btn-wide" href="/">
