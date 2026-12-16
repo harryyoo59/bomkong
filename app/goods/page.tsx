@@ -3,6 +3,8 @@ import { SiteShell } from "@/components/SiteShell";
 import { GoodsBuyPanel } from "@/components/GoodsBuyPanel";
 import { MagneticLetterGoodsPanel } from "@/components/MagneticLetterGoodsPanel";
 import { PeppaEnglishBooksPanel } from "@/components/PeppaEnglishBooksPanel";
+import { TulipSoundBookPanel } from "@/components/TulipSoundBookPanel";
+import { NapBlanketPanel } from "@/components/NapBlanketPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +61,8 @@ export default async function GoodsPage() {
 
       <MagneticLetterGoodsPanel />
       <PeppaEnglishBooksPanel />
+      <TulipSoundBookPanel />
+      <NapBlanketPanel />
 
       <Link className="btn btn-soft btn-wide" href="/">
         거실로 돌아가기
