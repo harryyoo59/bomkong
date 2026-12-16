@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CoupangProductCards } from "@/components/CoupangProductCards";
+import { RoomVisitMark } from "@/components/RoomVisitMark";
 import { SiteShell } from "@/components/SiteShell";
 import {
   coupangGoodsGroupById,
@@ -22,6 +23,7 @@ export default async function GoodsGroupPage({
 
   return (
     <SiteShell title={found.label}>
+      <RoomVisitMark room="coupang" />
       <section className="panel stub-card">
         <p className="eyebrow">상품</p>
         <h1 className="section-title">{found.label}</h1>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GoodsBuyPanel } from "@/components/GoodsBuyPanel";
+import { RoomVisitMark } from "@/components/RoomVisitMark";
 import { SiteShell } from "@/components/SiteShell";
 import {
   fetchMemberById,
@@ -46,6 +47,7 @@ export default async function BomkongGoodsPage() {
   if (!subscribed) {
     return (
       <SiteShell title="봄이콩이 상품">
+        <RoomVisitMark room="shops" />
         <section className="panel stub-card">
           <p className="eyebrow">구독</p>
           <h1 className="section-title">구독하시면 상품을 볼 수 있어요</h1>
@@ -65,6 +67,7 @@ export default async function BomkongGoodsPage() {
 
   return (
     <SiteShell title="봄이콩이 상품">
+      <RoomVisitMark room="shops" />
       <section className="panel stub-card">
         <p className="eyebrow">캐릭터 상품</p>
         <h1 className="section-title">봄이콩이 굿즈</h1>

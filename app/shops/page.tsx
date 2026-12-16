@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RoomVisitMark } from "@/components/RoomVisitMark";
 import { SiteShell } from "@/components/SiteShell";
 import { shopsRoomAccess } from "@/lib/shops-room-access";
 
@@ -96,6 +97,7 @@ export default async function ShopsPage() {
 
   return (
     <SiteShell title="상품">
+      <RoomVisitMark room="shops" />
       <section className="panel stub-card">
         <p className="eyebrow">쇼핑몰</p>
         <h1 className="section-title">상품 둘러보기</h1>

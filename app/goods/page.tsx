@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RoomVisitMark } from "@/components/RoomVisitMark";
 import { SiteShell } from "@/components/SiteShell";
 import {
   COUPANG_GOODS_GROUPS,
@@ -20,6 +21,7 @@ const GROUP_TONES = [
 export default async function GoodsPage() {
   return (
     <SiteShell title="상품">
+      <RoomVisitMark room="coupang" />
       <section className="panel stub-card">
         <a
           className="btn btn-room btn-room-main btn-wide"

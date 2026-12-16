@@ -1,0 +1,69 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { getAdminAuthStatus } from "@/lib/admin-auth";
+import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
+import { getParentSession } from "@/lib/parent-auth-server";
+import { isOperatorParentEmail } from "@/lib/parent-signup-counts";
+import type { RoomVisitRoom } from "@/lib/room-visit-counts";
+
+const VISIT_COOKIE = "bomkong_visit_person";
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isExcludedMember(email: string, isBot: unknown): boolean {
+  const trimmed = email.trim();
+  if (!trimmed) return true;
+  if (isOperatorParentEmail(trimmed)) return true;
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("+bomkong-probe")) return true;
+  if (lower.endsWith("@example.com")) return true;
+  if (/bot.*@/i.test(trimmed)) return true;
+  return String(isBot) === "true";
+}
+
+/** 쿠팡 방·상품 구매 방에 들어온 사람을 하루에 한 번 적는다. 사장님은 빼 둔다. */
+export async function markRoomVisit(room: RoomVisitRoom): Promise<void> {
+  if (room !== "coupang" && room !== "shops") return;
+
+  const admin = await getAdminAuthStatus();
+  if (admin.ready && admin.authenticated) return;
+
+  const user = await getParentSession();
+  if (
+    user &&
+    isExcludedMember(user.email ?? "", user.user_metadata?.is_bot)
+  ) {
+    return;
+  }
+
+  let personKey = "";
+  if (user?.id && UUID_RE.test(user.id)) {
+    personKey = `user:${user.id}`;
+  } else if (!user) {
+    const jar = await cookies();
+    let id = jar.get(VISIT_COOKIE)?.value?.trim() ?? "";
+    if (!UUID_RE.test(id)) {
+      id = crypto.randomUUID();
+      jar.set(VISIT_COOKIE, id, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 400,
+        secure: process.env.NODE_ENV === "production",
+      });
+    }
+    personKey = `guest:${id}`;
+  } else {
+    return;
+  }
+
+  try {
+    await callMemberAdminRpc("record_room_visit", {
+      p_person_key: personKey,
+      p_room: room,
+    });
+  } catch {
+    /* 방 열기는 기록 실패와 상관없이 그대로 */
+  }
+}

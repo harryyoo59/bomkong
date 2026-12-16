@@ -18,6 +18,10 @@ import {
   formatParentActiveCountsLine,
   formatParentSignupCountsLine,
 } from "@/lib/parent-signup-counts";
+import {
+  fetchRoomVisitCounts,
+  formatRoomVisitCountsLine,
+} from "@/lib/room-visit-counts";
 
 export const dynamic = "force-dynamic";
 
@@ -46,10 +50,13 @@ export default async function AdminMembersPage() {
     );
   }
 
-  const [signupCounts, activeCounts] = await Promise.all([
-    fetchParentSignupCounts(),
-    fetchParentActiveCounts(),
-  ]);
+  const [signupCounts, activeCounts, coupangVisits, shopVisits] =
+    await Promise.all([
+      fetchParentSignupCounts(),
+      fetchParentActiveCounts(),
+      fetchRoomVisitCounts("coupang"),
+      fetchRoomVisitCounts("shops"),
+    ]);
   const signupCountsLine = formatParentSignupCountsLine(signupCounts);
   const activeCountsLine = formatParentActiveCountsLine(activeCounts);
 
@@ -61,7 +68,11 @@ export default async function AdminMembersPage() {
         activeCountsLine={activeCountsLine}
         subscriberCountsLine={SUBSCRIBER_COUNTS_PLACEHOLDER_LINE}
         subscriberWatchAvgLine={SUBSCRIBER_WATCH_AVG_PLACEHOLDER_LINE}
-        extraStatLines={MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES}
+        extraStatLines={[
+          ...MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES,
+          formatRoomVisitCountsLine("쿠팡 접속 인원", coupangVisits),
+          formatRoomVisitCountsLine("상품 구매 사이트 인원", shopVisits),
+        ]}
       />
       <div className="vault-nav-row">
         <form action={leaveMembersRoom}>
