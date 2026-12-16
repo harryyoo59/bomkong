@@ -18,15 +18,17 @@ export default async function AdminWatchPage() {
 
   return (
     <div className="study-room">
-      <AdminRoomHeader roomKey="watch" />
+      <AdminRoomHeader
+        roomKey="watch"
+        titleAside={
+          <Link className="btn btn-soft" href="/admin">
+            관리자실
+          </Link>
+        }
+      />
       <section className="panel">
         <WatchVideoRoom />
       </section>
-      <div className="vault-nav-row">
-        <Link className="btn btn-soft" href="/admin">
-          관리자실
-        </Link>
-      </div>
     </div>
   );
 }

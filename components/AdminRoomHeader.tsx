@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   getRoomCopy,
   readAdminCopyStore,
@@ -12,9 +12,15 @@ type Props = {
   roomKey: RoomKey;
   /** panel = 방 맨 위 카드 · plain = 우편함처럼 헤더 안 */
   variant?: "panel" | "plain";
+  /** 방 이름 바로 옆. 영상보기 방의 관리자실 버튼만 씀 */
+  titleAside?: ReactNode;
 };
 
-export function AdminRoomHeader({ roomKey, variant = "panel" }: Props) {
+export function AdminRoomHeader({
+  roomKey,
+  variant = "panel",
+  titleAside = null,
+}: Props) {
   const [copy, setCopy] = useState<RoomCopy>(() =>
     getRoomCopy(readAdminCopyStore(), roomKey),
   );
@@ -26,7 +32,14 @@ export function AdminRoomHeader({ roomKey, variant = "panel" }: Props) {
   const body = (
     <>
       <p className="eyebrow">{copy.eyebrow}</p>
-      <h1 className="section-title">{copy.title}</h1>
+      {titleAside ? (
+        <div className="admin-room-title-row">
+          <h1 className="section-title">{copy.title}</h1>
+          {titleAside}
+        </div>
+      ) : (
+        <h1 className="section-title">{copy.title}</h1>
+      )}
       {copy.intro.trim() ? <p className="muted">{copy.intro}</p> : null}
     </>
   );
