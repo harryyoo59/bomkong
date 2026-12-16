@@ -16,6 +16,7 @@ import { EmoticonGiftKeepAlive } from "@/components/EmoticonGiftKeepAlive";
 import { GuardianGate } from "@/components/GuardianGate";
 import { ParentLobbyAuthButton } from "@/components/ParentLobbyAuthButton";
 import { PLACEHOLDER_VIDEO } from "@/lib/episodes";
+import { SHOPS_ROOM_OPEN } from "@/lib/shops-room";
 import { getMediaPreview } from "@/lib/media-preview-store";
 import {
   createParentAuthBrowserClient,
@@ -298,6 +299,7 @@ export function LivingRoomHome({
   const [playing, setPlaying] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [loginGateFor, setLoginGateFor] = useState<LivingMenuId | null>(null);
+  const [shopsClosedOpen, setShopsClosedOpen] = useState(false);
   const { ready: authReady, loggedIn } = useParentLoggedIn(
     initialParentLoggedIn,
   );
@@ -608,6 +610,10 @@ export function LivingRoomHome({
   const goFrame = useCallback(
     (id: LivingMenuId) => {
       const item = menuById(id);
+      if (id === "goods" && !SHOPS_ROOM_OPEN) {
+        setShopsClosedOpen(true);
+        return;
+      }
       if (item.needsLogin && (!authReady || !loggedIn)) {
         setLoginGateFor(id);
         return;
@@ -1124,9 +1130,21 @@ export function LivingRoomHome({
           없어요.
         </p>
         <p className="muted tiny">
-          1번 영상보기, 2번 쿠팡 상품 보기, 3번 상품구매, 5번 유튜브, 9번
-          알리기, 10번 제작회사는 로그인 없이 갈 수 있어요.
+          1번 영상보기, 2번 쿠팡 상품 보기, 5번 유튜브, 9번 알리기, 10번
+          제작회사는 로그인 없이 갈 수 있어요.
         </p>
+      </GuardianGate>
+
+      <GuardianGate
+        open={shopsClosedOpen}
+        eyebrow="준비 중"
+        title="상품 구매"
+        confirmLabel="알겠어요"
+        cancelLabel="닫기"
+        onCancel={() => setShopsClosedOpen(false)}
+        onConfirm={() => setShopsClosedOpen(false)}
+      >
+        <p>이 방은 아직 열리지 않았어요. 준비가 끝나면 들어갈 수 있어요.</p>
       </GuardianGate>
 
       {shareOpen && typeof document !== "undefined"
