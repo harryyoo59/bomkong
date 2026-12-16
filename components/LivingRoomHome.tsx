@@ -305,6 +305,7 @@ export function LivingRoomHome({
   const [shareOpen, setShareOpen] = useState(false);
   const [sharePhone, setSharePhone] = useState("");
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const [phoneLeave, setPhoneLeave] = useState(false);
   const captionId = useId();
   const youtubeKoUrl =
     youtubeChannelUrl?.trim() || YOUTUBE_CHANNEL_BY_LANG.ko;
@@ -705,28 +706,67 @@ export function LivingRoomHome({
 
   const leaveSite = () => {
     stopStoryVoiceNow();
-    // 핸드폰 바탕화면(홈)으로 나가기
-    // 이전 페이지(상품 등)로 돌아가면 안 됨 → history.back 쓰지 않음
-    try {
-      window.close();
-    } catch {
-      /* 브라우저가 막을 수 있음 */
+    const room = roomVideoRef.current;
+    if (room) {
+      room.pause();
+      room.muted = true;
     }
+    const tv = tvVideoRef.current;
+    if (tv) {
+      tv.pause();
+      tv.muted = true;
+    }
+    playingRef.current = false;
+    setPlaying(false);
 
+    // 이전 페이지(상품 등)로 돌아가면 안 됨 → history.back 쓰지 않음
+    // 핸드폰은 사이트가 홈 버튼을 대신 못 누르는 경우가 많아서,
+    // 바탕화면으로 보낸 뒤에도 남아 있으면 미는 안내를 띄운다.
     const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-    if (/Android/i.test(ua)) {
-      window.location.replace(
-        "intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;end",
-      );
+    const isAndroid = /Android/i.test(ua);
+    const isIos =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const isKakao = /KAKAOTALK/i.test(ua);
+    const phoneScreen = window.matchMedia("(max-width: 520px)").matches;
+
+    const showGuide = () => {
+      if (document.visibilityState === "hidden") return;
+      setPhoneLeave(true);
+    };
+
+    if (isKakao) {
+      showGuide();
+      window.location.href = isIos
+        ? "kakaoweb://closeBrowser"
+        : "kakaotalk://inappbrowser/close";
       return;
     }
 
-    // 아이폰·기타: 탭 닫기만 다시 시도 (사이트 안 다른 칸으로 이동 금지)
+    if (isAndroid) {
+      showGuide();
+      try {
+        window.close();
+      } catch {
+        /* 사이트가 연 창만 닫힘 */
+      }
+      try {
+        window.location.href =
+          "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;launchFlags=268435456;end";
+      } catch {
+        /* 바탕화면으로 못 보내면 안내만 남김 */
+      }
+      return;
+    }
+
     try {
-      window.open("", "_self");
       window.close();
     } catch {
-      /* ignore */
+      /* 사이트가 연 창만 닫힘 */
+    }
+
+    if (isIos || phoneScreen) {
+      showGuide();
     }
   };
 
@@ -1109,6 +1149,27 @@ export function LivingRoomHome({
           로그인 없이 갈 수 있어요.
         </p>
       </GuardianGate>
+
+      {phoneLeave && typeof document !== "undefined"
+        ? createPortal(
+            <div className="living-leave" role="status">
+              <div className="living-leave-copy">
+                <p className="living-leave-title">
+                  핸드폰 첫 화면으로
+                  <br />
+                  나가 주세요
+                </p>
+                <p className="living-leave-body">
+                  화면 맨 아래를 위로 밀어 주세요
+                </p>
+              </div>
+              <span className="living-leave-arrow" aria-hidden="true">
+                ↑
+              </span>
+            </div>,
+            document.body,
+          )
+        : null}
 
       {shareOpen && typeof document !== "undefined"
         ? createPortal(
