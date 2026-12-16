@@ -405,7 +405,7 @@ export function PublicEmoticonGallery({
         </p>
       ) : (
         <ul
-          className="public-emoticon-grid"
+          className={`public-emoticon-grid${isVideosTab ? "" : " is-sticker-grid"}`}
           aria-label={isVideosTab ? "동영상" : `${who} 이모티콘`}
         >
           {sortRows.map((row) => {
@@ -422,6 +422,7 @@ export function PublicEmoticonGallery({
             const item = row.item;
             const src = emoticonRoomPictureUrl(item);
             const motion = isMotionEmoticon(item);
+            const wideStill = !isVideosTab && !motion;
             const nameLabel = item.name || who;
             // 목록에는 제목 첫 줄만 (줄바꿈이 있으면 겹쳐 보이므로)
             const listTitle =
@@ -431,7 +432,7 @@ export function PublicEmoticonGallery({
                 {src && useAllowed ? (
                   <button
                     type="button"
-                    className="public-emoticon-thumb public-emoticon-thumb-btn"
+                    className={`public-emoticon-thumb public-emoticon-thumb-btn${wideStill ? " is-wide" : ""}`}
                     onClick={() => setPreview(item)}
                     aria-haspopup="dialog"
                     aria-controls={dialogId}
