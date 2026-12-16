@@ -13,7 +13,7 @@ import {
 import { safeNextPath } from "@/lib/parent-auth";
 
 /**
- * 구글에서 돌아온 뒤, 이 폰·브라우저에서 로그인을 마무리합니다.
+ * 카카오·구글에서 돌아온 뒤, 이 폰·브라우저에서 로그인을 마무리합니다.
  * (서버만으로 하면 쿠키가 안 붙는 경우가 있어 여기서 처리)
  */
 export default function AuthFinishPage() {

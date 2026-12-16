@@ -1,7 +1,7 @@
 # 부모 로그인 — 사장님 한 번만
 
 소설가처럼 **같은 화면에서 바로** 가입·접속합니다.
-**구글·전화(문자)** 로도 들어올 수 있어요. 메일 링크는 쓰지 않아요.
+**카카오·구글·전화(문자)** 로도 들어올 수 있어요. 메일 링크는 쓰지 않아요.
 
 ## 1) 이메일 확인 끄기 (이미 하셨으면 OK)
 
@@ -18,6 +18,24 @@ https://gjqekmpapsqozahabytt.supabase.co/auth/v1/callback
 ```
 
 3. [구글 로그인 설정](https://supabase.com/dashboard/project/gjqekmpapsqozahabytt/auth/providers) → Google 켜고 열쇠 넣기
+
+## 2-1) 카카오 로그인 켜기 (한국 손님용 · 아직 꺼져 있음)
+
+사이트 코드에는 카카오 버튼이 있지만, **아래를 사장님이 켜야** 실제로 들어옵니다.
+(에이전트가 카카오·수파베이스 열쇠를 만들거나 바꾸지 않음)
+
+1. [카카오 개발자](https://developers.kakao.com/) → 앱 만들기
+2. **REST API 키** 확인 (이게 Client ID)
+3. 카카오 로그인 켜기 + **Client Secret** 만들기·활성화
+4. Redirect URI(돌아올 주소)에 아래만 넣기:
+
+```text
+https://gjqekmpapsqozahabytt.supabase.co/auth/v1/callback
+```
+
+5. 동의 항목: 닉네임·프로필 사진 (이메일이 필요하면 Biz 앱 + account_email)
+6. [수파베이스 Kakao 설정](https://supabase.com/dashboard/project/gjqekmpapsqozahabytt/auth/providers) → **Kakao 켜기** → REST API 키·Client Secret 넣기 → 저장
+7. 이메일을 안 받으면 수파베이스 Kakao에서 **Allow users without an email** 켜기
 
 ## 3) 전화 로그인 켜기 (한 번)
 
@@ -49,7 +67,7 @@ http://localhost:3000/**
 ## 쓰는 방법
 
 1. 거실 → **로그인**
-2. 구글 / 전화 / 이메일·비밀번호
+2. 카카오 / 구글 / 전화 / 이메일·비밀번호
 
 성공하면 거실 왼쪽이 **로그 아웃**으로 바뀝니다.
 
