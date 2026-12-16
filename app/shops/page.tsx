@@ -4,7 +4,7 @@ import { shopsRoomAccess } from "@/lib/shops-room-access";
 
 export const dynamic = "force-dynamic";
 
-/** 지마켓·11번가·SSG·CJ온스타일은 사장님 구매 주소. 단추 이름에는 중간 업체 이름을 적지 않음 */
+/** 큰 가게는 사장님 구매 주소. 단추 이름에는 중간 업체 이름을 적지 않음 */
 const OTHER_SHOPS: {
   label: string;
   href?: string;
@@ -40,6 +40,16 @@ const OTHER_SHOPS: {
   {
     label: "CJ온스타일",
     href: "https://bitl.bz/IsUkWo",
+    tone: "btn-mall-adpick",
+  },
+  {
+    label: "롯데홈쇼핑",
+    href: "https://bitl.bz/vr7nPz",
+    tone: "btn-mall-adpick",
+  },
+  {
+    label: "GS샵",
+    href: "https://bitl.bz/ODJiJU",
     tone: "btn-mall-adpick",
   },
   {
@@ -100,8 +110,9 @@ export default async function ShopsPage() {
           ))}
         </ul>
         <p className="tiny muted center-text">
-          지마켓, 11번가, SSG, CJ온스타일로 들어가면, 그 가게에서 팔린 상품의
-          일정 금액을 받을 수 있어요. 다른 가게는 아직 가게 첫 화면으로 들어가요.
+          지마켓, 11번가, SSG, CJ온스타일, 롯데홈쇼핑, GS샵으로 들어가면, 그
+          가게에서 팔린 상품의 일정 금액을 받을 수 있어요. 다른 가게는 아직 가게
+          첫 화면으로 들어가요.
         </p>
       </section>
       <Link className="btn btn-soft btn-wide" href="/">
