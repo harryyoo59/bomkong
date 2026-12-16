@@ -511,6 +511,14 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
           >
             이메일로 로그인하기
           </button>
+          <button
+            type="button"
+            className="btn-login-method btn-wide btn-login-pending"
+            disabled
+          >
+            전화번호 연결(한국)
+            <span className="btn-login-pending-note">연결 작업중</span>
+          </button>
           {SHOW_PHONE_LOGIN ? (
             <button
               type="button"

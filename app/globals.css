@@ -2644,6 +2644,26 @@ label.form-row textarea {
   cursor: not-allowed;
 }
 
+.btn-login-pending {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 58px;
+  opacity: 1;
+  cursor: default;
+  background: #f4f6f5;
+}
+
+.btn-login-pending:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn-login-pending-note {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #9b2c2c;
+}
+
 .parent-consent {
   position: relative;
   display: flex;
