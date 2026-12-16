@@ -9,6 +9,7 @@ import {
   rememberParentLoginEmail,
 } from "@/lib/parent-auth-browser";
 import {
+  kakaoAuthorizeUrlWithoutEmail,
   parentAuthFinishUrl,
   parentPasswordResetRedirectUrl,
   safeNextPath,
@@ -164,7 +165,8 @@ export function ParentLoginForm({ nextPath = "/", initialError }: Props) {
       }
       if (data.url) {
         await new Promise((resolve) => window.setTimeout(resolve, 250));
-        window.location.assign(data.url);
+        // 이메일은 사업자 앱만 받을 수 있어, 그 동의는 빼고 닉네임·사진만 요청
+        window.location.assign(kakaoAuthorizeUrlWithoutEmail(data.url));
         return;
       }
       setMessage("카카오 창을 열지 못했어요. 다시 해 주세요.");
