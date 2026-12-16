@@ -1490,24 +1490,6 @@ label.form-row textarea {
   pointer-events: none;
 }
 
-/* 멈춘 그림: 글 있는 예전 그림을 핸드폰 너비로 크게 */
-.public-emoticon-grid.is-sticker-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.public-emoticon-thumb.is-wide {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 17 / 10;
-}
-
-.public-emoticon-thumb.is-wide img {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-}
-
 .public-emoticon-thumb video {
   width: 96px;
   height: 96px;

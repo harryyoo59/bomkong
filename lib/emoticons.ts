@@ -80,11 +80,24 @@ export function isMotionEmoticon(
 }
 
 /**
- * 로비에 보이는 그림.
- * 멈춘 그림은 글이 들어간 예전 크기(넓은 그림)를 쓰고,
- * 이미 움직이는 그림은 지금 올린 파일을 그대로 둔다.
+ * 방에 보이는 그림.
+ * 멈춘 그림은 글 없는 얼굴만. 글은 그림 밑에 따로 둔다.
+ * 움직이는 그림은 지금 파일을 그대로 둔다.
  */
 export function emoticonRoomPictureUrl(
+  item: Pick<
+    EmoticonItem,
+    "mimeType" | "name" | "storagePath" | "publicUrl" | "copyPublicUrl"
+  >,
+): string {
+  if (isMotionEmoticon(item)) {
+    return item.publicUrl?.trim() || "";
+  }
+  return item.publicUrl?.trim() || item.copyPublicUrl?.trim() || "";
+}
+
+/** 보낼 때 쓰는 그림. 멈춘 그림은 글이 들어간 넓은 그림 */
+export function emoticonSharePictureUrl(
   item: Pick<
     EmoticonItem,
     "mimeType" | "name" | "storagePath" | "publicUrl" | "copyPublicUrl"
