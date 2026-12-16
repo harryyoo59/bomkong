@@ -74,3 +74,29 @@ export function safeNextPath(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
   return raw;
 }
+
+/**
+ * 카카오 로그인 주소에서 이메일 동의를 뺍니다.
+ * 이메일 항목은 사업자 앱만 켤 수 있어서, 그대로 두면 카카오가 로그인을 거절합니다.
+ * 닉네임·사진 동의만 남깁니다.
+ */
+export function kakaoAuthorizeUrlWithoutEmail(rawUrl: string): string {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return rawUrl;
+  }
+  const scope = url.searchParams.get("scope");
+  if (!scope) return rawUrl;
+  const parts = scope.split(/[\s,]+/).filter(Boolean);
+  const next = parts.filter((item) => item !== "account_email");
+  if (next.length === parts.length) return rawUrl;
+  if (next.length === 0) {
+    url.searchParams.delete("scope");
+  } else {
+    const joiner = scope.includes(",") && !scope.includes(" ") ? "," : " ";
+    url.searchParams.set("scope", next.join(joiner));
+  }
+  return url.toString();
+}
