@@ -63,6 +63,11 @@ const OTHER_SHOPS: {
     tone: "btn-mall-adpick",
   },
   {
+    label: "풀무원",
+    href: "https://bitl.bz/Xbn7jz",
+    tone: "btn-mall-adpick",
+  },
+  {
     label: "링크프라이스",
     href: "https://www.linkprice.com",
     tone: "btn-mall-linkprice",
@@ -120,9 +125,9 @@ export default async function ShopsPage() {
           ))}
         </ul>
         <p className="tiny muted center-text">
-          지마켓, 11번가, SSG, CJ온스타일, 롯데홈쇼핑, GS샵, 하이마트, 클리오로
-          들어가면, 그 가게에서 팔린 상품의 일정 금액을 받을 수 있어요. 다른
-          가게는 아직 가게 첫 화면으로 들어가요.
+          지마켓, 11번가, SSG, CJ온스타일, 롯데홈쇼핑, GS샵, 하이마트, 클리오,
+          풀무원으로 들어가면, 그 가게에서 팔린 상품의 일정 금액을 받을 수
+          있어요. 다른 가게는 아직 가게 첫 화면으로 들어가요.
         </p>
       </section>
       <Link className="btn btn-soft btn-wide" href="/">
