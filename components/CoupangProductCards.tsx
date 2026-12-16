@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { GuardianGate } from "@/components/GuardianGate";
 import {
+  COUPANG_OVERSEAS_NOTICE,
   COUPANG_PARTNERS_DISCLOSURE,
   type CoupangGoodsProduct,
 } from "@/lib/coupang-goods";
@@ -21,6 +22,9 @@ export function CoupangProductCards({
 
   return (
     <>
+      <p className="muted" role="note">
+        {COUPANG_OVERSEAS_NOTICE}
+      </p>
       <p className="magnetic-letter-disclosure" role="note">
         {COUPANG_PARTNERS_DISCLOSURE}
       </p>

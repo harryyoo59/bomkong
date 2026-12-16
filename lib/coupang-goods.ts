@@ -5,6 +5,10 @@ export const COUPANG_PARTNERS_HOME_URL =
 export const COUPANG_PARTNERS_DISCLOSURE =
   "이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 
+/** 한국 밖에서 쿠팡이 막는 안내. 사장님이 본 권한 없음 화면이 이 경우 */
+export const COUPANG_OVERSEAS_NOTICE =
+  "외국에서는 쿠팡에서 구매할 수 없어요. 한국 밖에서 열면 권한이 없다는 화면이 나올 수 있습니다.";
+
 export type CoupangGoodsGroupId =
   | "age-0-3"
   | "age-3-5"

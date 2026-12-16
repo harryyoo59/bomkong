@@ -3,6 +3,7 @@ import { RoomVisitMark } from "@/components/RoomVisitMark";
 import { SiteShell } from "@/components/SiteShell";
 import {
   COUPANG_GOODS_GROUPS,
+  COUPANG_OVERSEAS_NOTICE,
   COUPANG_PARTNERS_DISCLOSURE,
   COUPANG_PARTNERS_HOME_URL,
 } from "@/lib/coupang-goods";
@@ -31,6 +32,7 @@ export default async function GoodsPage() {
         >
           쿠팡 상품 보기
         </a>
+        <p className="muted center-text">{COUPANG_OVERSEAS_NOTICE}</p>
         <p className="tiny muted center-text">{COUPANG_PARTNERS_DISCLOSURE}</p>
       </section>
 
