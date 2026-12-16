@@ -10,6 +10,10 @@ import {
   applyEmoticonGiftBillingBySubscription,
 } from "@/lib/emoticon-gifts";
 import {
+  noteEmoticonGiftPurchase,
+  noteEmoticonPurchase,
+} from "@/lib/emoticon-purchase-counts";
+import {
   getStripeEmoticonMonthlyPriceId,
   getStripeEmoticonYearlyPriceId,
   getStripeWebhookSecret,
@@ -178,12 +182,17 @@ export async function POST(request: Request) {
           );
           const subKind = emoticonKindOf(sub.metadata) || sessionKind;
           if (subKind === "emoticon_gift" || sessionKind === "emoticon_gift") {
+            const giftId = giftIdFromObject(session) || giftIdFromObject(sub);
             await markGiftBilling({
-              giftId: giftIdFromObject(session) || giftIdFromObject(sub),
+              giftId,
               status: "paid",
               customerId: rawCustomerId,
               subscriptionId: String(sub.id),
               paidUntil: paidUntilIso(sub),
+            });
+            await noteEmoticonGiftPurchase({
+              giftId,
+              subscriptionId: String(sub.id),
             });
           } else {
             const memberId = memberIdFromObject(session);
@@ -202,17 +211,21 @@ export async function POST(request: Request) {
               paidUntil: paidUntilIso(sub),
               email,
             };
-            if (useEmoticon) await markEmoticonBilling(payload);
-            else await markVideoBilling(payload);
+            if (useEmoticon) {
+              await markEmoticonBilling(payload);
+              await noteEmoticonPurchase(memberId);
+            } else await markVideoBilling(payload);
           }
         } else if (sessionKind === "emoticon_gift") {
+          const giftId = giftIdFromObject(session);
           await markGiftBilling({
-            giftId: giftIdFromObject(session),
+            giftId,
             status: "paid",
             customerId: rawCustomerId,
             subscriptionId: null,
             paidUntil: null,
           });
+          await noteEmoticonGiftPurchase({ giftId });
         } else {
           const memberId = memberIdFromObject(session);
           const email =
@@ -228,8 +241,10 @@ export async function POST(request: Request) {
             paidUntil: null,
             email,
           };
-          if (sessionKind === "emoticon") await markEmoticonBilling(payload);
-          else await markVideoBilling(payload);
+          if (sessionKind === "emoticon") {
+            await markEmoticonBilling(payload);
+            await noteEmoticonPurchase(memberId);
+          } else await markVideoBilling(payload);
         }
       }
     }
@@ -243,12 +258,17 @@ export async function POST(request: Request) {
         const kind = emoticonKindOf(sub.metadata);
         const rawCustomerId = sub.customer ? String(sub.customer) : null;
         if (kind === "emoticon_gift") {
+          const giftId = giftIdFromObject(sub);
           await markGiftBilling({
-            giftId: giftIdFromObject(sub),
+            giftId,
             status: "paid",
             customerId: rawCustomerId,
             subscriptionId: String(sub.id),
             paidUntil: paidUntilIso(sub),
+          });
+          await noteEmoticonGiftPurchase({
+            giftId,
+            subscriptionId: String(sub.id),
           });
         } else {
           const memberId = memberIdFromObject(sub);
@@ -260,8 +280,10 @@ export async function POST(request: Request) {
             paidUntil: paidUntilIso(sub),
             email: (sub.metadata?.email as string | undefined) || null,
           };
-          if (subscriptionLooksEmoticon(sub)) await markEmoticonBilling(payload);
-          else await markVideoBilling(payload);
+          if (subscriptionLooksEmoticon(sub)) {
+            await markEmoticonBilling(payload);
+            await noteEmoticonPurchase(memberId);
+          } else await markVideoBilling(payload);
         }
       }
     }

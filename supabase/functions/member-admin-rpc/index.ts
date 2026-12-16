@@ -20,6 +20,8 @@ const ALLOWED = new Set([
   "parent_active_counts",
   "record_room_visit",
   "room_visit_counts",
+  "record_emoticon_purchase",
+  "emoticon_purchase_counts",
 ]);
 
 const NEEDS_SECRET_ARG = new Set([
@@ -35,6 +37,8 @@ const NEEDS_SECRET_ARG = new Set([
   "get_emoticon_gift_for_member",
   "record_room_visit",
   "room_visit_counts",
+  "record_emoticon_purchase",
+  "emoticon_purchase_counts",
 ]);
 
 Deno.serve(async (req: Request) => {

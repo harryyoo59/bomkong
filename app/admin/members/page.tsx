@@ -19,6 +19,10 @@ import {
   formatParentSignupCountsLine,
 } from "@/lib/parent-signup-counts";
 import {
+  fetchEmoticonPurchaseCounts,
+  formatEmoticonPurchaseCountsLine,
+} from "@/lib/emoticon-purchase-counts";
+import {
   fetchRoomVisitCounts,
   formatRoomVisitCountsLine,
 } from "@/lib/room-visit-counts";
@@ -50,12 +54,13 @@ export default async function AdminMembersPage() {
     );
   }
 
-  const [signupCounts, activeCounts, coupangVisits, shopVisits] =
+  const [signupCounts, activeCounts, coupangVisits, shopVisits, emoticonBuys] =
     await Promise.all([
       fetchParentSignupCounts(),
       fetchParentActiveCounts(),
       fetchRoomVisitCounts("coupang"),
       fetchRoomVisitCounts("shops"),
+      fetchEmoticonPurchaseCounts(),
     ]);
   const signupCountsLine = formatParentSignupCountsLine(signupCounts);
   const activeCountsLine = formatParentActiveCountsLine(activeCounts);
@@ -67,6 +72,7 @@ export default async function AdminMembersPage() {
         signupCountsLine={signupCountsLine}
         activeCountsLine={activeCountsLine}
         subscriberCountsLine={SUBSCRIBER_COUNTS_PLACEHOLDER_LINE}
+        emoticonPurchaseLine={formatEmoticonPurchaseCountsLine(emoticonBuys)}
         subscriberWatchAvgLine={SUBSCRIBER_WATCH_AVG_PLACEHOLDER_LINE}
         extraStatLines={[
           ...MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES,

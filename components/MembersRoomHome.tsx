@@ -15,6 +15,7 @@ type Props = {
   signupCountsLine?: string;
   activeCountsLine?: string;
   subscriberCountsLine?: string;
+  emoticonPurchaseLine?: string;
   subscriberWatchAvgLine?: string;
   extraStatLines?: string[];
 };
@@ -23,6 +24,7 @@ export function MembersRoomHome({
   signupCountsLine,
   activeCountsLine,
   subscriberCountsLine,
+  emoticonPurchaseLine,
   subscriberWatchAvgLine,
   extraStatLines,
 }: Props) {
@@ -156,6 +158,11 @@ export function MembersRoomHome({
       {subscriberCountsLine ? (
         <p className="tiny muted" aria-label="정기 구독 회원">
           {subscriberCountsLine}
+        </p>
+      ) : null}
+      {emoticonPurchaseLine ? (
+        <p className="tiny muted" aria-label="이모티콘 구매 인원">
+          {emoticonPurchaseLine}
         </p>
       ) : null}
       {subscriberWatchAvgLine ? (
