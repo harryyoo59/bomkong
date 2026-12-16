@@ -10,7 +10,7 @@ import {
   deleteVideoOriginalOnServer,
   fetchVideoOriginalsFromServer,
   nextVideoOriginalSeqNo,
-  updateVideoOriginalTitleOnServer,
+  updateVideoOriginalOnServer,
   upsertVideoOriginalOnServer,
 } from "@/lib/video-originals-server";
 
@@ -147,6 +147,7 @@ export async function publishVideoOriginalMetaAction(input: {
 export async function renameVideoOriginalAction(
   id: string,
   title: string,
+  seqNo: number,
 ): Promise<
   { ok: true; item: VideoOriginalItem } | { ok: false; message: string }
 > {
@@ -158,17 +159,21 @@ export async function renameVideoOriginalAction(
     };
   }
   const safeId = String(id || "").trim();
+  const nextSeq = Math.floor(Number(seqNo));
   if (!safeId) {
     return { ok: false, message: "원본을 찾지 못했어요." };
   }
+  if (!Number.isFinite(nextSeq) || nextSeq < 1) {
+    return { ok: false, message: "보관 번호는 1 이상으로 적어 주세요." };
+  }
   try {
-    const item = await updateVideoOriginalTitleOnServer(safeId, title);
+    const item = await updateVideoOriginalOnServer(safeId, title, nextSeq);
     return { ok: true, item };
   } catch (err) {
     return {
       ok: false,
       message:
-        err instanceof Error ? err.message : "제목을 고치지 못했어요.",
+        err instanceof Error ? err.message : "번호와 제목을 고치지 못했어요.",
     };
   }
 }

@@ -52,7 +52,7 @@ export async function fetchVideoOriginalsFromServer(): Promise<
   const { data, error } = await supabase
     .from("video_originals")
     .select("id,seq_no,title,name,note,added_at,storage_path,mime_type")
-    .order("seq_no", { ascending: true });
+    .order("seq_no", { ascending: false });
 
   if (error) {
     throw new Error(error.message || "원본 목록을 불러오지 못했어요.");
@@ -134,23 +134,47 @@ export async function upsertVideoOriginalOnServer(input: {
   };
 }
 
-export async function updateVideoOriginalTitleOnServer(
+function originalEditError(err: unknown, fallback: string): Error {
+  const message = err instanceof Error ? err.message : "";
+  if (
+    message.includes("seq_taken") ||
+    message.includes("duplicate key") ||
+    message.includes("video_originals_seq")
+  ) {
+    return new Error("이미 그 번호가 있어요. 다른 번호를 적어 주세요.");
+  }
+  if (message.includes("bad_seq")) {
+    return new Error("보관 번호는 1 이상으로 적어 주세요.");
+  }
+  if (message.includes("not_found")) {
+    return new Error("원본을 찾지 못했어요.");
+  }
+  if (message) return new Error(message);
+  return new Error(fallback);
+}
+
+export async function updateVideoOriginalOnServer(
   id: string,
   title: string,
+  seqNo: number,
 ): Promise<VideoOriginalItem> {
   const trimmed = title.trim();
   if (!trimmed) {
     throw new Error("영상 제목을 적어 주세요.");
   }
+  if (!Number.isFinite(seqNo) || seqNo < 1) {
+    throw new Error("보관 번호는 1 이상으로 적어 주세요.");
+  }
   const supabase = createSupabaseServerClient();
-  const { error } = await supabase.rpc("update_video_original_title", {
+  const { error } = await supabase.rpc("update_video_original_meta", {
     p_secret: getMediaWriteSecret(),
     p_id: id,
     p_title: trimmed,
+    p_seq_no: Math.floor(seqNo),
   });
 
   if (error) {
-    throw new Error(error.message || "제목을 고치지 못했어요.");
+    throw originalEditError(error, "번호와 제목을 고치지 못했어요.");
   }
 
   const { data, error: readError } = await supabase
@@ -160,7 +184,7 @@ export async function updateVideoOriginalTitleOnServer(
     .maybeSingle();
 
   if (readError) {
-    throw new Error(readError.message || "제목을 고치지 못했어요.");
+    throw new Error(readError.message || "번호와 제목을 고치지 못했어요.");
   }
   const item = data ? rowToItem(data as VideoOriginalRow) : null;
   if (!item) {

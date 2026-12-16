@@ -14,6 +14,10 @@ import {
   type VideoOriginalItem,
 } from "@/lib/video-originals";
 
+function sortOriginals(list: VideoOriginalItem[]): VideoOriginalItem[] {
+  return [...list].sort((a, b) => b.seqNo - a.seqNo);
+}
+
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -39,6 +43,7 @@ export function VideoOriginalVaultRoom() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
+  const [editSeq, setEditSeq] = useState("");
 
   async function refresh(options?: { fillNextSeq?: boolean }) {
     const result = await listVideoOriginalsAction();
@@ -46,7 +51,7 @@ export function VideoOriginalVaultRoom() {
       setMessage(result.message);
       return;
     }
-    setItems(result.items);
+    setItems(sortOriginals(result.items));
     if (options?.fillNextSeq !== false) {
       setSeqNoInput(String(result.nextSeqNo));
     }
@@ -62,7 +67,7 @@ export function VideoOriginalVaultRoom() {
         setReady(true);
         return;
       }
-      setItems(result.items);
+      setItems(sortOriginals(result.items));
       setSeqNoInput(String(result.nextSeqNo));
       setReady(true);
     })();
@@ -120,9 +125,7 @@ export function VideoOriginalVaultRoom() {
         file: pendingFile,
       });
       setItems((prev) =>
-        [...prev.filter((it) => it.id !== item.id), item].sort(
-          (a, b) => a.seqNo - b.seqNo,
-        ),
+        sortOriginals([...prev.filter((it) => it.id !== item.id), item]),
       );
       setTitle("");
       setPendingFile(null);
@@ -176,26 +179,43 @@ export function VideoOriginalVaultRoom() {
   function startEdit(item: VideoOriginalItem) {
     setEditId(item.id);
     setEditTitle(item.title);
+    setEditSeq(String(item.seqNo));
     setMessage("");
+  }
+
+  function cancelEdit() {
+    setEditId(null);
+    setEditTitle("");
+    setEditSeq("");
   }
 
   async function saveEdit(e: React.FormEvent) {
     e.preventDefault();
     if (!editId || busyId) return;
+    const seqNo = Math.floor(Number(editSeq));
+    if (!Number.isFinite(seqNo) || seqNo < 1) {
+      setMessage("보관 번호는 1 이상으로 적어 주세요.");
+      return;
+    }
+    if (items.some((it) => it.id !== editId && it.seqNo === seqNo)) {
+      setMessage(`이미 ${seqNo}번이 있어요. 다른 번호를 적어 주세요.`);
+      return;
+    }
     setBusyId(editId);
     try {
-      const result = await renameVideoOriginalAction(editId, editTitle);
+      const result = await renameVideoOriginalAction(editId, editTitle, seqNo);
       if (!result.ok) {
         setMessage(result.message);
         return;
       }
       setItems((prev) =>
-        prev.map((it) => (it.id === result.item.id ? result.item : it)),
+        sortOriginals(
+          prev.map((it) => (it.id === result.item.id ? result.item : it)),
+        ),
       );
-      setEditId(null);
-      setEditTitle("");
+      cancelEdit();
       setMessage(
-        `${result.item.seqNo}번 제목을 「${result.item.title}」으로 바꿨어요.`,
+        `${result.item.seqNo}번 「${result.item.title}」으로 저장했어요.`,
       );
     } finally {
       setBusyId(null);
@@ -237,8 +257,8 @@ export function VideoOriginalVaultRoom() {
     <div className="admin-wrap">
       <form key={formKey} className="admin-form" onSubmit={onAdd}>
         <p className="form-hint">
-          손님 영상보기·유튜브와는 상관없어요. 원본만 1번부터 순서대로 쌓아
-          두고, 필요할 때 내려받아요.
+          손님 영상보기·유튜브와는 상관없어요. 번호가 큰 것이 위, 1번은 맨
+          아래예요. 필요할 때 내려받아요.
         </p>
 
         <label>
@@ -293,7 +313,7 @@ export function VideoOriginalVaultRoom() {
       {message ? <p className="form-msg">{message}</p> : null}
 
       <section>
-        <h2 className="section-title">원본 목록 · 1번부터</h2>
+        <h2 className="section-title">원본 목록 · 1번은 맨 아래</h2>
         {items.length === 0 ? (
           <AdminEmptyText roomKey="video-originals" />
         ) : (
@@ -314,7 +334,20 @@ export function VideoOriginalVaultRoom() {
                 {editId === item.id ? (
                   <form className="admin-form" onSubmit={saveEdit}>
                     <label>
-                      제목 고치기
+                      보관 번호
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        step={1}
+                        value={editSeq}
+                        onChange={(e) => setEditSeq(e.target.value)}
+                        disabled={busyId === item.id}
+                        required
+                      />
+                    </label>
+                    <label>
+                      제목
                       <input
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
@@ -328,15 +361,12 @@ export function VideoOriginalVaultRoom() {
                         className="btn btn-soft"
                         disabled={busyId === item.id}
                       >
-                        제목 저장
+                        저장
                       </button>
                       <button
                         type="button"
                         className="btn btn-soft"
-                        onClick={() => {
-                          setEditId(null);
-                          setEditTitle("");
-                        }}
+                        onClick={cancelEdit}
                         disabled={busyId === item.id}
                       >
                         취소
@@ -359,7 +389,7 @@ export function VideoOriginalVaultRoom() {
                       onClick={() => startEdit(item)}
                       disabled={busyId === item.id}
                     >
-                      제목 고치기
+                      번호·제목 고치기
                     </button>
                     <button
                       type="button"
