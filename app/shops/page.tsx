@@ -10,19 +10,29 @@ const OTHER_SHOPS: {
   label: string;
   href?: string;
   tone: string;
+  /** 있으면 연결 안 하고 안내만 보여 줌 */
+  pendingNote?: string;
 }[] = [
   {
     label: "네이버 쇼핑 커넥트",
-    href: "https://brandconnect.naver.com/about",
     tone: "btn-mall-naver",
+    pendingNote: "지금 연결 작업 중이에요",
   },
   {
     label: "올리브영 쇼핑 큐레이터",
-    href: "https://www.oliveyoung.co.kr",
     tone: "btn-mall-olive",
+    pendingNote: "지금 연결 작업 중이에요",
   },
-  { label: "지그재그", href: "https://www.zigzag.kr", tone: "btn-mall-zigzag" },
-  { label: "오늘의집 큐레이터", href: "https://ohou.se", tone: "btn-mall-ohouse" },
+  {
+    label: "지그재그",
+    tone: "btn-mall-zigzag",
+    pendingNote: "지금 연결 작업 중이에요",
+  },
+  {
+    label: "오늘의집 큐레이터",
+    tone: "btn-mall-ohouse",
+    pendingNote: "지금 연결 작업 중이에요",
+  },
   {
     label: "지마켓",
     href: "https://bitl.bz/Z7xjS2",
@@ -114,7 +124,18 @@ export default async function ShopsPage() {
           </li>
           {OTHER_SHOPS.map((shop) => (
             <li key={shop.label}>
-              {shop.href ? (
+              {shop.pendingNote ? (
+                <span
+                  className={`btn btn-wide btn-mall-pending ${shop.tone}`}
+                  role="status"
+                  aria-disabled="true"
+                >
+                  {shop.label}
+                  <span className="btn-mall-pending-note">
+                    {shop.pendingNote}
+                  </span>
+                </span>
+              ) : shop.href ? (
                 <a
                   className={`btn btn-wide ${shop.tone}`}
                   href={shop.href}
