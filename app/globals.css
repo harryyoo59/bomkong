@@ -447,6 +447,28 @@ textarea {
   filter: brightness(0.95);
 }
 
+/* 연결 준비 중 가게 — 링크 없음 · 색은 유지하고 안내만 */
+.btn-mall-pending {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 3.4rem;
+  cursor: default;
+  pointer-events: none;
+  opacity: 0.92;
+  filter: none;
+}
+
+.btn-mall-pending-note {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: inherit;
+  opacity: 0.88;
+}
+
 /* 2번 방: 흰 카드 위의 흰 버튼이 밋밋해서 칸마다 색을 나눔 */
 .btn-room {
   color: #1f2a2e;
