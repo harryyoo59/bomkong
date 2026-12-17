@@ -10,19 +10,29 @@ const OTHER_SHOPS: {
   label: string;
   href?: string;
   tone: string;
+  /** 있으면 그 가게로 연결하지 않고, 단추 자리에 이 안내만 보여 준다 */
+  notice?: string;
 }[] = [
   {
     label: "네이버 쇼핑 커넥트",
-    href: "https://brandconnect.naver.com/about",
+    notice: "지금 연결 작업 중이에요",
     tone: "btn-mall-naver",
   },
   {
     label: "올리브영 쇼핑 큐레이터",
-    href: "https://www.oliveyoung.co.kr",
+    notice: "지금 연결 작업 중이에요",
     tone: "btn-mall-olive",
   },
-  { label: "지그재그", href: "https://www.zigzag.kr", tone: "btn-mall-zigzag" },
-  { label: "오늘의집 큐레이터", href: "https://ohou.se", tone: "btn-mall-ohouse" },
+  {
+    label: "지그재그",
+    notice: "지금 연결 작업 중이에요",
+    tone: "btn-mall-zigzag",
+  },
+  {
+    label: "오늘의집 큐레이터",
+    notice: "지금 연결 작업 중이에요",
+    tone: "btn-mall-ohouse",
+  },
   {
     label: "지마켓",
     href: "https://bitl.bz/Z7xjS2",
@@ -114,7 +124,23 @@ export default async function ShopsPage() {
           </li>
           {OTHER_SHOPS.map((shop) => (
             <li key={shop.label}>
-              {shop.href ? (
+              {shop.notice ? (
+                <span
+                  className={`btn btn-wide ${shop.tone}`}
+                  role="status"
+                  style={{
+                    cursor: "default",
+                    flexDirection: "column",
+                    gap: "2px",
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {shop.label}
+                  <span style={{ fontSize: "0.92rem", fontWeight: 800 }}>
+                    {shop.notice}
+                  </span>
+                </span>
+              ) : shop.href ? (
                 <a
                   className={`btn btn-wide ${shop.tone}`}
                   href={shop.href}
