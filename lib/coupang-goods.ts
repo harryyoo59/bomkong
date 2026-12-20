@@ -90,6 +90,14 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     coupangUrl: "https://link.coupang.com/a/jpkOpMirRs",
   },
   {
+    id: "pororo-spoon-set",
+    groupId: "age-0-7",
+    ageLabel: "어린이집·유치원 등원 준비물",
+    productName:
+      "릴팡 뽀로로잡스 입체 편한 어린이 스푼+포크+케이스 세트 PR5980, 혼합색상, 1세트",
+    coupangUrl: "https://link.coupang.com/a/jAXj7YcckC",
+  },
+  {
     id: "nap-blanket",
     groupId: "general",
     ageLabel: "어린이집·유치원 등원 준비물",
