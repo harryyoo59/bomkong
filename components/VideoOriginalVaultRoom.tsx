@@ -9,14 +9,13 @@ import {
 import { AdminEmptyText } from "@/components/AdminEmptyText";
 import { publishVideoOriginalWithFile } from "@/lib/video-originals-client";
 import {
+  VIDEO_ORIGINAL_SEQ_HINT,
   downloadFileName,
   makeVideoOriginalId,
+  normalizeVideoOriginalSeq,
+  sortVideoOriginals,
   type VideoOriginalItem,
 } from "@/lib/video-originals";
-
-function sortOriginals(list: VideoOriginalItem[]): VideoOriginalItem[] {
-  return [...list].sort((a, b) => b.seqNo - a.seqNo);
-}
 
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -32,7 +31,7 @@ function downloadBlob(blob: Blob, fileName: string) {
 
 export function VideoOriginalVaultRoom() {
   const [items, setItems] = useState<VideoOriginalItem[]>([]);
-  const [seqNoInput, setSeqNoInput] = useState("1");
+  const [seqNoInput, setSeqNoInput] = useState("0");
   const [ready, setReady] = useState(false);
   const [title, setTitle] = useState("");
   const [fileLabel, setFileLabel] = useState("");
@@ -51,9 +50,9 @@ export function VideoOriginalVaultRoom() {
       setMessage(result.message);
       return;
     }
-    setItems(sortOriginals(result.items));
+    setItems(sortVideoOriginals(result.items));
     if (options?.fillNextSeq !== false) {
-      setSeqNoInput(String(result.nextSeqNo));
+      setSeqNoInput(result.nextSeqNo);
     }
   }
 
@@ -67,8 +66,8 @@ export function VideoOriginalVaultRoom() {
         setReady(true);
         return;
       }
-      setItems(sortOriginals(result.items));
-      setSeqNoInput(String(result.nextSeqNo));
+      setItems(sortVideoOriginals(result.items));
+      setSeqNoInput(result.nextSeqNo);
       setReady(true);
     })();
     return () => {
@@ -101,9 +100,9 @@ export function VideoOriginalVaultRoom() {
       return;
     }
 
-    const seqNo = Math.floor(Number(seqNoInput));
-    if (!Number.isFinite(seqNo) || seqNo < 1) {
-      setMessage("보관 번호는 1 이상으로 적어 주세요.");
+    const seqNo = normalizeVideoOriginalSeq(seqNoInput);
+    if (!seqNo) {
+      setMessage(VIDEO_ORIGINAL_SEQ_HINT);
       return;
     }
     if (items.some((it) => it.seqNo === seqNo)) {
@@ -125,7 +124,7 @@ export function VideoOriginalVaultRoom() {
         file: pendingFile,
       });
       setItems((prev) =>
-        sortOriginals([...prev.filter((it) => it.id !== item.id), item]),
+        sortVideoOriginals([...prev.filter((it) => it.id !== item.id), item]),
       );
       setTitle("");
       setPendingFile(null);
@@ -179,7 +178,7 @@ export function VideoOriginalVaultRoom() {
   function startEdit(item: VideoOriginalItem) {
     setEditId(item.id);
     setEditTitle(item.title);
-    setEditSeq(String(item.seqNo));
+    setEditSeq(item.seqNo);
     setMessage("");
   }
 
@@ -192,9 +191,9 @@ export function VideoOriginalVaultRoom() {
   async function saveEdit(e: React.FormEvent) {
     e.preventDefault();
     if (!editId || busyId) return;
-    const seqNo = Math.floor(Number(editSeq));
-    if (!Number.isFinite(seqNo) || seqNo < 1) {
-      setMessage("보관 번호는 1 이상으로 적어 주세요.");
+    const seqNo = normalizeVideoOriginalSeq(editSeq);
+    if (!seqNo) {
+      setMessage(VIDEO_ORIGINAL_SEQ_HINT);
       return;
     }
     if (items.some((it) => it.id !== editId && it.seqNo === seqNo)) {
@@ -209,7 +208,7 @@ export function VideoOriginalVaultRoom() {
         return;
       }
       setItems((prev) =>
-        sortOriginals(
+        sortVideoOriginals(
           prev.map((it) => (it.id === result.item.id ? result.item : it)),
         ),
       );
@@ -257,24 +256,24 @@ export function VideoOriginalVaultRoom() {
     <div className="admin-wrap">
       <form key={formKey} className="admin-form" onSubmit={onAdd}>
         <p className="form-hint">
-          손님 영상보기·유튜브와는 상관없어요. 번호가 큰 것이 위, 1번은 맨
-          아래예요. 필요할 때 내려받아요.
+          손님 영상보기·유튜브와는 상관없어요. 번호는 0, 1, 1-1, 2, 2-1처럼
+          두고, 큰 번호가 위·0번은 맨 아래예요. 필요할 때 내려받아요.
         </p>
 
         <label>
           보관 번호
           <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
+            type="text"
+            inputMode="text"
             value={seqNoInput}
             onChange={(e) => setSeqNoInput(e.target.value)}
-            placeholder="예: 1"
+            placeholder="예: 0 또는 1-1"
             required
             disabled={adding}
           />
-          <span className="file-note">원하는 번호를 직접 적을 수 있어요.</span>
+          <span className="file-note">
+            0, 1, 1-1, 2, 2-1처럼 원하는 번호를 직접 적을 수 있어요.
+          </span>
         </label>
 
         <label>
@@ -313,7 +312,7 @@ export function VideoOriginalVaultRoom() {
       {message ? <p className="form-msg">{message}</p> : null}
 
       <section>
-        <h2 className="section-title">원본 목록 · 1번은 맨 아래</h2>
+        <h2 className="section-title">원본 목록 · 0번은 맨 아래</h2>
         {items.length === 0 ? (
           <AdminEmptyText roomKey="video-originals" />
         ) : (
@@ -336,10 +335,8 @@ export function VideoOriginalVaultRoom() {
                     <label>
                       보관 번호
                       <input
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        step={1}
+                        type="text"
+                        inputMode="text"
                         value={editSeq}
                         onChange={(e) => setEditSeq(e.target.value)}
                         disabled={busyId === item.id}

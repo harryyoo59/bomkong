@@ -3,13 +3,17 @@ import { getMediaWriteSecret } from "@/lib/media-write-secret";
 import { createSupabaseServerClient, SUPABASE_URL } from "@/lib/supabase-public";
 import {
   VIDEO_ORIGINALS_BUCKET,
+  VIDEO_ORIGINAL_SEQ_HINT,
+  nextVideoOriginalSeqLabel,
+  normalizeVideoOriginalSeq,
+  sortVideoOriginals,
   videoOriginalPublicUrl,
   type VideoOriginalItem,
 } from "@/lib/video-originals";
 
 type VideoOriginalRow = {
   id: string;
-  seq_no: number;
+  seq_no: string | number;
   title: string;
   name: string;
   note: string;
@@ -22,8 +26,8 @@ function rowToItem(row: VideoOriginalRow): VideoOriginalItem | null {
   if (!row?.id) return null;
   const title = typeof row.title === "string" ? row.title.trim() : "";
   if (!title) return null;
-  const seqNo = Number(row.seq_no);
-  if (!Number.isFinite(seqNo) || seqNo < 1) return null;
+  const seqNo = normalizeVideoOriginalSeq(row.seq_no);
+  if (!seqNo) return null;
   const storagePath =
     typeof row.storage_path === "string" && row.storage_path.trim()
       ? row.storage_path.trim()
@@ -51,38 +55,27 @@ export async function fetchVideoOriginalsFromServer(): Promise<
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
     .from("video_originals")
-    .select("id,seq_no,title,name,note,added_at,storage_path,mime_type")
-    .order("seq_no", { ascending: false });
+    .select("id,seq_no,title,name,note,added_at,storage_path,mime_type");
 
   if (error) {
     throw new Error(error.message || "원본 목록을 불러오지 못했어요.");
   }
 
-  return ((data as VideoOriginalRow[] | null) ?? [])
-    .map(rowToItem)
-    .filter((it): it is VideoOriginalItem => Boolean(it));
+  return sortVideoOriginals(
+    ((data as VideoOriginalRow[] | null) ?? [])
+      .map(rowToItem)
+      .filter((it): it is VideoOriginalItem => Boolean(it)),
+  );
 }
 
-export async function nextVideoOriginalSeqNo(): Promise<number> {
-  const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("video_originals")
-    .select("seq_no")
-    .order("seq_no", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(error.message || "다음 번호를 정하지 못했어요.");
-  }
-
-  const last = data && typeof data.seq_no === "number" ? data.seq_no : 0;
-  return Math.max(1, last + 1);
+export async function nextVideoOriginalSeqNo(): Promise<string> {
+  const items = await fetchVideoOriginalsFromServer();
+  return nextVideoOriginalSeqLabel(items.map((it) => it.seqNo));
 }
 
 export async function upsertVideoOriginalOnServer(input: {
   id: string;
-  seqNo: number;
+  seqNo: string;
   title: string;
   name: string;
   addedAt?: string;
@@ -94,8 +87,9 @@ export async function upsertVideoOriginalOnServer(input: {
   if (!title) {
     throw new Error("영상 제목이 없어요.");
   }
-  if (!Number.isFinite(input.seqNo) || input.seqNo < 1) {
-    throw new Error("보관 번호가 올바르지 않아요.");
+  const seqNo = normalizeVideoOriginalSeq(input.seqNo);
+  if (!seqNo) {
+    throw new Error(VIDEO_ORIGINAL_SEQ_HINT);
   }
 
   const addedAt =
@@ -108,7 +102,7 @@ export async function upsertVideoOriginalOnServer(input: {
   const { error } = await supabase.rpc("upsert_video_original", {
     p_secret: getMediaWriteSecret(),
     p_id: input.id,
-    p_seq_no: input.seqNo,
+    p_seq_no: seqNo,
     p_title: title,
     p_name: input.name || "",
     p_added_at: addedAt,
@@ -122,7 +116,7 @@ export async function upsertVideoOriginalOnServer(input: {
 
   return {
     id: input.id,
-    seqNo: input.seqNo,
+    seqNo,
     title,
     name: input.name || "",
     addedAt,
@@ -144,7 +138,7 @@ function originalEditError(err: unknown, fallback: string): Error {
     return new Error("이미 그 번호가 있어요. 다른 번호를 적어 주세요.");
   }
   if (message.includes("bad_seq")) {
-    return new Error("보관 번호는 1 이상으로 적어 주세요.");
+    return new Error(VIDEO_ORIGINAL_SEQ_HINT);
   }
   if (message.includes("not_found")) {
     return new Error("원본을 찾지 못했어요.");
@@ -156,21 +150,22 @@ function originalEditError(err: unknown, fallback: string): Error {
 export async function updateVideoOriginalOnServer(
   id: string,
   title: string,
-  seqNo: number,
+  seqNo: string,
 ): Promise<VideoOriginalItem> {
   const trimmed = title.trim();
   if (!trimmed) {
     throw new Error("영상 제목을 적어 주세요.");
   }
-  if (!Number.isFinite(seqNo) || seqNo < 1) {
-    throw new Error("보관 번호는 1 이상으로 적어 주세요.");
+  const nextSeq = normalizeVideoOriginalSeq(seqNo);
+  if (!nextSeq) {
+    throw new Error(VIDEO_ORIGINAL_SEQ_HINT);
   }
   const supabase = createSupabaseServerClient();
   const { error } = await supabase.rpc("update_video_original_meta", {
     p_secret: getMediaWriteSecret(),
     p_id: id,
     p_title: trimmed,
-    p_seq_no: Math.floor(seqNo),
+    p_seq_no: nextSeq,
   });
 
   if (error) {

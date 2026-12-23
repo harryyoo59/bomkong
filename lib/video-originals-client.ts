@@ -15,7 +15,7 @@ import {
  */
 export async function publishVideoOriginalWithFile(input: {
   id: string;
-  seqNo: number;
+  seqNo: string;
   title: string;
   name: string;
   addedAt: string;
