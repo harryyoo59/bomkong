@@ -25,7 +25,7 @@ const OTHER_SHOPS: {
   },
   {
     label: "지그재그",
-    href: "https://zigzag.kr/catalog/products/172728100",
+    href: "https://s.zigzag.kr/abr/9d2RCpGwHw",
     tone: "btn-mall-zigzag",
   },
   {
