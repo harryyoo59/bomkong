@@ -36,6 +36,33 @@ const TABS: { id: GalleryTab; label: string }[] = [
   { id: "etc", label: "기타" },
 ];
 
+const EMOTICON_TAB_STORAGE_KEY = "bomkong_emoticon_tab_v1";
+
+function isGalleryTab(value: string): value is GalleryTab {
+  return TABS.some((entry) => entry.id === value);
+}
+
+/** 손님이 마지막으로 누른 칸. 없으면 봄이 */
+function readEmoticonGalleryTab(): GalleryTab {
+  if (typeof window === "undefined") return "bomi";
+  try {
+    const raw = window.localStorage.getItem(EMOTICON_TAB_STORAGE_KEY);
+    if (raw && isGalleryTab(raw)) return raw;
+  } catch {
+    /* ignore */
+  }
+  return "bomi";
+}
+
+function writeEmoticonGalleryTab(tab: GalleryTab): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(EMOTICON_TAB_STORAGE_KEY, tab);
+  } catch {
+    /* ignore */
+  }
+}
+
 /** 그림 파일을 새로 바꿨을 때 옛 그림이 남지 않게 */
 function emoticonDisplayUrl(src: string): string {
   const bare = src.split("?")[0];
@@ -140,6 +167,7 @@ export function PublicEmoticonGallery({
   giftGuest = false,
 }: Props) {
   const [tab, setTab] = useState<GalleryTab>("bomi");
+  const [tabReady, setTabReady] = useState(false);
   const [items, setItems] = useState<EmoticonItem[]>([]);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
@@ -159,10 +187,13 @@ export function PublicEmoticonGallery({
   }, [canUse]);
 
   useEffect(() => {
+    setTab(readEmoticonGalleryTab());
     setSortMode(readEmoticonSortMode());
+    setTabReady(true);
   }, []);
 
   useEffect(() => {
+    if (!tabReady) return;
     let cancelled = false;
     setReady(false);
     setMessage("");
@@ -193,7 +224,7 @@ export function PublicEmoticonGallery({
     return () => {
       cancelled = true;
     };
-  }, [tab]);
+  }, [tab, tabReady]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -363,7 +394,10 @@ export function PublicEmoticonGallery({
             role="tab"
             aria-selected={tab === entry.id}
             className={`btn${tab === entry.id ? " btn-primary" : " btn-soft"}`}
-            onClick={() => setTab(entry.id)}
+            onClick={() => {
+              writeEmoticonGalleryTab(entry.id);
+              setTab(entry.id);
+            }}
           >
             {entry.label}
           </button>
