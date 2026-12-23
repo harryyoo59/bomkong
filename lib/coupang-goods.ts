@@ -113,7 +113,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
   },
   {
     id: "nap-blanket",
-    groupId: "general",
+    groupId: "general-living",
     ageLabel: "어린이집·유치원 등원 준비물",
     productName: "아리베베 어린이집 낮잠이불 세트 분리형, 화이트베어핑크",
     coupangUrl: "https://link.coupang.com/a/jq8dR0VsVU",
