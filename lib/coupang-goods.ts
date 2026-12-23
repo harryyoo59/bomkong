@@ -125,6 +125,24 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     coupangUrl: "https://link.coupang.com/a/jq8dR0VsVU",
     imageUrl: "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/482055527687626-87c385b2-20a6-4a65-a12f-5e57e921b4e6.jpg",
   },
+  {
+    id: "kamill-hand-cream",
+    groupId: "cosmetics",
+    ageLabel: "엄마 손 보습 · 자주 씻는 손에",
+    productName: "카밀 핸드크림 클래식, 100ml, 3개",
+    coupangUrl: "https://link.coupang.com/a/jl8SMg9e6T",
+    imageUrl:
+      "https://static.coupangcdn.com/image/retail/images/9005199248257834-3178091d-e7ca-4928-8021-d955d8f94f67.jpg",
+  },
+  {
+    id: "senka-perfect-whip",
+    groupId: "cosmetics",
+    ageLabel: "엄마 세안 · 매일 쓰는 클렌징폼",
+    productName: "센카 퍼펙트 휩 페이셜 워시 FA 클렌징폼, 120g, 2개",
+    coupangUrl: "https://link.coupang.com/a/jl8VTUwxAi",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/656f/1e8af175591eb5103a1ffa045d146c4536e976b1df86f6ec76bad60afd5d.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
