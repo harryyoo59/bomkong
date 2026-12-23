@@ -25,8 +25,8 @@ const OTHER_SHOPS: {
   },
   {
     label: "지그재그",
+    href: "https://zigzag.kr/catalog/products/172728100",
     tone: "btn-mall-zigzag",
-    pendingNote: "지금 연결 작업 중이에요",
   },
   {
     label: "오늘의집 큐레이터",
