@@ -32,6 +32,7 @@ export type CoupangGoodsProduct = {
   ageLabel: string;
   productName: string;
   coupangUrl: string;
+  imageUrl?: string;
 };
 
 /** 로비 2번 첫 화면 버튼. 화장품 코너는 일반 상품 바로 아래 */
@@ -64,6 +65,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     productName:
       "스마트베어 튤립 사운드북 분홍이 3종 + 실리콘 커버 세트 (예쁜아기동요·아기동요세상·아기똑똑동요)",
     coupangUrl: "https://link.coupang.com/a/jpFoaPoOjs",
+    imageUrl: "https://exit.ohou.se/b9bd42f57cde7357afa0ba336e7d72844bb54d43/sunbook.com/upload/hd/220901/1-35ts/main.jpg",
   },
   {
     id: "magnet-3-4",
@@ -71,6 +73,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     ageLabel: "3~4세 · 숫자 감각 익히기",
     productName: "마이리틀타이거 한글 숫자 자석 놀이 가방, 혼합색상, 1개",
     coupangUrl: "https://link.coupang.com/a/jpkBOAuTw4",
+    imageUrl: "https://media.ssbooks.com/Shop/productimages/45000/C1210_44876_1.jpg",
   },
   {
     id: "magnet-4-5",
@@ -86,6 +89,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     productName:
       "리드앤플레이 한글떼기 5세 6세 7세 가르치기 자석글자 한글교구 빨간색 자음 + 파란색 모음 세트, 1세트, 154피스",
     coupangUrl: "https://link.coupang.com/a/jpkJVkQ7yu",
+    imageUrl: "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/image_audit/advertiser/1760540264532/f995b6cf-335f-4583-aa30-e2e778a0cb62.jpg",
   },
   {
     id: "peppa-3-6",
@@ -94,6 +98,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     productName:
       "Peppa Pig Favourite Stories: 10 Books Boxed Set (페파피그 영어 그림책 10권 박스 세트, 동방북스)",
     coupangUrl: "https://link.coupang.com/a/jpv7w3Z0OO",
+    imageUrl: "https://image.coupangcdn.com/image/vendor_inventory/9532/8b538d6327d50b167e8b64422139fa26c53dbd86e3c7c90ebd334203aeb6.jpg",
   },
   {
     id: "magnet-6-7",
@@ -110,6 +115,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     productName:
       "릴팡 뽀로로잡스 입체 편한 어린이 스푼+포크+케이스 세트 PR5980, 혼합색상, 1세트",
     coupangUrl: "https://link.coupang.com/a/jAXj7YcckC",
+    imageUrl: "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/1136994796675829-ff0ff492-d8f1-423f-b407-2ed0c1ab0501.png",
   },
   {
     id: "nap-blanket",
@@ -117,6 +123,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     ageLabel: "어린이집·유치원 등원 준비물",
     productName: "아리베베 어린이집 낮잠이불 세트 분리형, 화이트베어핑크",
     coupangUrl: "https://link.coupang.com/a/jq8dR0VsVU",
+    imageUrl: "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/482055527687626-87c385b2-20a6-4a65-a12f-5e57e921b4e6.jpg",
   },
 ];
 

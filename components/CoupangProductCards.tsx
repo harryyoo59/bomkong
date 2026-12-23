@@ -31,6 +31,19 @@ export function CoupangProductCards({
       <ul className="magnetic-letter-list">
         {products.map((item) => (
           <li key={item.id} className="magnetic-letter-card">
+            {item.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="magnetic-letter-image"
+                src={item.imageUrl}
+                alt={item.productName}
+                loading="lazy"
+              />
+            ) : (
+              <div className="magnetic-letter-image magnetic-letter-image-empty" aria-hidden="true">
+                상품 그림 준비 중
+              </div>
+            )}
             <p className="magnetic-letter-age">{item.ageLabel}</p>
             <h3 className="magnetic-letter-product">{item.productName}</h3>
             <button

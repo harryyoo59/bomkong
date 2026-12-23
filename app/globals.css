@@ -3909,16 +3909,42 @@ a.clinic-door-photo-open:hover {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.magnetic-letter-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 12px;
+  background: #fff4e8;
+  display: block;
+}
+
+.magnetic-letter-card .btn {
+  margin-top: auto;
+}
+
+.magnetic-letter-image-empty {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  color: #8a3a12;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+  padding: 8px;
+  box-sizing: border-box;
 }
 
 .magnetic-letter-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 14px 12px;
+  gap: 8px;
+  padding: 10px 10px 10px;
   border-radius: 16px;
   background: #fffdf9;
   border: 1.5px solid #f0d7c0;
@@ -3946,7 +3972,7 @@ a.clinic-door-photo-open:hover {
 .magnetic-letter-product {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 0.92rem;
   line-height: 1.4;
   color: var(--ink);
   word-break: keep-all;
