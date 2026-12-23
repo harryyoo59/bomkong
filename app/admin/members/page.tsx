@@ -98,11 +98,12 @@ export default async function AdminMembersPage() {
           ...MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES,
           formatRoomVisitCountsLine("쿠팡 접속 인원", coupangVisits),
           formatRoomVisitCountsLine("상품 구매 사이트 인원", shopVisits),
-          ...SHOP_BUTTONS.map((button) =>
-            formatRoomVisitCountsLine(
-              `${button.label} 누른 인원`,
-              shopButtonVisits[button.key],
-            ),
+          ...SHOP_BUTTONS.filter((button) => button.key !== "linkprice").map(
+            (button) =>
+              formatRoomVisitCountsLine(
+                `${button.label} 누른 인원`,
+                shopButtonVisits[button.key],
+              ),
           ),
         ]}
       />

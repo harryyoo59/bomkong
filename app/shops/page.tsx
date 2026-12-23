@@ -94,12 +94,6 @@ const OTHER_SHOPS: {
     href: "https://bitl.bz/Xbn7jz",
     tone: "btn-mall-adpick",
   },
-  {
-    key: "linkprice",
-    label: "링크프라이스",
-    href: "https://www.linkprice.com",
-    tone: "btn-mall-linkprice",
-  },
 ];
 
 /** 3번 방. 손님은 닫아 두고, 사장님만 들어감 */
