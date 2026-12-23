@@ -9,6 +9,7 @@ const NAV = [
   { href: "/", label: "홈" },
   { href: "/episodes", label: "편 목록" },
   { href: "/subscribe", label: "구독" },
+  { href: "/goods", label: "쿠팡" },
   { href: "/shops", label: "상품" },
 ] as const;
 
