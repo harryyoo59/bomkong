@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fredoka, Nunito } from "next/font/google";
+import { AppVisitMark } from "@/components/AppVisitMark";
 import "./globals.css";
 
 const display = Fredoka({
@@ -35,6 +36,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`${display.variable} ${body.variable}`}>
+        <AppVisitMark />
         <div className="app-root">{children}</div>
       </body>
     </html>
