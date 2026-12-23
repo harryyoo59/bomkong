@@ -4,6 +4,8 @@ import { requireAdminSession } from "@/lib/admin-auth";
 import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
 import {
   VIDEO_ORIGINALS_BUCKET,
+  VIDEO_ORIGINAL_SEQ_HINT,
+  normalizeVideoOriginalSeq,
   type VideoOriginalItem,
 } from "@/lib/video-originals";
 import {
@@ -15,7 +17,7 @@ import {
 } from "@/lib/video-originals-server";
 
 export async function listVideoOriginalsAction(): Promise<
-  | { ok: true; items: VideoOriginalItem[]; nextSeqNo: number }
+  | { ok: true; items: VideoOriginalItem[]; nextSeqNo: string }
   | { ok: false; message: string }
 > {
   const gate = await requireAdminSession();
@@ -43,7 +45,7 @@ export async function listVideoOriginalsAction(): Promise<
 }
 
 export async function peekNextVideoOriginalSeqAction(): Promise<
-  { ok: true; nextSeqNo: number } | { ok: false; message: string }
+  { ok: true; nextSeqNo: string } | { ok: false; message: string }
 > {
   const gate = await requireAdminSession();
   if (!gate.ok) {
@@ -97,7 +99,7 @@ export async function requestVideoOriginalUploadTicketAction(input: {
 
 export async function publishVideoOriginalMetaAction(input: {
   id: string;
-  seqNo: number;
+  seqNo: string;
   title: string;
   name: string;
   addedAt?: string;
@@ -117,8 +119,8 @@ export async function publishVideoOriginalMetaAction(input: {
 
   const id = String(input?.id || "").trim();
   const title = String(input?.title || "").trim();
-  const seqNo = Number(input?.seqNo);
-  if (!id || !title || !Number.isFinite(seqNo) || seqNo < 1) {
+  const seqNo = normalizeVideoOriginalSeq(input?.seqNo);
+  if (!id || !title || !seqNo) {
     return { ok: false, message: "원본 정보가 부족해요. 다시 해 주세요." };
   }
 
@@ -147,7 +149,7 @@ export async function publishVideoOriginalMetaAction(input: {
 export async function renameVideoOriginalAction(
   id: string,
   title: string,
-  seqNo: number,
+  seqNo: string,
 ): Promise<
   { ok: true; item: VideoOriginalItem } | { ok: false; message: string }
 > {
@@ -159,12 +161,12 @@ export async function renameVideoOriginalAction(
     };
   }
   const safeId = String(id || "").trim();
-  const nextSeq = Math.floor(Number(seqNo));
+  const nextSeq = normalizeVideoOriginalSeq(seqNo);
   if (!safeId) {
     return { ok: false, message: "원본을 찾지 못했어요." };
   }
-  if (!Number.isFinite(nextSeq) || nextSeq < 1) {
-    return { ok: false, message: "보관 번호는 1 이상으로 적어 주세요." };
+  if (!nextSeq) {
+    return { ok: false, message: VIDEO_ORIGINAL_SEQ_HINT };
   }
   try {
     const item = await updateVideoOriginalOnServer(safeId, title, nextSeq);

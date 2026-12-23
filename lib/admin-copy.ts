@@ -427,7 +427,7 @@ export const DEFAULT_ROOMS: Record<RoomKey, RoomCopy> = {
     eyebrow: "관리자실 · 8번 칸",
     title: "영상 원본 보관실",
     intro:
-      "유튜브·손님 영상보기와는 별도로, 원본 영상만 모아 두는 방이에요. 번호가 큰 것이 위, 1번은 맨 아래예요. 필요할 때 내려받으세요.",
+      "유튜브·손님 영상보기와는 별도로, 원본 영상만 모아 두는 방이에요. 번호는 0, 1, 1-1, 2, 2-1처럼 두고, 큰 번호가 위·0번은 맨 아래예요. 필요할 때 내려받으세요.",
     empty: "아직 넣어 둔 원본이 없어요.",
   },
   mailbox: {
@@ -646,6 +646,13 @@ export function normalizeAdminCopyStore(
     // 영상보기: 예전 긴 안내 글은 비움 (사장님용 설명이 필요 없음)
     if (key === "watch" && room.intro.trim() === oldWatchIntro) {
       room = { ...room, intro: "" };
+    }
+    // 원본 보관실: 예전 1번부터 안내 → 0·1-1 번호 안내
+    if (
+      key === "video-originals" &&
+      room.intro.includes("1번은 맨 아래")
+    ) {
+      room = { ...room, intro: fallback.intro };
     }
     // 영상제작 규칙: 예전 안내 글 비움
     if (
