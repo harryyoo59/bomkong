@@ -112,6 +112,11 @@ export type ParentLoginVisitCounts = {
   loggedInVisited: number;
   loggedInNotVisited: number;
   guestPurchase: number;
+  guestPurchaseLastMonth: number;
+  guestPurchaseThisMonth: number;
+  guestPurchaseLastWeek: number;
+  guestPurchaseThisWeek: number;
+  guestPurchaseToday: number;
 };
 
 const EMPTY_LOGIN_VISIT: ParentLoginVisitCounts = {
@@ -119,6 +124,11 @@ const EMPTY_LOGIN_VISIT: ParentLoginVisitCounts = {
   loggedInVisited: 0,
   loggedInNotVisited: 0,
   guestPurchase: 0,
+  guestPurchaseLastMonth: 0,
+  guestPurchaseThisMonth: 0,
+  guestPurchaseLastWeek: 0,
+  guestPurchaseThisWeek: 0,
+  guestPurchaseToday: 0,
 };
 
 export async function fetchParentLoginVisitCounts(): Promise<ParentLoginVisitCounts> {
@@ -134,6 +144,11 @@ export async function fetchParentLoginVisitCounts(): Promise<ParentLoginVisitCou
       loggedInVisited: asCount(row.loggedInVisited),
       loggedInNotVisited: asCount(row.loggedInNotVisited),
       guestPurchase: asCount(row.guestPurchase),
+      guestPurchaseLastMonth: asCount(row.guestPurchaseLastMonth),
+      guestPurchaseThisMonth: asCount(row.guestPurchaseThisMonth),
+      guestPurchaseLastWeek: asCount(row.guestPurchaseLastWeek),
+      guestPurchaseThisWeek: asCount(row.guestPurchaseThisWeek),
+      guestPurchaseToday: asCount(row.guestPurchaseToday),
     };
   } catch {
     return EMPTY_LOGIN_VISIT;
@@ -149,7 +164,7 @@ export function formatParentLoggedInNowLine(
 export function formatGuestPurchaseLine(
   counts: ParentLoginVisitCounts,
 ): string {
-  return `로그인 없이 물건구매로 간 사람 :  ${counts.guestPurchase}명`;
+  return `로그인 없이 물건구매로 간 사람 :  전월 ${counts.guestPurchaseLastMonth}명 · 금월 ${counts.guestPurchaseThisMonth}명 · 전주 ${counts.guestPurchaseLastWeek}명 · 금주 ${counts.guestPurchaseThisWeek}명 · 오늘 ${counts.guestPurchaseToday}명`;
 }
 
 /** 정기 구독 결제 붙기 전 자리. 지금은 0. */
