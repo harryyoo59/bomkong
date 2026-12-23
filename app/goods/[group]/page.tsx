@@ -4,8 +4,10 @@ import { CoupangProductCards } from "@/components/CoupangProductCards";
 import { RoomVisitMark } from "@/components/RoomVisitMark";
 import { SiteShell } from "@/components/SiteShell";
 import {
+  COUPANG_GENERAL_CORNERS,
   coupangGoodsGroupById,
   coupangGoodsProductsIn,
+  isCoupangGeneralCorner,
   type CoupangGoodsGroupId,
 } from "@/lib/coupang-goods";
 
@@ -20,17 +22,49 @@ export default async function GoodsGroupPage({
   const found = coupangGoodsGroupById(group);
   if (!found) notFound();
   const products = coupangGoodsProductsIn(found.id as CoupangGoodsGroupId);
+  const backHref = isCoupangGeneralCorner(found.id) ? "/goods/general" : "/goods";
+  const backLabel = isCoupangGeneralCorner(found.id)
+    ? "일반 상품으로 돌아가기"
+    : "상품 방으로 돌아가기";
 
   return (
     <SiteShell title={found.label}>
       <RoomVisitMark room="coupang" />
-      <section className="panel stub-card">
-        <p className="eyebrow">상품</p>
-        <h1 className="section-title">{found.label}</h1>
-        <CoupangProductCards products={products} />
-      </section>
-      <Link className="btn btn-soft btn-wide" href="/goods">
-        상품 방으로 돌아가기
+      {found.id === "general" ? (
+        <nav className="panel stub-card" aria-label="일반 상품 코너">
+          <p className="eyebrow">상품</p>
+          <h1 className="section-title">{found.label}</h1>
+          <ul className="goods-group-list">
+            {COUPANG_GENERAL_CORNERS.map((corner, index) => (
+              <li key={corner.id}>
+                <Link
+                  className={`btn btn-room btn-wide ${
+                    ["btn-room-yellow", "btn-room-green", "btn-room-blue", "btn-room-pink"][
+                      index
+                    ] ?? "btn-room-blue"
+                  }`}
+                  href={`/goods/${corner.id}`}
+                >
+                  {corner.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+      {found.id !== "general" || products.length > 0 ? (
+        <section className="panel stub-card">
+          {found.id === "general" ? null : (
+            <>
+              <p className="eyebrow">상품</p>
+              <h1 className="section-title">{found.label}</h1>
+            </>
+          )}
+          <CoupangProductCards products={products} />
+        </section>
+      ) : null}
+      <Link className="btn btn-soft btn-wide" href={backHref}>
+        {backLabel}
       </Link>
     </SiteShell>
   );

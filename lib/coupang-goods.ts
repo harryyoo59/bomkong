@@ -14,7 +14,12 @@ export type CoupangGoodsGroupId =
   | "age-3-5"
   | "age-6-7"
   | "age-0-7"
-  | "general";
+  | "general"
+  | "general-food"
+  | "general-living"
+  | "general-season"
+  | "general-etc"
+  | "cosmetics";
 
 export type CoupangGoodsGroup = {
   id: CoupangGoodsGroupId;
@@ -29,13 +34,22 @@ export type CoupangGoodsProduct = {
   coupangUrl: string;
 };
 
-/** 로비 2번 안에서 보이는 다섯 칸. 순서는 사장님이 정한 그대로 */
+/** 로비 2번 첫 화면 버튼. 화장품 코너는 일반 상품 바로 아래 */
 export const COUPANG_GOODS_GROUPS: CoupangGoodsGroup[] = [
   { id: "age-0-3", label: "0-3세용 물품" },
   { id: "age-3-5", label: "3-5세용 물품" },
   { id: "age-6-7", label: "6-7세용 물품" },
   { id: "age-0-7", label: "0-7세용 공통" },
   { id: "general", label: "일반 상품" },
+  { id: "cosmetics", label: "화장품 코너" },
+];
+
+/** 일반 상품 안에서 나누는 네 칸. 상품 링크는 나중에 넣음 */
+export const COUPANG_GENERAL_CORNERS: CoupangGoodsGroup[] = [
+  { id: "general-food", label: "식품 코너" },
+  { id: "general-living", label: "생활 용품 코너" },
+  { id: "general-season", label: "계절 용품 코너" },
+  { id: "general-etc", label: "기타" },
 ];
 
 /**
@@ -109,7 +123,14 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
 export function coupangGoodsGroupById(
   id: string,
 ): CoupangGoodsGroup | undefined {
-  return COUPANG_GOODS_GROUPS.find((group) => group.id === id);
+  return (
+    COUPANG_GOODS_GROUPS.find((group) => group.id === id) ??
+    COUPANG_GENERAL_CORNERS.find((group) => group.id === id)
+  );
+}
+
+export function isCoupangGeneralCorner(id: string): boolean {
+  return COUPANG_GENERAL_CORNERS.some((group) => group.id === id);
 }
 
 export function coupangGoodsProductsIn(

@@ -16,6 +16,7 @@ const GROUP_TONES = [
   "btn-room-blue",
   "btn-room-pink",
   "btn-room-lilac",
+  "btn-room-yellow",
 ] as const;
 
 /** 쿠팡 소개는 로그인 없이 열림 */
