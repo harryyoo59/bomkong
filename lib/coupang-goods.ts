@@ -143,6 +143,25 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/656f/1e8af175591eb5103a1ffa045d146c4536e976b1df86f6ec76bad60afd5d.jpg",
   },
+  {
+    id: "laneige-waterbank-2step",
+    groupId: "cosmetics",
+    ageLabel: "엄마 수분 케어 · 토너+에멀전",
+    productName:
+      "라네즈 워터뱅크 블루 히알루로닉 2 스텝 에센셜 중건성용 기초 2종, 1세트",
+    coupangUrl: "https://link.coupang.com/a/jJbgB3Z5R6",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/d3f3/d15de535b2738a608adc2718cf65427d9ff3e30ef48e77c7f5ef3aa9d8e3.png",
+  },
+  {
+    id: "drg-black-snail-prestige-4set",
+    groupId: "cosmetics",
+    ageLabel: "엄마 탄력 케어 · 기초 4종 세트",
+    productName: "닥터지 블랙 스네일 프레스티지 기초화장품 4종 세트, 1세트",
+    coupangUrl: "https://link.coupang.com/a/jJbko9gYQS",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/432775067372324-865789fe-313c-443b-be11-4d0580e08920.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
