@@ -14,8 +14,11 @@ import {
   SUBSCRIBER_COUNTS_PLACEHOLDER_LINE,
   SUBSCRIBER_WATCH_AVG_PLACEHOLDER_LINE,
   fetchParentActiveCounts,
+  fetchParentLoginVisitCounts,
   fetchParentSignupCounts,
+  formatGuestPurchaseLine,
   formatParentActiveCountsLine,
+  formatParentLoggedInNowLine,
   formatParentSignupCountsLine,
 } from "@/lib/parent-signup-counts";
 import {
@@ -54,15 +57,24 @@ export default async function AdminMembersPage() {
     );
   }
 
-  const [signupCounts, activeCounts, coupangVisits, shopVisits, emoticonBuys] =
-    await Promise.all([
-      fetchParentSignupCounts(),
-      fetchParentActiveCounts(),
-      fetchRoomVisitCounts("coupang"),
-      fetchRoomVisitCounts("shops"),
-      fetchEmoticonPurchaseCounts(),
-    ]);
+  const [
+    signupCounts,
+    loginVisitCounts,
+    activeCounts,
+    coupangVisits,
+    shopVisits,
+    emoticonBuys,
+  ] = await Promise.all([
+    fetchParentSignupCounts(),
+    fetchParentLoginVisitCounts(),
+    fetchParentActiveCounts(),
+    fetchRoomVisitCounts("coupang"),
+    fetchRoomVisitCounts("shops"),
+    fetchEmoticonPurchaseCounts(),
+  ]);
   const signupCountsLine = formatParentSignupCountsLine(signupCounts);
+  const loggedInNowLine = formatParentLoggedInNowLine(loginVisitCounts);
+  const guestPurchaseLine = formatGuestPurchaseLine(loginVisitCounts);
   const activeCountsLine = formatParentActiveCountsLine(activeCounts);
 
   return (
@@ -70,6 +82,8 @@ export default async function AdminMembersPage() {
       <AdminRoomHeader roomKey="members" />
       <MembersRoomHome
         signupCountsLine={signupCountsLine}
+        loggedInNowLine={loggedInNowLine}
+        guestPurchaseLine={guestPurchaseLine}
         activeCountsLine={activeCountsLine}
         subscriberCountsLine={SUBSCRIBER_COUNTS_PLACEHOLDER_LINE}
         emoticonPurchaseLine={formatEmoticonPurchaseCountsLine(emoticonBuys)}

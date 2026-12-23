@@ -67,3 +67,22 @@ export async function markRoomVisit(room: RoomVisitRoom): Promise<void> {
     /* 방 열기는 기록 실패와 상관없이 그대로 */
   }
 }
+
+/** 로그인한 회원이 앱에 들어온 것을 하루에 한 번 적는다. 손님·사장님은 빼 둔다. */
+export async function markAppVisit(): Promise<void> {
+  const admin = await getAdminAuthStatus();
+  if (admin.ready && admin.authenticated) return;
+
+  const user = await getParentSession();
+  if (!user?.id || !UUID_RE.test(user.id)) return;
+  if (isExcludedMember(user.email ?? "", user.user_metadata?.is_bot)) return;
+
+  try {
+    await callMemberAdminRpc("record_room_visit", {
+      p_person_key: `user:${user.id}`,
+      p_room: "app",
+    });
+  } catch {
+    /* 앱 열기는 기록 실패와 상관없이 그대로 */
+  }
+}

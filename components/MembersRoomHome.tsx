@@ -13,6 +13,8 @@ import {
 
 type Props = {
   signupCountsLine?: string;
+  loggedInNowLine?: string;
+  guestPurchaseLine?: string;
   activeCountsLine?: string;
   subscriberCountsLine?: string;
   emoticonPurchaseLine?: string;
@@ -22,6 +24,8 @@ type Props = {
 
 export function MembersRoomHome({
   signupCountsLine,
+  loggedInNowLine,
+  guestPurchaseLine,
   activeCountsLine,
   subscriberCountsLine,
   emoticonPurchaseLine,
@@ -148,6 +152,16 @@ export function MembersRoomHome({
       {signupCountsLine ? (
         <p className="tiny muted" aria-label="가입 인원">
           {signupCountsLine}
+        </p>
+      ) : null}
+      {loggedInNowLine ? (
+        <p className="tiny muted" aria-label="현재 로그인한 회원">
+          {loggedInNowLine}
+        </p>
+      ) : null}
+      {guestPurchaseLine ? (
+        <p className="tiny muted" aria-label="로그인 없이 물건구매로 간 사람">
+          {guestPurchaseLine}
         </p>
       ) : null}
       {activeCountsLine ? (

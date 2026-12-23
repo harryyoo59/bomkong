@@ -18,6 +18,7 @@ const ALLOWED = new Set([
   "get_emoticon_gift_for_member",
   "parent_signup_counts",
   "parent_active_counts",
+  "parent_login_visit_counts",
   "record_room_visit",
   "room_visit_counts",
   "record_emoticon_purchase",

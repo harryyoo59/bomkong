@@ -107,6 +107,51 @@ export function formatParentActiveCountsLine(
   return `활동 회원 :  전월 ${counts.lastMonth} · 금월 ${counts.thisMonth} · 전주 ${counts.lastWeek} · 금주 ${counts.thisWeek} · 오늘 ${counts.today}`;
 }
 
+export type ParentLoginVisitCounts = {
+  loggedInNow: number;
+  loggedInVisited: number;
+  loggedInNotVisited: number;
+  guestPurchase: number;
+};
+
+const EMPTY_LOGIN_VISIT: ParentLoginVisitCounts = {
+  loggedInNow: 0,
+  loggedInVisited: 0,
+  loggedInNotVisited: 0,
+  guestPurchase: 0,
+};
+
+export async function fetchParentLoginVisitCounts(): Promise<ParentLoginVisitCounts> {
+  try {
+    const data = await callMemberAdminRpc<unknown>("parent_login_visit_counts");
+    if (data == null) return EMPTY_LOGIN_VISIT;
+    const row =
+      typeof data === "string"
+        ? (JSON.parse(data) as Record<string, unknown>)
+        : (data as Record<string, unknown>);
+    return {
+      loggedInNow: asCount(row.loggedInNow),
+      loggedInVisited: asCount(row.loggedInVisited),
+      loggedInNotVisited: asCount(row.loggedInNotVisited),
+      guestPurchase: asCount(row.guestPurchase),
+    };
+  } catch {
+    return EMPTY_LOGIN_VISIT;
+  }
+}
+
+export function formatParentLoggedInNowLine(
+  counts: ParentLoginVisitCounts,
+): string {
+  return `현재 로그인한 회원 :  ${counts.loggedInNow}명     앱 방문 ${counts.loggedInVisited}명 · 방문 안 함 ${counts.loggedInNotVisited}명`;
+}
+
+export function formatGuestPurchaseLine(
+  counts: ParentLoginVisitCounts,
+): string {
+  return `로그인 없이 물건구매로 간 사람 :  ${counts.guestPurchase}명`;
+}
+
 /** 정기 구독 결제 붙기 전 자리. 지금은 0. */
 export const SUBSCRIBER_COUNTS_PLACEHOLDER_LINE =
   "정기 구독 회원 :  전체 0명 0원     전월 0명 0원 · 금월 0명 0원 · 전주 0명 0원 · 금주 0명 0원 · 오늘 0명 0원";
