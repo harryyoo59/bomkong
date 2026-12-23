@@ -1,6 +1,10 @@
 "use client";
 
-import { watchYoutubeThumbUrl } from "@/lib/watch-media";
+import { useEffect, useState } from "react";
+import {
+  watchYoutubeFirstFrameUrl,
+  watchYoutubeThumbUrl,
+} from "@/lib/watch-media";
 
 type Props = {
   youtubeUrl: string;
@@ -8,26 +12,49 @@ type Props = {
   size?: "lobby" | "admin";
 };
 
-/** 유튜브 주소로 옆 작은 캡쳐 — 양옆 띠 없이 칸 꽉 채움 */
+/** 유튜브 주소로 옆 작은 화면 — 섬네일이 있으면 섬네일, 없으면 첫 화면 */
 export function WatchYoutubeCapture({
   youtubeUrl,
   size = "lobby",
 }: Props) {
   const thumb = watchYoutubeThumbUrl(youtubeUrl);
+  const firstFrame = watchYoutubeFirstFrameUrl(youtubeUrl);
+  const [src, setSrc] = useState<string | null>(thumb);
+
+  useEffect(() => {
+    setSrc(thumb);
+  }, [thumb]);
+
   return (
     <span
       className={`ep-thumb${size === "admin" ? " admin-watch-yt-thumb" : ""}`}
-      aria-hidden={thumb ? undefined : true}
-      title={thumb ? undefined : "유튜브 주소 없음"}
+      aria-hidden={src ? undefined : true}
+      title={thumb || src ? undefined : "유튜브 주소 없음"}
     >
-      {thumb ? (
+      {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           className="ep-thumb-image"
-          src={thumb}
+          src={src}
           alt=""
           loading="lazy"
           decoding="async"
+          onError={() => {
+            if (firstFrame && src !== firstFrame) {
+              setSrc(firstFrame);
+              return;
+            }
+            setSrc(null);
+          }}
+          onLoad={(e) => {
+            // 유튜브가 그림 없음을 120x90 회색 칸으로 주는 경우가 있음
+            if (e.currentTarget.naturalWidth > 120) return;
+            if (firstFrame && src !== firstFrame) {
+              setSrc(firstFrame);
+              return;
+            }
+            setSrc(null);
+          }}
         />
       ) : (
         <span className="ep-thumb-empty" />

@@ -170,9 +170,7 @@ export function WatchLobbyList() {
                     유튜브 주소 없음
                   </span>
                 )}
-                {!needsLogin ? (
-                  <WatchYoutubeCapture youtubeUrl={item.youtubeUrl} />
-                ) : null}
+                <WatchYoutubeCapture youtubeUrl={item.youtubeUrl} />
               </div>
             </li>
           );

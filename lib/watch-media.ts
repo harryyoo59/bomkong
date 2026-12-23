@@ -328,6 +328,13 @@ export function watchYoutubeThumbUrl(youtubeUrl: string): string | null {
   return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
 }
 
+/** 섬네일이 없을 때 쓰는 영상 첫 화면 */
+export function watchYoutubeFirstFrameUrl(youtubeUrl: string): string | null {
+  const ytId = extractYoutubeVideoId(youtubeUrl);
+  if (!ytId) return null;
+  return `https://i.ytimg.com/vi/${ytId}/hq1.jpg`;
+}
+
 /**
  * 지금 영상부터 재생 순서대로 유튜브 아이디 목록.
  * 1-ko → 1-en → 2-ko … → 43 뒤 「정기 구독 안내」→ 44 …
