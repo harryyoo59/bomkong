@@ -732,6 +732,42 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/retail/images/2025/04/10/10/3/9a307cc8-0370-48ff-a58a-1da4da8e44bb.jpg",
   },
+  {
+    id: "bibigo-wang-gyoja-1-715kg",
+    groupId: "general-food",
+    ageLabel: "자주 사는 식품 · 왕교자",
+    productName: "비비고 왕교자 (냉동), 1.715kg, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKUCqCy46u",
+    imageUrl:
+      "https://image6.coupangcdn.com/image/rs_quotation_api/nkhh36jm/928268f27d3f46e68b4a4dd99cd9329a.jpg",
+  },
+  {
+    id: "post-corn-flight-600g",
+    groupId: "general-food",
+    ageLabel: "아이 아침 · 콘푸라이트",
+    productName: "포스트 콘푸라이트, 600g, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKUDnxnOlo",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/396000670699379-d45e5327-dfab-4ffa-b7a2-6b58d098e4ec.jpg",
+  },
+  {
+    id: "yonsei-soymilk-black-bean-190-24",
+    groupId: "general-food",
+    ageLabel: "자주 사는 식품 · 검은콩 두유",
+    productName: "연세두유 뼈를 생각한 고칼슘 두유 검은콩, 190ml, 24개",
+    coupangUrl: "https://link.coupang.com/a/jKUEIpLKAC",
+    imageUrl:
+      "https://thumbnail8.coupangcdn.com/thumbnails/remote/492x492ex/image/0814_christian_image_composition_v1/6457/297e7b81e869aedfbb07ff50a4c0a73b4be9a573cf4e8c1ad9b90d9ee7ca.jpg",
+  },
+  {
+    id: "curry-queen-garlic-onion-108-3",
+    groupId: "general-food",
+    ageLabel: "상비 식품 · 카레여왕",
+    productName: "카레여왕 구운마늘 앤 양파 진한 맛, 108g, 3개",
+    coupangUrl: "https://link.coupang.com/a/jKUFY7tXFI",
+    imageUrl:
+      "https://cdn89.dasaja.co.kr:4443/files/shop_item_img/1782781624.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
