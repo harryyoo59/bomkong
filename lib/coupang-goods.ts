@@ -417,6 +417,25 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://image1.coupangcdn.com/image/retail/images/342998321442575-ef467800-b3df-4570-8b2c-8eca49d7f679.jpg",
   },
+  {
+    id: "elephant-cane-quad-folding-brown-1",
+    groupId: "general-etc",
+    ageLabel: "부모님 선물 · 네발 지팡이",
+    productName:
+      "코끼리지팡이 초경량 네발 4발 노인 어르신 할머니 할아버지 가벼운 접이식 길이조절용 지팡이, 브라운, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJ3fThyUI8",
+    imageUrl:
+      "https://image.couspi.com/cdn/6633322735/vendor_inventory/3093/594f267539f3bcdf629b3faa1aa95c4f15d2e37495e38ed0fd6d6233c2da.jpg",
+  },
+  {
+    id: "harukkum-wide-bath-chair-gray",
+    groupId: "general-etc",
+    ageLabel: "부모님 선물 · 목욕 의자",
+    productName: "하루꿈 넓은 목욕의자 욕실 미끄럼방지 의자 튼튼한 다용도 스툴, 그레이",
+    coupangUrl: "https://link.coupang.com/a/jJ3qksv7QW",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/2a05/b3d1e2886eaed7ff829cc3576a1784a8be969caa79aff747f02666c6acd8.png",
+  },
 ];
 
 export function coupangGoodsGroupById(
