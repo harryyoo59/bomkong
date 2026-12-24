@@ -226,6 +226,43 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/250528606154598-be17028a-db37-415a-bff2-310d67f5d427.jpg",
   },
+  {
+    id: "comet-baby-wipes-original-100-10",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 아기물티슈",
+    productName: "코멧 오리지널 유아용 아기물티슈 캡형, 50g, 100매, 10개",
+    coupangUrl: "https://link.coupang.com/a/jJI2BdzXFY",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/2280411951926949-3681fab3-309f-43c2-84df-a7a19335b9de.jpg",
+  },
+  {
+    id: "codi-lavender-toilet-paper-30",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 롤화장지",
+    productName: "코디 라벤더 스페셜 3겹 롤화장지, 30m, 30롤, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJM8PwkIA8",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/456804861050169-8bd5b2cd-23f9-47aa-951d-bf6956fef124.jpg",
+  },
+  {
+    id: "pongpong-dish-soap-refill-1-2-2",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 주방세제 리필",
+    productName:
+      "퐁퐁 천연 오렌지 오일 담은 친환경 주방세제 코코넛 오일 유래 세정 성분 함유 리필, 1.2L, 2개",
+    coupangUrl: "https://link.coupang.com/a/jJNikj8guG",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/vendor_inventory/image_audit/stage/manual/b58b62d7-963b-40dd-b294-b2d1f0c23703_1758004099665.jpeg",
+  },
+  {
+    id: "comet-kitchen-towel-150-8",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 키친타월",
+    productName: "코멧 깨끗한 천연펄프 2겹 키친타월 150매, 8롤, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJNfrRL1TE",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/77501536142093-e3d45edd-9f61-4817-9073-b527fca4280f.png",
+  },
 ];
 
 export function coupangGoodsGroupById(
