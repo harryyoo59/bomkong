@@ -36,6 +36,33 @@ function watchLocalShotUrl(
   if (itemId === "wv-1794791078765-qxneuh" || ytId === "q7yBPgcm9tA") {
     return "/watch-shots/shot_ep8_ko.jpg";
   }
+  if (itemId === "wv-1794791332854-w39w2d" || ytId === "TM3CzETKKEs") {
+    return "/watch-shots/shot_ep9_ko.jpg";
+  }
+  if (itemId === "wv-1797942221487-6zqxjr" || ytId === "c44mLLYTzQE") {
+    return "/watch-shots/shot_ep10_en.jpg";
+  }
+  if (itemId === "wv-1794801254974-ce64st" || ytId === "WQi-rzOQ5cc") {
+    return "/watch-shots/shot_ep14_ko.jpg";
+  }
+  if (itemId === "wv-1794803498741-1kvy5p" || ytId === "0YkhV2iNev8") {
+    return "/watch-shots/shot_ep21_ko.jpg";
+  }
+  if (itemId === "wv-1795252640444-bwj2kk" || ytId === "Xd-nmobI2gA") {
+    return "/watch-shots/shot_ep28_en.jpg";
+  }
+  if (itemId === "wv-1795514953226-8zf039" || ytId === "W9Jk6cgc00Y") {
+    return "/watch-shots/shot_ep33_en.jpg";
+  }
+  if (itemId === "wv-1795520307493-yu12km" || ytId === "GBeqfa3oMKA") {
+    return "/watch-shots/shot_ep34_en.jpg";
+  }
+  if (itemId === "wv-1795581210792-32x3h5" || ytId === "FveBBiJ6mw4") {
+    return "/watch-shots/shot_ep36_ko.jpg";
+  }
+  if (itemId === "wv-1796171401395-vf5kx8" || ytId === "lWKMX1RjXfw") {
+    return "/watch-shots/shot_ep43_ko.jpg";
+  }
   return null;
 }
 
