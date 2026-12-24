@@ -290,6 +290,33 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://image6.coupangcdn.com/image/vendor_inventory/9bb9/ca934dcb5a435260c74a80bc52f2d25b9e1db8f38e64086518353999033e.jpg",
   },
+  {
+    id: "pinkfong-babyshark-bag-sticker",
+    groupId: "general-etc",
+    ageLabel: "아이 놀이 · 아기상어 가방스티커",
+    productName: "가방스티커, 아기상어, 핑크퐁",
+    coupangUrl: "https://link.coupang.com/a/jJRQ1xUqQ0",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/1025_amir_coupang_oct_80k/a426/6e2a6f24a866a2f2e705892aa151a8fb86e6fcf576af71db9aa37782b54e.jpg",
+  },
+  {
+    id: "iris-living-box-mcb-34-clear-8",
+    groupId: "general-etc",
+    ageLabel: "장난감 정리 · 속이 보이는 리빙박스",
+    productName: "아이리스 국내생산 속이 보이는 리빙박스 MCB-34, 투명, 8개",
+    coupangUrl: "https://link.coupang.com/a/jJRSNKfhHU",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/retail/images/2150667066829473-dcab3e01-1e12-48d7-bc8f-c589414e2e7f.jpg",
+  },
+  {
+    id: "ai-kkaekkeuthae-handwash-powder-250-2",
+    groupId: "general-etc",
+    ageLabel: "손 씻기 습관 · 거품 핸드워시",
+    productName: "아이깨끗해 핸드워시 순 보송보송 파우더향, 250ml, 2개",
+    coupangUrl: "https://link.coupang.com/a/jJRUFVNFcW",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/76305410199903-5338eb25-e307-4cb3-8c48-23573eaddfab.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
