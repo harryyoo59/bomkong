@@ -68,6 +68,23 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl: "https://exit.ohou.se/b9bd42f57cde7357afa0ba336e7d72844bb54d43/sunbook.com/upload/hd/220901/1-35ts/main.jpg",
   },
   {
+    id: "greenfinger-baby-lotion",
+    groupId: "age-0-3",
+    ageLabel: "아기 보습 · 매일 바르는 베이비 로션",
+    productName: "그린핑거 촉촉한 자연보습 베이비 로션, 500ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJq0zrS0cK",
+    imageUrl:
+      "https://thumbnail8.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/31be/548f5d6cb6b0a3b3b57dd971d2a7f7c0c0db8b77473518c8fbef73f50d89.jpg",
+  },
+  {
+    id: "atopalm-mle-lotion",
+    groupId: "age-0-3",
+    ageLabel: "유아 보습 · MLE 로션",
+    productName: "아토팜 MLE 유아로션, 300ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJq38rJ9W0",
+    imageUrl: "https://cashcow-partners.vercel.app/images/026-hero.jpg",
+  },
+  {
     id: "magnet-3-4",
     groupId: "age-3-5",
     ageLabel: "3~4세 · 숫자 감각 익히기",
