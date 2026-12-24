@@ -13,6 +13,7 @@ import {
 } from "@/lib/coupang-goods";
 import { getAdminAuthStatus } from "@/lib/admin-auth";
 import {
+  fetchCoupangProductTotalClicks,
   fetchCoupangProductYesterdayClicks,
   sortCoupangProductsByYesterdayClicks,
 } from "@/lib/coupang-product-clicks";
@@ -34,8 +35,13 @@ export default async function GoodsGroupPage({
   );
   // 클릭수는 관리자에게만 내려보낸다. 손님 HTML·데이터에는 넣지 않는다.
   const admin = await getAdminAuthStatus();
-  const adminClickCounts =
-    admin.ready && admin.authenticated ? yesterdayClicks : undefined;
+  const isAdmin = admin.ready && admin.authenticated;
+  const adminClickCounts = isAdmin
+    ? {
+        yesterday: yesterdayClicks,
+        total: await fetchCoupangProductTotalClicks(),
+      }
+    : undefined;
   const backHref = isCoupangGeneralCorner(found.id) ? "/goods/general" : "/goods";
   const backLabel = isCoupangGeneralCorner(found.id)
     ? "일반 상품으로 돌아가기"

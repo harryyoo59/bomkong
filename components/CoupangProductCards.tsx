@@ -14,8 +14,12 @@ export function CoupangProductCards({
   adminClickCounts,
 }: {
   products: CoupangGoodsProduct[];
-  /** 관리자일 때만 서버에서 내려오는 전날 클릭수. 손님에게는 undefined. */
-  adminClickCounts?: Record<string, number>;
+  /** 관리자일 때만 서버에서 내려오는 클릭수. 손님에게는 undefined. */
+  adminClickCounts?: {
+    yesterday: Record<string, number>;
+    /** 누적 조회가 아직 안 되면 null이라 어제 숫자만 표시한다. */
+    total: Record<string, number> | null;
+  };
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const openItem = products.find((item) => item.id === openId) ?? null;
@@ -64,7 +68,9 @@ export function CoupangProductCards({
             </button>
             {adminClickCounts ? (
               <p className="muted tiny center-text">
-                관리자 · 어제 클릭 {adminClickCounts[item.id] ?? 0}
+                {adminClickCounts.total
+                  ? `관리자 · 누적 ${adminClickCounts.total[item.id] ?? 0} / 어제 ${adminClickCounts.yesterday[item.id] ?? 0}`
+                  : `관리자 · 어제 클릭 ${adminClickCounts.yesterday[item.id] ?? 0}`}
               </p>
             ) : null}
           </li>

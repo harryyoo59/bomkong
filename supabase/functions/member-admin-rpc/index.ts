@@ -27,6 +27,7 @@ const ALLOWED = new Set([
   "coupang_category_visit_counts",
   "record_coupang_product_click",
   "coupang_product_yesterday_clicks",
+  "coupang_product_total_clicks",
   "record_emoticon_purchase",
   "emoticon_purchase_counts",
 ]);
@@ -50,6 +51,7 @@ const NEEDS_SECRET_ARG = new Set([
   "coupang_category_visit_counts",
   "record_coupang_product_click",
   "coupang_product_yesterday_clicks",
+  "coupang_product_total_clicks",
   "record_emoticon_purchase",
   "emoticon_purchase_counts",
 ]);

@@ -11,6 +11,17 @@ export function isCoupangGoodsProductId(value: string): boolean {
   return COUPANG_GOODS_PRODUCTS.some((item) => item.id === value);
 }
 
+function toClickCounts(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== "object") return {};
+  const counts: Record<string, number> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    const clicks = typeof value === "number" ? value : Number(value);
+    if (!Number.isFinite(clicks) || clicks <= 0) continue;
+    counts[id] = clicks;
+  }
+  return counts;
+}
+
 /** 전날 누른 횟수. 실패하면 빈 값이라 원래 순서를 유지한다. */
 export async function fetchCoupangProductYesterdayClicks(): Promise<
   Record<string, number>
@@ -19,16 +30,27 @@ export async function fetchCoupangProductYesterdayClicks(): Promise<
     const raw = await callMemberAdminRpc<Record<string, unknown>>(
       "coupang_product_yesterday_clicks",
     );
-    if (!raw || typeof raw !== "object") return {};
-    const counts: Record<string, number> = {};
-    for (const [id, value] of Object.entries(raw)) {
-      const clicks = typeof value === "number" ? value : Number(value);
-      if (!Number.isFinite(clicks) || clicks <= 0) continue;
-      counts[id] = clicks;
-    }
-    return counts;
+    return toClickCounts(raw);
   } catch {
     return {};
+  }
+}
+
+/**
+ * 누적 누른 횟수. 관리자 표시용.
+ * DB 함수 적용 전이거나 실패하면 null이라 어제 숫자만 표시한다.
+ */
+export async function fetchCoupangProductTotalClicks(): Promise<
+  Record<string, number> | null
+> {
+  try {
+    const raw = await callMemberAdminRpc<Record<string, unknown>>(
+      "coupang_product_total_clicks",
+    );
+    if (!raw || typeof raw !== "object") return null;
+    return toClickCounts(raw);
+  } catch {
+    return null;
   }
 }
 
