@@ -30,6 +30,11 @@ import {
   formatRoomVisitCountsLine,
 } from "@/lib/room-visit-counts";
 import {
+  COUPANG_CATEGORY_VISIT_GROUPS,
+  fetchCoupangCategoryVisitCounts,
+  formatCoupangCategoryVisitCountsLine,
+} from "@/lib/coupang-category-visits";
+import {
   SHOP_BUTTONS,
   fetchShopButtonVisitCounts,
 } from "@/lib/shop-button-visits";
@@ -66,6 +71,7 @@ export default async function AdminMembersPage() {
     loginVisitCounts,
     activeCounts,
     coupangVisits,
+    coupangCategoryVisits,
     shopVisits,
     shopButtonVisits,
     emoticonBuys,
@@ -74,6 +80,7 @@ export default async function AdminMembersPage() {
     fetchParentLoginVisitCounts(),
     fetchParentActiveCounts(),
     fetchRoomVisitCounts("coupang"),
+    fetchCoupangCategoryVisitCounts(),
     fetchRoomVisitCounts("shops"),
     fetchShopButtonVisitCounts(),
     fetchEmoticonPurchaseCounts(),
@@ -97,6 +104,12 @@ export default async function AdminMembersPage() {
         extraStatLines={[
           ...MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES,
           formatRoomVisitCountsLine("쿠팡 접속 인원", coupangVisits),
+          ...COUPANG_CATEGORY_VISIT_GROUPS.map((group) =>
+            formatCoupangCategoryVisitCountsLine(
+              `${group.label} 입장 횟수`,
+              coupangCategoryVisits[group.id],
+            ),
+          ),
           formatRoomVisitCountsLine("상품 구매 사이트 인원", shopVisits),
           ...SHOP_BUTTONS.filter((button) => button.key !== "linkprice").map(
             (button) =>
