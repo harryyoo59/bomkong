@@ -454,6 +454,33 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/2a05/b3d1e2886eaed7ff829cc3576a1784a8be969caa79aff747f02666c6acd8.png",
   },
+  {
+    id: "beat-ttaga-ssok-mite-liquid-refill-2l-2",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 액상세제 리필",
+    productName: "비트 때가쏙 진드기 일반 액상세제 리필, 2L, 2개",
+    coupangUrl: "https://link.coupang.com/a/jJ5QC2ticC",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/245457818332822-787f56d4-c524-45ce-86de-e850cd4fc9dc.jpg",
+  },
+  {
+    id: "perioe-new-fresh-alpha-toothpaste-170g-10",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 치약",
+    productName: "페리오 뉴 후레쉬 알파 치약, 170g, 10개",
+    coupangUrl: "https://link.coupang.com/a/jJ50yEOM68",
+    imageUrl:
+      "https://thumbnail14.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/188403084963689-47857b3a-1ee0-4ddb-b30c-8cfa6b3c2f59.jpg",
+  },
+  {
+    id: "comet-recycling-bag-60l-200",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 분리수거 비닐봉투",
+    productName: "코멧 뽑아쓰는 분리수거 배접 비닐봉투, 200개, 60L",
+    coupangUrl: "https://link.coupang.com/a/jJ52p79xOm",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/5799846670344-7cae1351-565d-4150-83e7-72756ac547bb.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
