@@ -263,6 +263,33 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/77501536142093-e3d45edd-9f61-4817-9073-b527fca4280f.png",
   },
+  {
+    id: "homeplanet-humidifier-rd210-4l",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 초음파 가습기",
+    productName: "홈플래닛 초음파 가습기 4L, RD210, 화이트",
+    coupangUrl: "https://link.coupang.com/a/jJO7uLa7A4",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/323618008542155-4fc1aca1-01d2-410e-a476-9abb9c4030b6.jpg",
+  },
+  {
+    id: "rollitree-kids-fake-turtleneck-neckwarmer",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 아동 넥워머",
+    productName: "롤리트리 아동용 페이크 목폴라 넥워머",
+    coupangUrl: "https://link.coupang.com/a/jJO8xI27ky",
+    imageUrl:
+      "https://img2a.coupangcdn.com/image/retail/images/367416249466866-08069b22-39ce-46c4-bed7-c8767dfac88d.jpg",
+  },
+  {
+    id: "locknlock-daily-slimfit-tumbler-blue-400",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 원터치 텀블러",
+    productName: "락앤락 데일리 슬림핏 원터치 텀블러, 블루, 400ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJO9ArCOQe",
+    imageUrl:
+      "https://image6.coupangcdn.com/image/vendor_inventory/9bb9/ca934dcb5a435260c74a80bc52f2d25b9e1db8f38e64086518353999033e.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
