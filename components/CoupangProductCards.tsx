@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { markCoupangProductClick } from "@/app/room-visit-action";
 import { GuardianGate } from "@/components/GuardianGate";
 import {
   COUPANG_OVERSEAS_NOTICE,
@@ -49,7 +50,10 @@ export function CoupangProductCards({
             <button
               type="button"
               className="btn btn-room btn-room-main btn-wide"
-              onClick={() => setOpenId(item.id)}
+              onClick={() => {
+                void markCoupangProductClick(item.id);
+                setOpenId(item.id);
+              }}
             >
               이 상품 보러 가기
             </button>

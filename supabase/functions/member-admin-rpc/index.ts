@@ -23,6 +23,8 @@ const ALLOWED = new Set([
   "room_visit_counts",
   "record_shop_button_visit",
   "shop_button_visit_counts",
+  "record_coupang_product_click",
+  "coupang_product_yesterday_clicks",
   "record_emoticon_purchase",
   "emoticon_purchase_counts",
 ]);
@@ -42,6 +44,8 @@ const NEEDS_SECRET_ARG = new Set([
   "room_visit_counts",
   "record_shop_button_visit",
   "shop_button_visit_counts",
+  "record_coupang_product_click",
+  "coupang_product_yesterday_clicks",
   "record_emoticon_purchase",
   "emoticon_purchase_counts",
 ]);

@@ -6,6 +6,7 @@ import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 import { getParentSession } from "@/lib/parent-auth-server";
 import { isOperatorParentEmail } from "@/lib/parent-signup-counts";
 import type { RoomVisitRoom } from "@/lib/room-visit-counts";
+import { isCoupangGoodsProductId } from "@/lib/coupang-product-clicks";
 import { isShopButtonKey } from "@/lib/shop-button-visits";
 
 const VISIT_COOKIE = "bomkong_visit_person";
@@ -112,6 +113,30 @@ export async function markShopButtonVisit(button: string): Promise<void> {
     });
   } catch {
     /* 단추 이동은 기록 실패와 상관없이 그대로 */
+  }
+}
+
+/** 쿠팡 상품을 누르면 한 번 적는다. 사장님은 빼 둔다. */
+export async function markCoupangProductClick(productId: string): Promise<void> {
+  if (!isCoupangGoodsProductId(productId)) return;
+
+  const admin = await getAdminAuthStatus();
+  if (admin.ready && admin.authenticated) return;
+
+  const user = await getParentSession();
+  if (
+    user &&
+    isExcludedMember(user.email ?? "", user.user_metadata?.is_bot)
+  ) {
+    return;
+  }
+
+  try {
+    await callMemberAdminRpc("record_coupang_product_click", {
+      p_product_id: productId,
+    });
+  } catch {
+    /* 상품 열기는 기록 실패와 상관없이 그대로 */
   }
 }
 

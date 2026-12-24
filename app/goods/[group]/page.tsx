@@ -10,6 +10,10 @@ import {
   isCoupangGeneralCorner,
   type CoupangGoodsGroupId,
 } from "@/lib/coupang-goods";
+import {
+  fetchCoupangProductYesterdayClicks,
+  sortCoupangProductsByYesterdayClicks,
+} from "@/lib/coupang-product-clicks";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +25,10 @@ export default async function GoodsGroupPage({
   const { group } = await params;
   const found = coupangGoodsGroupById(group);
   if (!found) notFound();
-  const products = coupangGoodsProductsIn(found.id as CoupangGoodsGroupId);
+  const products = sortCoupangProductsByYesterdayClicks(
+    coupangGoodsProductsIn(found.id as CoupangGoodsGroupId),
+    await fetchCoupangProductYesterdayClicks(),
+  );
   const backHref = isCoupangGeneralCorner(found.id) ? "/goods/general" : "/goods";
   const backLabel = isCoupangGeneralCorner(found.id)
     ? "일반 상품으로 돌아가기"
