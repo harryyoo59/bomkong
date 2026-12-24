@@ -125,6 +125,8 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     ageLabel: "4~5세 · 한글 자음·모음과 친해지기",
     productName: "자석글자 세종 한글, 1개, 78피스",
     coupangUrl: "https://link.coupang.com/a/jpkFsxGvBY",
+    imageUrl:
+      "https://cdn.ownerclan.com/_4B8wD7XNo~84nbDSC31MFOFZxNV~v~y8W70ZjI~EhY/marketize/640/as/v1.jpg",
   },
   {
     id: "magnet-5-6",
@@ -151,6 +153,8 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     productName:
       "리틀빈 자석글자 한글교구 세이펜호환 4세 5세 6세 7세 유아 한글공부 입학전 학습 EVA KC인증, 4개, 145피스",
     coupangUrl: "https://link.coupang.com/a/jpkOpMirRs",
+    imageUrl:
+      "https://cdn-optimized.imweb.me/upload/S202509162bd86b7a4b4a8/1755e06dca015.jpg?w=750",
   },
   {
     id: "namecoco-name-sticker",
@@ -350,6 +354,8 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     ageLabel: "부모님 선물 · 아카시아꿀",
     productName: "허니랜드 지리산 아카시아꿀, 2.4kg, 1개",
     coupangUrl: "https://link.coupang.com/a/jKPkgOwSbc",
+    imageUrl:
+      "https://img.danuri.io/catalog-image/845/900/039/0d88438100434cb2883fd0e6482d974e.jpg",
   },
   {
     id: "yoongojip-daily-nuts-3set",
