@@ -517,6 +517,45 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://images.jkn.co.kr/data/images/full/112/99/1129972.jpg?v=1795622441&width=1200",
   },
+  {
+    id: "hanilmedical-carbon-electric-blanket-hl-d205-polar-bear-m",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 탄소열선 전기요",
+    productName:
+      "HanilMedical 탄소열선 고급 전기요 HL-D205(25), 북극곰, M (100 x 180 cm)",
+    coupangUrl: "https://link.coupang.com/a/jJ7WeB5Jcq",
+    imageUrl:
+      "https://shop.etf-rebalancing.com/media/9150828084/3.webp",
+  },
+  {
+    id: "kurua-sherpa-microfiber-winter-blanket-bohemian",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 양털 극세사 이불",
+    productName:
+      "KURUA 두툼포근 양털 극세사 양면 보온력 겨울 이불 양털이불, 보헤미안",
+    coupangUrl: "https://link.coupang.com/a/jJ7YRhnEGG",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/af4b/fdcf11821c9c5a68c1e9a37219b8d33c42b7e41a861170d08a775918bc19.jpg",
+  },
+  {
+    id: "ozero-leather-touch-gloves-men-5022",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 남성 가죽 장갑",
+    productName:
+      "오제로 가죽 장갑 스마트 터치 가죽 캐주얼 안감 남성용 방한 선물용 (5022)",
+    coupangUrl: "https://link.coupang.com/a/jJ704yZq3g",
+    imageUrl:
+      "https://static.coupangcdn.com/image/vendor_inventory/817d/b53501d2f04a172f07887a384a4505217edd23f66d0aa07e7497f3a74972.jpg",
+  },
+  {
+    id: "shinil-quartz-heater-seh-sy800cp-ivory",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 석영관히터",
+    productName: "신일 2단 석영관히터, SEH-SY800CP, 아이보리",
+    coupangUrl: "https://link.coupang.com/a/jJ746rohiu",
+    imageUrl:
+      "https://yeokdaega.pages.dev/assets/coupang-shinil-quartz-seh-sy800cp.png",
+  },
 ];
 
 export function coupangGoodsGroupById(
