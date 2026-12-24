@@ -345,6 +345,40 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/bf05/909b3490c66225802f522914e99f6edd7765218937b39b7d90acd7725b5b.png",
   },
   {
+    id: "honeyland-acacia-honey-2-4kg",
+    groupId: "general-food",
+    ageLabel: "부모님 선물 · 아카시아꿀",
+    productName: "허니랜드 지리산 아카시아꿀, 2.4kg, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKPkgOwSbc",
+  },
+  {
+    id: "yoongojip-daily-nuts-3set",
+    groupId: "general-food",
+    ageLabel: "부모님 선물 · 데일리 너츠 견과세트",
+    productName: "윤고집 데일리 너츠 견과세트, 3세트",
+    coupangUrl: "https://link.coupang.com/a/jKPIgWHaoK",
+    imageUrl:
+      "https://static.poolix.io/images/2026-04-17/ead3335a.png",
+  },
+  {
+    id: "beksul-european-pure-olive-oil-500-3",
+    groupId: "general-food",
+    ageLabel: "집안 살림 · 퓨어 올리브유",
+    productName: "백설 유러피안 퓨어 올리브유, 500ml, 3개",
+    coupangUrl: "https://link.coupang.com/a/jKPxbzepjg",
+    imageUrl:
+      "https://ads-partners.coupang.com/image1/vUG68LG9o5gq1zxQvUjQ5uH0JFhL_DpUWzcLJ59PD3jyGruceXMEutdJbASK57n792IFoQpqHq-B8IzUDANkqQllgxSAsAHbE0o1rhEeYT2gz_Li_VbDlbmt2oMNFGtR1n99bgBTHa7jOeoLm5ac-H8TwzandmHoc9vRBUIhxsZ61KHv2eIIlJVL3JCMOr5lkDoXvQS9tRDKGDqYLoB9gE7pOJXtXY-4PKH7Hz7TodTGBYh0gayrdPQmYbwze_dUSAM_zJUxz9nYQQIky0Av46dhlOJTtECrjQ==",
+  },
+  {
+    id: "richam-gift-set-2",
+    groupId: "general-food",
+    ageLabel: "부모님 선물 · 리챔 햄 선물세트",
+    productName: "리챔 2호 햄 선물세트 + 부직포백, 1세트",
+    coupangUrl: "https://link.coupang.com/a/jKPzqRmV6O",
+    imageUrl:
+      "https://image2.lotteimall.com/goods/45/35/93/1287933545_1.jpg/dims/resizemc/550x550/optimize",
+  },
+  {
     id: "comet-baby-wipes-original-100-10",
     groupId: "general-living",
     ageLabel: "떨어지면 사는 것 · 아기물티슈",
