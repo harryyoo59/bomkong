@@ -556,6 +556,34 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://yeokdaega.pages.dev/assets/coupang-shinil-quartz-seh-sy800cp.png",
   },
+  {
+    id: "lilfant-thebottle-snow-rabbit-470ml",
+    groupId: "age-6-7",
+    ageLabel: "취학 준비 · 어깨끈 물병",
+    productName:
+      "릴팡 더보틀 원터치 어깨끈 트라이탄물통, 스노우래빗, 470ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKJHcvyTUy",
+    imageUrl:
+      "https://www.bebeangbaby.com/cdn/shop/files/20231120141731.jpg?v=1700508254&width=1288",
+  },
+  {
+    id: "pokemon-53-friends-umbrella-lupmu10004",
+    groupId: "age-6-7",
+    ageLabel: "취학 준비 · 어린이 안전우산",
+    productName: "포켓몬스터 아동용 53 프렌즈 장우산 LUPMU10004",
+    coupangUrl: "https://link.coupang.com/a/jKJIZsfwDk",
+    imageUrl:
+      "https://image3.coupangcdn.com/image/retail/images/2023/05/04/10/1/c23ba49f-27e9-46ed-95f6-091b67de07dd.jpg",
+  },
+  {
+    id: "earth-chemistry-tumyeongi-colored-pencils-50",
+    groupId: "age-6-7",
+    ageLabel: "취학 준비 · 샤프식 색연필 50색",
+    productName: "지구화학 투명이 색연필 샤프식, 50색, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKJKvs5c0O",
+    imageUrl:
+      "https://sitem.ssgcdn.com/89/62/80/item/2097001806289_i1_750.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
