@@ -290,6 +290,24 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/250528606154598-be17028a-db37-415a-bff2-310d67f5d427.jpg",
   },
   {
+    id: "shin-ramyun-120-10",
+    groupId: "general-food",
+    ageLabel: "상비 식품 · 신라면",
+    productName: "신라면, 120g, 10개",
+    coupangUrl: "https://link.coupang.com/a/jJ4UhUpwR2",
+    imageUrl:
+      "https://image6.coupangcdn.com/image/vendor_inventory/8f85/43a2985ac0abe796f1267e2bac971c8e6791be8d0f24ccf7827eb7948d04.jpg",
+  },
+  {
+    id: "haitai-baked-potato-24-12",
+    groupId: "general-food",
+    ageLabel: "아이 간식 · 구운감자",
+    productName: "해태제과 구운감자, 24g, 12개",
+    coupangUrl: "https://link.coupang.com/a/jJ47b7roHc",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/bf05/909b3490c66225802f522914e99f6edd7765218937b39b7d90acd7725b5b.png",
+  },
+  {
     id: "comet-baby-wipes-original-100-10",
     groupId: "general-living",
     ageLabel: "떨어지면 사는 것 · 아기물티슈",
