@@ -398,7 +398,16 @@ textarea {
 .btn-mall-zigzag,
 .btn-mall-ohouse,
 .btn-mall-adpick,
-.btn-mall-linkprice {
+.btn-mall-linkprice,
+.btn-mall-gmarket,
+.btn-mall-st11,
+.btn-mall-ssg,
+.btn-mall-cj,
+.btn-mall-lotte,
+.btn-mall-gs,
+.btn-mall-himart,
+.btn-mall-clio,
+.btn-mall-pulmuone {
   box-shadow: none;
 }
 
@@ -438,12 +447,75 @@ textarea {
   border-color: #9e1214;
 }
 
+.btn-mall-gmarket {
+  background: #e11d48;
+  color: #fff;
+  border-color: #be123c;
+}
+
+.btn-mall-st11 {
+  background: #7f1d1d;
+  color: #fff;
+  border-color: #641616;
+}
+
+.btn-mall-ssg {
+  background: #6d28d9;
+  color: #fff;
+  border-color: #5b21b6;
+}
+
+.btn-mall-cj {
+  background: #0f766e;
+  color: #fff;
+  border-color: #115e59;
+}
+
+.btn-mall-lotte {
+  background: #b45309;
+  color: #fff;
+  border-color: #92400e;
+}
+
+.btn-mall-gs {
+  background: #1e3a8a;
+  color: #fff;
+  border-color: #1e3a8a;
+}
+
+.btn-mall-himart {
+  background: #ca8a04;
+  color: #1a1a1a;
+  border-color: #a16207;
+}
+
+.btn-mall-clio {
+  background: #9d174d;
+  color: #fff;
+  border-color: #831843;
+}
+
+.btn-mall-pulmuone {
+  background: #3f6212;
+  color: #fff;
+  border-color: #365314;
+}
+
 .btn-mall-naver:hover,
 .btn-mall-olive:hover,
 .btn-mall-zigzag:hover,
 .btn-mall-ohouse:hover,
 .btn-mall-adpick:hover,
-.btn-mall-linkprice:hover {
+.btn-mall-linkprice:hover,
+.btn-mall-gmarket:hover,
+.btn-mall-st11:hover,
+.btn-mall-ssg:hover,
+.btn-mall-cj:hover,
+.btn-mall-lotte:hover,
+.btn-mall-gs:hover,
+.btn-mall-himart:hover,
+.btn-mall-clio:hover,
+.btn-mall-pulmuone:hover {
   filter: brightness(0.95);
 }
 
