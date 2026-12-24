@@ -560,6 +560,7 @@ export function WatchVideoRoom() {
                   <div className="admin-ep-main">
                     <WatchYoutubeCapture
                       youtubeUrl={item.youtubeUrl}
+                      itemId={item.id}
                       size="admin"
                     />
                     <div>
