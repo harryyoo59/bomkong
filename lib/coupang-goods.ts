@@ -85,6 +85,33 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl: "https://cashcow-partners.vercel.app/images/026-hero.jpg",
   },
   {
+    id: "hauzian-uv-sterilizer-uvl900",
+    groupId: "age-0-3",
+    ageLabel: "아기 필수품 · 젖병 소독기",
+    productName: "하우지안 UV 살균기 젖병소독기, UVL900",
+    coupangUrl: "https://link.coupang.com/a/jJZRkowDfM",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/436a/af64841a3083ad1edc2a6992db92056e221696d6c47ad08a6b426315e132.jpg",
+  },
+  {
+    id: "huggies-naturemade-band-2-58",
+    groupId: "age-0-3",
+    ageLabel: "아기 필수품 · 밴드형 기저귀",
+    productName: "하기스 2025 네이처메이드 밴드형 기저귀 남녀공용, 2단계, 58매",
+    coupangUrl: "https://link.coupang.com/a/jJZSxuQwX6",
+    imageUrl:
+      "https://shopping.toss.im/live/taca/ai/OGFlOTQw/QUs4YjdMUTNOazdjN0V1WmE4emt4bU41bUMzTFp2U3RucGVVNXpzSGhGalU.png",
+  },
+  {
+    id: "babypuree-trike-t2-black",
+    groupId: "age-0-3",
+    ageLabel: "아기 필수품 · 트라이크 유모차",
+    productName: "베이블퓨어리 트라이크 유모차 T2, 블랙",
+    coupangUrl: "https://link.coupang.com/a/jJZTJ2jzaK",
+    imageUrl:
+      "https://t2a.coupangcdn.com/thumbnails/remote/705x705ex/image/retail/images/1421314276978778-0d5daa54-6e97-4ddf-94ad-af3b6982659f.jpg",
+  },
+  {
     id: "magnet-3-4",
     groupId: "age-3-5",
     ageLabel: "3~4세 · 숫자 감각 익히기",
