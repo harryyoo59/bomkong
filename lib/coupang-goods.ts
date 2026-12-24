@@ -283,6 +283,23 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/retail/images/2024/10/21/10/5/a9139142-4d4d-4cd9-a57d-b48b2c8d19a1.jpg",
   },
   {
+    id: "sulwhasoo-essential-firming-3set",
+    groupId: "cosmetics",
+    ageLabel: "엄마 기초 세트 · 설화수 탄력 3종",
+    productName: "설화수 탄력 3종 세트, 1세트",
+    coupangUrl: "https://link.coupang.com/a/jKLYKs5iy4",
+    imageUrl:
+      "https://item.elandrs.com/r/image/item/2024-10-23/d4d61a88-6662-47a6-891d-7fa29200d4f4.jpg",
+  },
+  {
+    id: "sulwhasoo-first-care-serum-vi-set-90",
+    groupId: "cosmetics",
+    ageLabel: "엄마 에센스 · 윤조 6세대 에센스",
+    productName: "설화수 윤조 6세대 에센스 세트, 1개, 90ml",
+    coupangUrl: "https://link.coupang.com/a/jKL0mgdULk",
+    imageUrl: "https://asset.m-gs.kr/prod/1021458362/1/550",
+  },
+  {
     id: "ottogi-cooked-rice-210-12",
     groupId: "general-food",
     ageLabel: "떨어지면 사는 것 · 즉석밥",
