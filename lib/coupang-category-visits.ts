@@ -73,3 +73,10 @@ export async function fetchCoupangCategoryVisitCounts(): Promise<
     return empty;
   }
 }
+
+export function formatCoupangCategoryVisitCountsLine(
+  label: string,
+  counts: RoomVisitCounts,
+): string {
+  return `${label} :  전월 (${counts.lastMonth}회) · 금월 (${counts.thisMonth}회) · 전주 (${counts.lastWeek}회) · 금주 (${counts.thisWeek}회) · 금일 (${counts.today}회)`;
+}

@@ -32,6 +32,7 @@ import {
 import {
   COUPANG_CATEGORY_VISIT_GROUPS,
   fetchCoupangCategoryVisitCounts,
+  formatCoupangCategoryVisitCountsLine,
 } from "@/lib/coupang-category-visits";
 import {
   SHOP_BUTTONS,
@@ -104,8 +105,8 @@ export default async function AdminMembersPage() {
           ...MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES,
           formatRoomVisitCountsLine("쿠팡 접속 인원", coupangVisits),
           ...COUPANG_CATEGORY_VISIT_GROUPS.map((group) =>
-            formatRoomVisitCountsLine(
-              `${group.label} 입장 인원`,
+            formatCoupangCategoryVisitCountsLine(
+              `${group.label} 입장 횟수`,
               coupangCategoryVisits[group.id],
             ),
           ),

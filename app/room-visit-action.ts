@@ -71,7 +71,7 @@ export async function markRoomVisit(room: RoomVisitRoom): Promise<void> {
   }
 }
 
-/** 쿠팡 상품 카테고리·하위 코너에 들어온 사람을 하루에 한 번 적는다. 사장님은 빼 둔다. */
+/** 쿠팡 상품 카테고리·하위 코너에 들어올 때마다 한 번 적는다. 사장님은 빼 둔다. */
 export async function markCoupangCategoryVisit(category: string): Promise<void> {
   if (!isCoupangCategoryVisitKey(category)) return;
 
@@ -86,30 +86,8 @@ export async function markCoupangCategoryVisit(category: string): Promise<void> 
     return;
   }
 
-  let personKey = "";
-  if (user?.id && UUID_RE.test(user.id)) {
-    personKey = `user:${user.id}`;
-  } else if (!user) {
-    const jar = await cookies();
-    let id = jar.get(VISIT_COOKIE)?.value?.trim() ?? "";
-    if (!UUID_RE.test(id)) {
-      id = crypto.randomUUID();
-      jar.set(VISIT_COOKIE, id, {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 400,
-        secure: process.env.NODE_ENV === "production",
-      });
-    }
-    personKey = `guest:${id}`;
-  } else {
-    return;
-  }
-
   try {
     await callMemberAdminRpc("record_coupang_category_visit", {
-      p_person_key: personKey,
       p_category: category,
     });
   } catch {
