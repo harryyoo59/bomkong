@@ -199,6 +199,33 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/432775067372324-865789fe-313c-443b-be11-4d0580e08920.jpg",
   },
+  {
+    id: "ottogi-cooked-rice-210-12",
+    groupId: "general-food",
+    ageLabel: "떨어지면 사는 것 · 즉석밥",
+    productName: "오뚜기 흰밥, 210g, 12개",
+    coupangUrl: "https://link.coupang.com/a/jJHVTKvP2q",
+    imageUrl:
+      "https://image2.coupangcdn.com/image/vendor_inventory/b795/49e76b5e1c607c8fbabab100c7c2bae5b7da4b8444f8e749974a2263e79b.jpg",
+  },
+  {
+    id: "yangban-perilla-seaweed-48",
+    groupId: "general-food",
+    ageLabel: "아이 반찬 · 들기름 도시락김",
+    productName: "양반 들기름 도시락김, 4.5g, 48개",
+    coupangUrl: "https://link.coupang.com/a/jJHWWPRfrw",
+    imageUrl:
+      "https://image12.coupangcdn.com/image/retail/images/257329882298154-ec30ecb3-ec2d-4f2f-b7b8-7530cfa6eb6f.jpg",
+  },
+  {
+    id: "sajo-tuna-150-8",
+    groupId: "general-food",
+    ageLabel: "상비 식품 · 참치캔",
+    productName: "사조참치 살코기 안심따개, 150g, 8개",
+    coupangUrl: "https://link.coupang.com/a/jJHX7rb98C",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/250528606154598-be17028a-db37-415a-bff2-310d67f5d427.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
