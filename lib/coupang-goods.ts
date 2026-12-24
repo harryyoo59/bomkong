@@ -126,6 +126,26 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     coupangUrl: "https://link.coupang.com/a/jpkOpMirRs",
   },
   {
+    id: "namecoco-name-sticker",
+    groupId: "age-6-7",
+    ageLabel: "준비물 이름표 · 방수 네임스티커",
+    productName:
+      "네임코코 방수네임스티커 실속구성 패키지, 패키지 SP4-홀로그램종합세트, 288개입, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJHn8pm8js",
+    imageUrl:
+      "https://thumbnail7.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/images/2018/12/28/16/5/8f90e9b9-6941-4e9a-b0c4-1aa5cd85f066.jpg",
+  },
+  {
+    id: "tuco-coma-pencil-2b",
+    groupId: "age-6-7",
+    ageLabel: "취학 준비 · 삼각그립 교정연필",
+    productName:
+      "투코비 코마 삼각그립 교정연필 세트 2B TC-P11, 혼합색상, 12개",
+    coupangUrl: "https://link.coupang.com/a/jJHpIPJwUm",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/2024/02/29/12/6/5bca4571-582d-428a-a758-4c139e57e3ff.png",
+  },
+  {
     id: "pororo-spoon-set",
     groupId: "age-0-7",
     ageLabel: "어린이집·유치원 등원 준비물",
