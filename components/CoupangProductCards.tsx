@@ -55,7 +55,9 @@ export function CoupangProductCards({
                 setOpenId(item.id);
               }}
             >
-              이 상품 보러 가기
+              이 상품
+              <br />
+              보러가기
             </button>
           </li>
         ))}
