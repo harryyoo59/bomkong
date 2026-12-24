@@ -11,8 +11,11 @@ import {
 
 export function CoupangProductCards({
   products,
+  adminClickCounts,
 }: {
   products: CoupangGoodsProduct[];
+  /** 관리자일 때만 서버에서 내려오는 전날 클릭수. 손님에게는 undefined. */
+  adminClickCounts?: Record<string, number>;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const openItem = products.find((item) => item.id === openId) ?? null;
@@ -59,6 +62,11 @@ export function CoupangProductCards({
               <br />
               보러가기
             </button>
+            {adminClickCounts ? (
+              <p className="muted tiny center-text">
+                관리자 · 어제 클릭 {adminClickCounts[item.id] ?? 0}
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>
