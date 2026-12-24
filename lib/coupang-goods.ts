@@ -317,6 +317,43 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/76305410199903-5338eb25-e307-4cb3-8c48-23573eaddfab.jpg",
   },
+  {
+    id: "samhu-knee-brace-black-2",
+    groupId: "general-etc",
+    ageLabel: "부모님 선물 · 무릎보호대",
+    productName: "삼후 무릎보호대, 2개, 블랙",
+    coupangUrl: "https://link.coupang.com/a/jJVUwFJFka",
+    imageUrl:
+      "https://thumbnail9.coupangcdn.com/thumbnails/remote/490x490ex/image/vendor_inventory/2032/e26c930da885b5c057551a11eb64b3706738e2d7dab1683dbc6c6741c967.png",
+  },
+  {
+    id: "senior-nonslip-socks-6pairs",
+    groupId: "general-etc",
+    ageLabel: "부모님 선물 · 미끄럼방지 양말",
+    productName: "어르신 요양원 노약자 노인 미끄럼방지 양말 논슬립삭스 6켤레 세트",
+    coupangUrl: "https://link.coupang.com/a/jJVWw66y16",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/image_audit/stage/manual/88849f65ad0c7af09c6ba213a8218975dde9ae3818b328cd355cf9650606_1764226023240.jpg",
+  },
+  {
+    id: "jespa-heating-pad-shp6751-black-stripe",
+    groupId: "general-etc",
+    ageLabel: "부모님 선물 · 전기 온열 찜질기",
+    productName:
+      "제스파 국내제조 전기 온열 찜질기, SHP6751, 블랙스트라이프3",
+    coupangUrl: "https://link.coupang.com/a/jJV8emO8VU",
+    imageUrl:
+      "https://thumbnail8.coupangcdn.com/thumbnails/remote/492x492ex/image/product/image/vendoritem/2019/04/23/4203322541/d3cc154c-6116-4250-84b5-edd6dc8e14a2.jpg",
+  },
+  {
+    id: "allcover-light-large-magnifier-1",
+    groupId: "general-etc",
+    ageLabel: "부모님 선물 · 대형 돋보기",
+    productName: "올커버 라이트 대형돋보기, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJV6VJkcXA",
+    imageUrl:
+      "https://image1.coupangcdn.com/image/retail/images/342998321442575-ef467800-b3df-4570-8b2c-8eca49d7f679.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
