@@ -33,6 +33,7 @@ import {
   readWatchMediaStore,
   syncWatchMediaWithServer,
 } from "@/lib/watch-media";
+import { watchLocalShotUrl } from "@/lib/watch-local-shots";
 import {
   clearWatchProgress,
   readWatchProgress,
@@ -64,7 +65,13 @@ const TV_FALLBACK_POSTER = "/living-room/v4-frame-1s.jpg";
 
 type TvScreenMedia =
   | { mode: "placeholder" }
-  | { mode: "image"; url: string; local: boolean }
+  | {
+      mode: "image";
+      url: string;
+      local: boolean;
+      /** 로컬 스크린샷이 깨지면 이어서 볼 유튜브 그림 */
+      fallbackUrl?: string | null;
+    }
   | { mode: "video"; url: string; local: boolean };
 
 /** 문 노크: 직전 노크와 이 시간 안이면 이어서 셈 */
@@ -438,10 +445,23 @@ export function LivingRoomHome({
       }
 
       const ytId = extractYoutubeVideoId(item.youtubeUrl);
-      if (ytId) {
+      const localShot = watchLocalShotUrl(item.id, ytId);
+      const youtubeThumb = ytId
+        ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+        : null;
+      if (localShot) {
         setTvMedia({
           mode: "image",
-          url: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+          url: localShot,
+          local: false,
+          fallbackUrl: youtubeThumb,
+        });
+        return;
+      }
+      if (youtubeThumb) {
+        setTvMedia({
+          mode: "image",
+          url: youtubeThumb,
           local: false,
         });
         return;
@@ -833,6 +853,25 @@ export function LivingRoomHome({
                   src={tvMedia.url}
                   alt={resumeLabel ? `지금 보는 영상 · ${resumeLabel}` : "지금 보는 영상"}
                   draggable={false}
+                  onError={() => {
+                    setTvMedia((prev) => {
+                      if (prev.mode !== "image") return prev;
+                      if (prev.fallbackUrl && prev.url !== prev.fallbackUrl) {
+                        return {
+                          ...prev,
+                          url: prev.fallbackUrl,
+                          fallbackUrl: null,
+                        };
+                      }
+                      return { mode: "placeholder" };
+                    });
+                  }}
+                  onLoad={(e) => {
+                    // 유튜브가 그림 없음을 120x90 회색 칸으로 주는 경우가 있음
+                    if (!e.currentTarget.src.includes("i.ytimg.com")) return;
+                    if (e.currentTarget.naturalWidth > 120) return;
+                    setTvMedia({ mode: "placeholder" });
+                  }}
                 />
               ) : (
                 <video
