@@ -9,13 +9,13 @@ import {
 
 type Props = {
   youtubeUrl: string;
-  /** 영상보기 칸 아이디. 유튜브 캡쳐가 없는 두 편만 로컬 스크린샷에 씀 */
+  /** 영상보기 칸 아이디. 유튜브 캡쳐가 없는 칸만 로컬 스크린샷에 씀 */
   itemId?: string;
   /** 관리실에서 조금 더 크게 */
   size?: "lobby" | "admin";
 };
 
-/** 유튜브 썸네일이 없는 두 칸만, 사이트에 둔 세로 스크린샷 */
+/** 유튜브 썸네일이 없는 칸만, 사이트에 둔 세로 스크린샷 */
 function watchLocalShotUrl(
   youtubeUrl: string,
   itemId?: string,
@@ -26,6 +26,15 @@ function watchLocalShotUrl(
   }
   if (itemId === "wv-1798020625467-na4qvv" || ytId === "UIe_S17AGU8") {
     return "/watch-shots/shot_ep66.jpg";
+  }
+  if (itemId === "wv-1794790933117-njk91p" || ytId === "soMAVbzOJh4") {
+    return "/watch-shots/shot_ep7_ko.jpg";
+  }
+  if (itemId === "wv-1794808135769-8vahli" || ytId === "eAiFvvpY8R8") {
+    return "/watch-shots/shot_ep7_en.jpg";
+  }
+  if (itemId === "wv-1794791078765-qxneuh" || ytId === "q7yBPgcm9tA") {
+    return "/watch-shots/shot_ep8_ko.jpg";
   }
   return null;
 }
