@@ -200,6 +200,42 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/432775067372324-865789fe-313c-443b-be11-4d0580e08920.jpg",
   },
   {
+    id: "tonymoly-ceramide-mochi-toner-500",
+    groupId: "cosmetics",
+    ageLabel: "엄마 토너 · 대용량 보습 토너",
+    productName: "토니모리 세라마이드 모찌 토너, 500ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJYXpsSRH2",
+    imageUrl:
+      "https://thumbnail7.coupangcdn.com/thumbnails/remote/500x500ex/image/retail/images/7109154958678430-062f5089-3b66-4c5a-b70d-43a6272fcd1a.png",
+  },
+  {
+    id: "wellage-real-hyaluronic-blue-ampoule-100",
+    groupId: "cosmetics",
+    ageLabel: "엄마 앰플 · 히알루로닉 수분 앰플",
+    productName: "웰라쥬 리얼 히알루로닉 블루 앰플, 100ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJYYo3gTrU",
+    imageUrl:
+      "https://thumbnail9.coupangcdn.com/thumbnails/remote/492x492ex/image/rs_quotation_api/pw21iaqw/55c83009ff2d4be2a77c94c8bbc7debe.jpg",
+  },
+  {
+    id: "physiogel-daily-moisture-facial-cream-75",
+    groupId: "cosmetics",
+    ageLabel: "엄마 보습 크림 · 매일 쓰는 페이셜 크림",
+    productName: "피지오겔 데일리 모이스쳐 테라피 페이셜 크림, 75ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJYZndWRZQ",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/299045051060997-32aaa76d-060a-432f-98c0-2e18724f15d9.png",
+  },
+  {
+    id: "ahc-premier-line-tightening-eye-cream-60",
+    groupId: "cosmetics",
+    ageLabel: "엄마 아이크림 · 눈가 케어",
+    productName: "AHC 프리미어 라인 타이트닝 앰플 인 아이크림, 60ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJY0KjJ6HJ",
+    imageUrl:
+      "https://t4c.coupangcdn.com/thumbnails/remote/492x492ex/image/rs_quotation_api/ioluict5/77c449cd1c6c497eb5c643d7d8aa8102.png",
+  },
+  {
     id: "ottogi-cooked-rice-210-12",
     groupId: "general-food",
     ageLabel: "떨어지면 사는 것 · 즉석밥",
