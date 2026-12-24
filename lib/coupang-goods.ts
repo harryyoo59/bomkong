@@ -481,6 +481,42 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/5799846670344-7cae1351-565d-4150-83e7-72756ac547bb.jpg",
   },
+  {
+    id: "downy-aromafloral-softener-8-5l-1",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 섬유유연제",
+    productName: "다우니 고농축 섬유유연제 아로마플로럴 본품, 8.5L, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJ7nWB8qnk",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/509746002366895-167cb8e3-c7c7-4241-9221-3fa8787830fc.jpg",
+  },
+  {
+    id: "pantene-severe-damage-shampoo-1-2l-2",
+    groupId: "general-living",
+    ageLabel: "떨어지면 사는 것 · 극손상케어 샴푸",
+    productName: "팬틴 극손상케어 샴푸, 1.2L, 2개",
+    coupangUrl: "https://link.coupang.com/a/jJ7p0tRkbc",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/406500172653528-3f432113-e255-4572-8c8b-b55336a84695.png",
+  },
+  {
+    id: "cottoncloud-hotel-towel-200g-softbrown-10",
+    groupId: "general-living",
+    ageLabel: "집안 살림 · 호텔수건 10장",
+    productName: "코튼클라우드 호텔수건 200g 40수 코마사, 소프트브라운, 10개",
+    coupangUrl: "https://link.coupang.com/a/jJ7rIo4PxQ",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/2025/09/17/10/0/60ba05a6-4d47-4f25-86bf-c77813cb4bb3.jpg",
+  },
+  {
+    id: "dorco-pace7-razor-blades-11p-1",
+    groupId: "general-living",
+    ageLabel: "집안 살림 · 면도기 기획세트",
+    productName: "PACE7기획세트, 면도기 + 면도날 11p, 1개",
+    coupangUrl: "https://link.coupang.com/a/jJ7tsP1v88",
+    imageUrl:
+      "https://images.jkn.co.kr/data/images/full/112/99/1129972.jpg?v=1795622441&width=1200",
+  },
 ];
 
 export function coupangGoodsGroupById(
