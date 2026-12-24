@@ -2,23 +2,43 @@
 
 import { useEffect, useState } from "react";
 import {
+  extractYoutubeVideoId,
   watchYoutubeFirstFrameUrl,
   watchYoutubeThumbUrl,
 } from "@/lib/watch-media";
 
 type Props = {
   youtubeUrl: string;
+  /** 영상보기 칸 아이디. 유튜브 캡쳐가 없는 두 편만 로컬 스크린샷에 씀 */
+  itemId?: string;
   /** 관리실에서 조금 더 크게 */
   size?: "lobby" | "admin";
 };
 
+/** 유튜브 썸네일이 없는 두 칸만, 사이트에 둔 세로 스크린샷 */
+function watchLocalShotUrl(
+  youtubeUrl: string,
+  itemId?: string,
+): string | null {
+  const ytId = extractYoutubeVideoId(youtubeUrl);
+  if (itemId === "wv-1795263828606-w78cdu" || ytId === "XZ9l9ZsBzVo") {
+    return "/watch-shots/shot_guide.jpg";
+  }
+  if (itemId === "wv-1798020625467-na4qvv" || ytId === "UIe_S17AGU8") {
+    return "/watch-shots/shot_ep66.jpg";
+  }
+  return null;
+}
+
 /** 유튜브 주소로 옆 작은 화면 — 섬네일이 있으면 섬네일, 없으면 첫 화면 */
 export function WatchYoutubeCapture({
   youtubeUrl,
+  itemId,
   size = "lobby",
 }: Props) {
-  const thumb = watchYoutubeThumbUrl(youtubeUrl);
-  const firstFrame = watchYoutubeFirstFrameUrl(youtubeUrl);
+  const localShot = watchLocalShotUrl(youtubeUrl, itemId);
+  const thumb = localShot ?? watchYoutubeThumbUrl(youtubeUrl);
+  const firstFrame = localShot ? null : watchYoutubeFirstFrameUrl(youtubeUrl);
   const [src, setSrc] = useState<string | null>(thumb);
 
   useEffect(() => {
