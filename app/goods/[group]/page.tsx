@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CoupangCategoryVisitMark } from "@/components/CoupangCategoryVisitMark";
 import { CoupangProductCards } from "@/components/CoupangProductCards";
 import { RoomVisitMark } from "@/components/RoomVisitMark";
 import { SiteShell } from "@/components/SiteShell";
@@ -37,6 +38,7 @@ export default async function GoodsGroupPage({
   return (
     <SiteShell title={found.label}>
       <RoomVisitMark room="coupang" />
+      <CoupangCategoryVisitMark category={found.id} />
       {found.id === "general" ? (
         <nav className="panel stub-card" aria-label="일반 상품 코너">
           <p className="eyebrow">상품</p>
