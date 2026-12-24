@@ -584,6 +584,44 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://sitem.ssgcdn.com/89/62/80/item/2097001806289_i1_750.jpg",
   },
+  {
+    id: "airboss-viewtech-deluxe-stroller-vanilla-cream",
+    groupId: "age-0-7",
+    ageLabel: "아기 필수품 · 디럭스 유모차",
+    productName: "에어보스 뷰텍 디럭스 유모차, 바닐라 크림",
+    coupangUrl: "https://link.coupang.com/a/jKKO3ka9YW",
+    imageUrl:
+      "https://thumbnail2.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/2026/06/30/10/4/db1de4a8-3463-4bf2-9204-a7435d27523a.jpg",
+  },
+  {
+    id: "daiichi-innofix-prime-junior-carseat-midnight-black",
+    groupId: "age-0-7",
+    ageLabel: "아기 필수품 · 주니어 카시트",
+    productName:
+      "다이치 아동용 이노픽스 프라임 주니어 카시트 분리형, 미드나잇 블랙",
+    coupangUrl: "https://link.coupang.com/a/jKKPZAYrSK",
+    imageUrl:
+      "https://t1a.coupangcdn.com/thumbnails/remote/512x512ex/image/retail/images/2026/02/09/17/2/e1cd9813-2ff3-46c2-be2f-3d931d034319.jpg",
+  },
+  {
+    id: "wonderpapa-adjustable-footrest-highchair-beige-cream",
+    groupId: "age-0-7",
+    ageLabel: "아기 필수품 · 발받침 하이체어",
+    productName:
+      "원더파파 높이조절 가능한 발받침 유아용 하이체어, 베이지크림",
+    coupangUrl: "https://link.coupang.com/a/jKKRI3vnsO",
+    imageUrl:
+      "https://choicemon.com/wp-content/uploads/2026/11/%EC%9B%90%EB%8D%94%ED%8C%8C%ED%8C%8C-%EB%86%92%EC%9D%B4%EC%A1%B0%EC%A0%88-%ED%95%98%EC%9D%B4%EC%B2%B4%EC%96%B4-%EC%95%84%EA%B8%B0-%EC%9D%98%EC%9E%90.jpg",
+  },
+  {
+    id: "mommaum-self-install-roll-mat-herringbone-gray-1",
+    groupId: "age-0-7",
+    ageLabel: "아이 놀이 · 셀프시공 롤매트",
+    productName: "맘앤마음 셀프시공 유아 롤매트, 헤링본그레이, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKKTJv0FG0",
+    imageUrl:
+      "https://thumbnail9.coupangcdn.com/thumbnails/remote/492x492ex/image/rs_quotation_api/x06wuwzy/459c3ca3217546f9a11b452aafc1c3ac.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
