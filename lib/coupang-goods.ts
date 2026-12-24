@@ -263,6 +263,26 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://t4c.coupangcdn.com/thumbnails/remote/492x492ex/image/rs_quotation_api/ioluict5/77c449cd1c6c497eb5c643d7d8aa8102.png",
   },
   {
+    id: "estee-lauder-advanced-night-repair-50",
+    groupId: "cosmetics",
+    ageLabel: "엄마 세럼 · 갈색병 세럼",
+    productName:
+      "에스티로더 어드밴스드 나이트 리페어 싱크로나이즈드 멀티 리커버리 콤플렉스 세럼, 50ml, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKLwJMQneK",
+    imageUrl:
+      "https://sep-item.ssgcdn.com/84/35/24/item/1000601243584_i1_350.jpg",
+  },
+  {
+    id: "hera-black-cushion-duo-21n1",
+    groupId: "cosmetics",
+    ageLabel: "엄마 쿠션 · 블랙 쿠션 듀오",
+    productName:
+      "HERA 본사 정품 헤라 블랙 쿠션 파운데이션 듀오 본품 15g + 리필 15g 세트, 21N1, 1개",
+    coupangUrl: "https://link.coupang.com/a/jKLIKVuy5c",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/retail/images/2024/10/21/10/5/a9139142-4d4d-4cd9-a57d-b48b2c8d19a1.jpg",
+  },
+  {
     id: "ottogi-cooked-rice-210-12",
     groupId: "general-food",
     ageLabel: "떨어지면 사는 것 · 즉석밥",
