@@ -659,6 +659,45 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://thumbnail9.coupangcdn.com/thumbnails/remote/492x492ex/image/rs_quotation_api/x06wuwzy/459c3ca3217546f9a11b452aafc1c3ac.jpg",
   },
+  {
+    id: "hueplus-happyroom-neck-shoulder-massager-hpr-150",
+    groupId: "general-etc",
+    ageLabel: "부모님 선물 · 목어깨 안마기",
+    productName: "휴플러스 해피룸 목어깨 안마기, HPR-150",
+    coupangUrl: "https://link.coupang.com/a/jKM8IxBkFE",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/vendor_inventory/image_audit/stage/manual/d091929ea4e165c59c9c15dfc14187b3770464435ded6638f2bb4ebfc1e7_1779093635208.jpg",
+  },
+  {
+    id: "vivre-wireless-stick-vacuum-v25000-white",
+    groupId: "general-etc",
+    ageLabel: "집안 살림 · 무선 스틱 청소기",
+    productName:
+      "최신형 비브르 무선 스틱 청소기 BLDC 흡입력 좋은 진공 청소기 + 다양한 구성품 V25000, 화이트",
+    coupangUrl: "https://link.coupang.com/a/jKM9SEVu32",
+    imageUrl:
+      "https://t2a.coupangcdn.com/thumbnails/remote/512x512ex/image/vendor_inventory/2f35/9dc36c51805633e6b7f30fd9be2d8a540de44cc1e442c900ff11dfc0d849.png",
+  },
+  {
+    id: "runiel-glassy-air-fryer-5-5l-white",
+    groupId: "general-etc",
+    ageLabel: "집안 살림 · 유리 에어프라이어",
+    productName:
+      "최신형 에어프라이어 유리 글라스 대용량 저소음 5.5L, 루니엘 글래시 화이트",
+    coupangUrl: "https://link.coupang.com/a/jKNcarXaAS",
+    imageUrl:
+      "https://runiel.com/web/product/big/202608/b5a1bdbf6e6fb34962a65b313f971f40.png",
+  },
+  {
+    id: "samsung-bluesky-3100-air-purifier-ap70f03102rtd",
+    groupId: "general-etc",
+    ageLabel: "집안 살림 · 공기청정기",
+    productName:
+      "삼성전자 블루스카이 3100 공기청정기 33.1㎡, AP70F03102RTD, 그레이지 + 어스 브라운",
+    coupangUrl: "https://link.coupang.com/a/jKNfSGeEwu",
+    imageUrl:
+      "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/retail/images/2025/04/10/10/3/9a307cc8-0370-48ff-a58a-1da4da8e44bb.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
