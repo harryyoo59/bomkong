@@ -21,7 +21,26 @@ type Props = {
   emoticonPurchaseLine?: string;
   subscriberWatchAvgLine?: string;
   extraStatLines?: string[];
+  coupangVisitLine?: string;
+  coupangCategoryLines?: string[];
+  shopVisitLine?: string;
+  shopButtonLines?: string[];
 };
+
+function MembersStatLine({
+  line,
+  label,
+}: {
+  line?: string;
+  label: string;
+}) {
+  if (!line) return null;
+  return (
+    <p className="members-stat-line" aria-label={label}>
+      {line}
+    </p>
+  );
+}
 
 export function MembersRoomHome({
   signupCountsLine,
@@ -32,6 +51,10 @@ export function MembersRoomHome({
   emoticonPurchaseLine,
   subscriberWatchAvgLine,
   extraStatLines,
+  coupangVisitLine,
+  coupangCategoryLines,
+  shopVisitLine,
+  shopButtonLines,
 }: Props) {
   const [text, setText] = useState("");
   const [draft, setDraft] = useState("");
@@ -155,50 +178,51 @@ export function MembersRoomHome({
           로그인 아이디
         </Link>
       </div>
-      {signupCountsLine ? (
-        <p className="tiny muted" aria-label="가입 인원">
-          {signupCountsLine}
-        </p>
-      ) : null}
-      {loggedInNowLine ? (
-        <p className="tiny muted" aria-label="현재 로그인한 회원">
-          {loggedInNowLine}
-        </p>
-      ) : null}
-      {guestPurchaseLine ? (
-        <p className="tiny muted" aria-label="로그인 없이 물건구매로 간 사람">
-          {guestPurchaseLine}
-        </p>
-      ) : null}
-      {activeCountsLine ? (
-        <p className="tiny muted" aria-label="활동 인원">
-          {activeCountsLine}
-        </p>
-      ) : null}
-      {subscriberCountsLine ? (
-        <p className="tiny muted" aria-label="정기 구독 회원">
-          {subscriberCountsLine}
-        </p>
-      ) : null}
-      {emoticonPurchaseLine ? (
-        <p className="tiny muted" aria-label="이모티콘 구매 인원">
-          {emoticonPurchaseLine}
-        </p>
-      ) : null}
-      {subscriberWatchAvgLine ? (
-        <p className="tiny muted" aria-label="정기 구독 평균 시청">
-          {subscriberWatchAvgLine}
-        </p>
-      ) : null}
-      {(extraStatLines ?? []).map((line, index) => (
-        <p
-          key={`stat-extra-${index}`}
-          className="tiny muted"
-          aria-label={`추가 통계 ${index + 1}`}
-        >
-          {line}
-        </p>
-      ))}
+      <div className="members-stat-group">
+        <h2 className="members-stat-group-title">회원 · 활동</h2>
+        <MembersStatLine line={signupCountsLine} label="가입 인원" />
+        <MembersStatLine line={loggedInNowLine} label="현재 로그인한 회원" />
+        <MembersStatLine line={activeCountsLine} label="활동 인원" />
+      </div>
+      <div className="members-stat-group">
+        <h2 className="members-stat-group-title">구매 · 쇼핑 유입</h2>
+        <MembersStatLine line={emoticonPurchaseLine} label="이모티콘 구매 인원" />
+        <MembersStatLine
+          line={guestPurchaseLine}
+          label="로그인 없이 물건구매로 간 사람"
+        />
+        <MembersStatLine line={coupangVisitLine} label="쿠팡 접속 인원" />
+        {(coupangCategoryLines ?? []).map((line, index) => (
+          <MembersStatLine
+            key={`coupang-category-${index}`}
+            line={line}
+            label={`쿠팡 카테고리 입장 ${index + 1}`}
+          />
+        ))}
+        <MembersStatLine line={shopVisitLine} label="상품 구매 사이트 인원" />
+        {(shopButtonLines ?? []).map((line, index) => (
+          <MembersStatLine
+            key={`shop-button-${index}`}
+            line={line}
+            label={`쇼핑몰 버튼 ${index + 1}`}
+          />
+        ))}
+      </div>
+      <div className="members-stat-group">
+        <h2 className="members-stat-group-title">준비 중인 통계</h2>
+        <MembersStatLine line={subscriberCountsLine} label="정기 구독 회원" />
+        <MembersStatLine
+          line={subscriberWatchAvgLine}
+          label="정기 구독 평균 시청"
+        />
+        {(extraStatLines ?? []).map((line, index) => (
+          <MembersStatLine
+            key={`stat-extra-${index}`}
+            line={line}
+            label={`추가 통계 ${index + 1}`}
+          />
+        ))}
+      </div>
       <p className="muted">
         여기는 회원 정보·관리·통계를 모아 볼 방이에요. 지금은 먼저{" "}
         <strong>관리 메모</strong>를 적어 두고, 다른 기기에서도 같게 볼 수
