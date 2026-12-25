@@ -30,7 +30,7 @@ export function CoupangProductCards({
 
   return (
     <>
-      <p className="muted" role="note">
+      <p className="muted coupang-overseas-notice" role="note">
         {COUPANG_OVERSEAS_NOTICE}
       </p>
       <p className="magnetic-letter-disclosure" role="note">
