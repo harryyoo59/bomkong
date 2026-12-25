@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fredoka, Nunito } from "next/font/google";
+import { ActivityPing } from "@/components/ActivityPing";
 import { AppVisitMark } from "@/components/AppVisitMark";
 import "./globals.css";
 
@@ -37,6 +38,7 @@ export default function RootLayout({
     <html lang="ko">
       <body className={`${display.variable} ${body.variable}`}>
         <AppVisitMark />
+        <ActivityPing />
         <div className="app-root">{children}</div>
       </body>
     </html>

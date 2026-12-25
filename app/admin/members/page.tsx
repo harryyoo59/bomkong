@@ -7,8 +7,10 @@ import {
 import { AdminRoomHeader } from "@/components/AdminRoomHeader";
 import { MembersRoomGate } from "@/components/MembersRoomGate";
 import { MembersRoomHome } from "@/components/MembersRoomHome";
+import { MembersRealtimeActivityChart } from "@/components/MembersRealtimeActivityChart";
 import { requireAdminSession } from "@/lib/admin-auth";
 import { requireMembersRoomSession } from "@/lib/members-room-auth";
+import { fetchParentRealtimeActivity2h } from "@/lib/parent-realtime-activity";
 import {
   MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES,
   SUBSCRIBER_COUNTS_PLACEHOLDER_LINE,
@@ -75,6 +77,7 @@ export default async function AdminMembersPage() {
     shopVisits,
     shopButtonVisits,
     emoticonBuys,
+    realtimeActivity,
   ] = await Promise.all([
     fetchParentSignupCounts(),
     fetchParentLoginVisitCounts(),
@@ -84,6 +87,7 @@ export default async function AdminMembersPage() {
     fetchRoomVisitCounts("shops"),
     fetchShopButtonVisitCounts(),
     fetchEmoticonPurchaseCounts(),
+    fetchParentRealtimeActivity2h(),
   ]);
   const signupCountsLine = formatParentSignupCountsLine(signupCounts);
   const loggedInNowLine = formatParentLoggedInNowLine(loginVisitCounts);
@@ -119,6 +123,7 @@ export default async function AdminMembersPage() {
           ),
         )}
       />
+      <MembersRealtimeActivityChart initial={realtimeActivity} />
       <div className="vault-nav-row">
         <form action={leaveMembersRoom}>
           <button type="submit" className="btn btn-soft">
