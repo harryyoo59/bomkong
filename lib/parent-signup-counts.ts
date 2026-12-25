@@ -111,6 +111,10 @@ export type ParentLoginVisitCounts = {
   loggedInNow: number;
   loggedInVisited: number;
   loggedInNotVisited: number;
+  loggedInVisited24h: number;
+  loggedInNotVisited24h: number;
+  loggedInVisited7d: number;
+  loggedInNotVisited7d: number;
   guestPurchase: number;
   guestPurchaseLastMonth: number;
   guestPurchaseThisMonth: number;
@@ -123,6 +127,10 @@ const EMPTY_LOGIN_VISIT: ParentLoginVisitCounts = {
   loggedInNow: 0,
   loggedInVisited: 0,
   loggedInNotVisited: 0,
+  loggedInVisited24h: 0,
+  loggedInNotVisited24h: 0,
+  loggedInVisited7d: 0,
+  loggedInNotVisited7d: 0,
   guestPurchase: 0,
   guestPurchaseLastMonth: 0,
   guestPurchaseThisMonth: 0,
@@ -143,6 +151,10 @@ export async function fetchParentLoginVisitCounts(): Promise<ParentLoginVisitCou
       loggedInNow: asCount(row.loggedInNow),
       loggedInVisited: asCount(row.loggedInVisited),
       loggedInNotVisited: asCount(row.loggedInNotVisited),
+      loggedInVisited24h: asCount(row.loggedInVisited24h),
+      loggedInNotVisited24h: asCount(row.loggedInNotVisited24h),
+      loggedInVisited7d: asCount(row.loggedInVisited7d),
+      loggedInNotVisited7d: asCount(row.loggedInNotVisited7d),
       guestPurchase: asCount(row.guestPurchase),
       guestPurchaseLastMonth: asCount(row.guestPurchaseLastMonth),
       guestPurchaseThisMonth: asCount(row.guestPurchaseThisMonth),
@@ -158,7 +170,11 @@ export async function fetchParentLoginVisitCounts(): Promise<ParentLoginVisitCou
 export function formatParentLoggedInNowLine(
   counts: ParentLoginVisitCounts,
 ): string {
-  return `현재 로그인한 회원 :  ${counts.loggedInNow}명     앱 방문 ${counts.loggedInVisited}명 · 방문 안 함 ${counts.loggedInNotVisited}명`;
+  return [
+    `현재 로그인한 회원 :  ${counts.loggedInNow}명`,
+    `24시간 방문 ${counts.loggedInVisited24h}명 · 미방문 ${counts.loggedInNotVisited24h}명`,
+    `7일 방문 ${counts.loggedInVisited7d}명 · 미방문 ${counts.loggedInNotVisited7d}명`,
+  ].join("\n");
 }
 
 export function formatGuestPurchaseLine(
@@ -172,6 +188,8 @@ export type ParentLoggedInUser = {
   loggedInAt: string | null;
   lastActiveAt: string | null;
   visited: boolean;
+  visited24h: boolean;
+  visited7d: boolean;
 };
 
 function asIso(value: unknown): string | null {
@@ -190,7 +208,15 @@ function asLoggedInUser(value: unknown): ParentLoggedInUser | null {
     loggedInAt: asIso(row.loggedInAt),
     lastActiveAt: asIso(row.lastActiveAt),
     visited: row.visited === true,
+    visited24h: row.visited24h === true,
+    visited7d: row.visited7d === true,
   };
+}
+
+export function formatLoggedInVisitWindows(user: ParentLoggedInUser): string {
+  const day = user.visited24h ? "앱 방문" : "방문 안 함";
+  const week = user.visited7d ? "앱 방문" : "방문 안 함";
+  return `24시간: ${day} · 7일: ${week}`;
 }
 
 export async function fetchParentLoggedInUsers(): Promise<ParentLoggedInUser[]> {

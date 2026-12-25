@@ -2,7 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdminSession } from "@/lib/admin-auth";
 import { requireMembersRoomSession } from "@/lib/members-room-auth";
-import { fetchParentLoggedInUsers } from "@/lib/parent-signup-counts";
+import {
+  fetchParentLoggedInUsers,
+  formatLoggedInVisitWindows,
+} from "@/lib/parent-signup-counts";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +60,7 @@ export default async function AdminMembersLoggedInPage() {
                 </time>
               </div>
               <p className="mailbox-card-body">
-                {user.visited ? "앱 방문" : "방문 안 함"}
+                {formatLoggedInVisitWindows(user)}
               </p>
             </li>
           ))}
