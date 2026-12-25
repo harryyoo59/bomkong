@@ -4,7 +4,7 @@ import { useState } from "react";
 import { markCoupangProductClick } from "@/app/room-visit-action";
 import { GuardianGate } from "@/components/GuardianGate";
 import {
-  COUPANG_OVERSEAS_NOTICE,
+  COUPANG_GROUP_FIND_NOTICE,
   COUPANG_PARTNERS_DISCLOSURE,
   type CoupangGoodsProduct,
 } from "@/lib/coupang-goods";
@@ -31,7 +31,7 @@ export function CoupangProductCards({
   return (
     <>
       <p className="muted coupang-overseas-notice" role="note">
-        {COUPANG_OVERSEAS_NOTICE}
+        {COUPANG_GROUP_FIND_NOTICE}
       </p>
       <p className="magnetic-letter-disclosure" role="note">
         {COUPANG_PARTNERS_DISCLOSURE}

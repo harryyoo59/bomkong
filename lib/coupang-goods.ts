@@ -9,6 +9,10 @@ export const COUPANG_PARTNERS_DISCLOSURE =
 export const COUPANG_OVERSEAS_NOTICE =
   "외국에서는 쿠팡에서 구매해서 배달받을 수 없지만 한국 국내 주소로는 배달시킬 수 있어요.\n외국에서는 권한이 없다는 화면이 나올 수 있습니다.";
 
+/** 각 상품 칸에서 목록에 없는 상품을 찾는 안내 */
+export const COUPANG_GROUP_FIND_NOTICE =
+  "아래 항목에 원하시는 상품이 없으면\n아무곳이나 누르고 들어가서 찾으시는 상품 검색해서 구매 하시면 됩니다";
+
 export type CoupangGoodsGroupId =
   | "age-0-3"
   | "age-3-5"
