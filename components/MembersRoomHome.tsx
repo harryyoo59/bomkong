@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   loadMembersNotesAction,
@@ -149,6 +150,11 @@ export function MembersRoomHome({
 
   return (
     <section className="panel" aria-label="회원현황">
+      <div className="vault-nav-row">
+        <Link className="btn btn-primary" href="/admin/members/logged-in">
+          로그인 아이디
+        </Link>
+      </div>
       {signupCountsLine ? (
         <p className="tiny muted" aria-label="가입 인원">
           {signupCountsLine}
