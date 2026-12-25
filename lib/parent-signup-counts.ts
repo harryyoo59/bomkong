@@ -167,17 +167,45 @@ export function formatGuestPurchaseLine(
   return `로그인 없이 물건구매로 간 사람 :  전월 ${counts.guestPurchaseLastMonth}명 · 금월 ${counts.guestPurchaseThisMonth}명 · 전주 ${counts.guestPurchaseLastWeek}명 · 금주 ${counts.guestPurchaseThisWeek}명 · 오늘 ${counts.guestPurchaseToday}명`;
 }
 
+export type ParentVisitDays = {
+  lastMonth: number;
+  thisMonth: number;
+  lastWeek: number;
+  thisWeek: number;
+  today: number;
+};
+
+const EMPTY_VISIT_DAYS: ParentVisitDays = {
+  lastMonth: 0,
+  thisMonth: 0,
+  lastWeek: 0,
+  thisWeek: 0,
+  today: 0,
+};
+
 export type ParentLoggedInUser = {
   email: string;
+  isLoggedIn: boolean;
   loggedInAt: string | null;
-  lastActiveAt: string | null;
-  visited: boolean;
+  visitDays: ParentVisitDays;
 };
 
 function asIso(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
+}
+
+function asVisitDays(value: unknown): ParentVisitDays {
+  if (value == null || typeof value !== "object") return EMPTY_VISIT_DAYS;
+  const row = value as Record<string, unknown>;
+  return {
+    lastMonth: asCount(row.lastMonth),
+    thisMonth: asCount(row.thisMonth),
+    lastWeek: asCount(row.lastWeek),
+    thisWeek: asCount(row.thisWeek),
+    today: asCount(row.today),
+  };
 }
 
 function asLoggedInUser(value: unknown): ParentLoggedInUser | null {
@@ -187,10 +215,32 @@ function asLoggedInUser(value: unknown): ParentLoggedInUser | null {
   if (!email) return null;
   return {
     email,
+    isLoggedIn: row.isLoggedIn === true,
     loggedInAt: asIso(row.loggedInAt),
-    lastActiveAt: asIso(row.lastActiveAt),
-    visited: row.visited === true,
+    visitDays: asVisitDays(row.visitDays),
   };
+}
+
+export function formatVisitDaysLine(
+  label: string,
+  days: ParentVisitDays,
+): string {
+  return `${label} :  전월 ${days.lastMonth}일 · 금월 ${days.thisMonth}일 · 전주 ${days.lastWeek}일 · 금주 ${days.thisWeek}일 · 오늘 ${days.today}일`;
+}
+
+export function sumParentVisitDays(
+  users: ParentLoggedInUser[],
+): ParentVisitDays {
+  return users.reduce<ParentVisitDays>(
+    (total, user) => ({
+      lastMonth: total.lastMonth + user.visitDays.lastMonth,
+      thisMonth: total.thisMonth + user.visitDays.thisMonth,
+      lastWeek: total.lastWeek + user.visitDays.lastWeek,
+      thisWeek: total.thisWeek + user.visitDays.thisWeek,
+      today: total.today + user.visitDays.today,
+    }),
+    { ...EMPTY_VISIT_DAYS },
+  );
 }
 
 export async function fetchParentLoggedInUsers(): Promise<ParentLoggedInUser[]> {
