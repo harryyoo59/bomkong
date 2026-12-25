@@ -325,6 +325,10 @@ textarea {
   color: var(--muted);
 }
 
+.coupang-overseas-notice {
+  white-space: pre-line;
+}
+
 .tiny {
   font-size: 0.8rem;
 }
