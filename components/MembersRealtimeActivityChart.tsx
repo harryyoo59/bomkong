@@ -1,17 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ParentRealtimeActivity2h } from "@/lib/parent-realtime-activity";
+import type {
+  ParentRealtimeActivity2h,
+  ParentRealtimeActivityChannel,
+} from "@/lib/parent-realtime-activity";
 
 type Props = {
   initial: ParentRealtimeActivity2h;
 };
 
 const INK = "#1f2a2e";
-const LINE = "#e84e1b";
-const FILL = "rgba(255, 107, 61, 0.22)";
 const GRID = "rgba(31, 42, 46, 0.18)";
 const AXIS = "#1f2a2e";
+const SITE_LINE = "#e84e1b";
+const SITE_FILL = "rgba(255, 107, 61, 0.22)";
+const SHOP_LINE = "#0f766e";
+const SHOP_FILL = "rgba(15, 118, 110, 0.2)";
 
 function formatSydneyWhen(iso: string): string {
   const d = new Date(iso);
@@ -48,6 +53,156 @@ function formatTick(n: number): string {
   return new Intl.NumberFormat("ko-KR").format(n);
 }
 
+function ActivityChartBlock({
+  title,
+  summary,
+  channel,
+  fallback,
+  line,
+  fill,
+}: {
+  title: string;
+  summary: string;
+  channel: ParentRealtimeActivityChannel;
+  fallback: ParentRealtimeActivityChannel;
+  line: string;
+  fill: string;
+}) {
+  const chart = useMemo(() => {
+    const buckets =
+      channel.buckets.length === 12 ? channel.buckets : fallback.buckets;
+    const maxCount = buckets.reduce((m, b) => Math.max(m, b.count), 0);
+    const yMax = niceYMax(maxCount);
+    const ticks = yTicks(yMax);
+    const width = 360;
+    const height = 204;
+    const padL = 42;
+    const padR = 16;
+    const padT = 12;
+    const padB = 32;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const n = Math.max(1, buckets.length - 1);
+    const points = buckets.map((bucket, i) => {
+      const x = padL + (plotW * i) / n;
+      const y = padT + plotH * (1 - bucket.count / yMax);
+      return { ...bucket, x, y };
+    });
+    const path = points
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    const area =
+      points.length > 0
+        ? `${path} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : "";
+    return { yMax, ticks, width, height, padL, padT, plotH, points, path, area };
+  }, [channel.buckets, fallback.buckets]);
+
+  return (
+    <div style={{ marginTop: 14 }}>
+      <h3
+        style={{
+          margin: "0 0 6px",
+          color: INK,
+          fontWeight: 800,
+          fontSize: "1.02rem",
+          lineHeight: 1.35,
+        }}
+      >
+        {title}
+      </h3>
+      <p
+        style={{
+          margin: "0 0 8px",
+          color: INK,
+          fontWeight: 800,
+          fontSize: "1.1rem",
+          lineHeight: 1.35,
+        }}
+      >
+        {summary} {channel.activeNowCount}명
+      </p>
+      <div style={{ width: "100%", overflow: "hidden" }}>
+        <svg
+          viewBox={`0 0 ${chart.width} ${chart.height}`}
+          width="100%"
+          role="img"
+          aria-label={`${title} ${channel.activeNowCount}명 그래프`}
+          style={{ display: "block", maxWidth: "100%", height: "auto" }}
+        >
+          {chart.ticks.map((tick) => {
+            const y = chart.padT + chart.plotH * (1 - tick / chart.yMax);
+            return (
+              <g key={`${title}-y-${tick}`}>
+                <line
+                  x1={chart.padL}
+                  x2={chart.width - 12}
+                  y1={y}
+                  y2={y}
+                  stroke={GRID}
+                  strokeWidth={1}
+                />
+                <text
+                  x={chart.padL - 6}
+                  y={y + 4}
+                  textAnchor="end"
+                  fill={AXIS}
+                  fontSize={11}
+                  fontWeight={700}
+                >
+                  {formatTick(tick)}
+                </text>
+              </g>
+            );
+          })}
+          {chart.area ? <path d={chart.area} fill={fill} stroke="none" /> : null}
+          {chart.path ? (
+            <path
+              d={chart.path}
+              fill="none"
+              stroke={line}
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          ) : null}
+          {chart.points.map((point) => (
+            <circle
+              key={`${title}-pt-${point.label}-${point.x}`}
+              cx={point.x}
+              cy={point.y}
+              r={3.5}
+              fill="#fff"
+              stroke={line}
+              strokeWidth={2}
+            />
+          ))}
+          {chart.points.map((point, index) => {
+            const last = chart.points.length - 1;
+            const show = index === 0 || index === last || index % 3 === 0;
+            if (!show) return null;
+            const anchor =
+              index === 0 ? "start" : index === last ? "end" : "middle";
+            return (
+              <text
+                key={`${title}-x-${point.label}-${index}`}
+                x={point.x}
+                y={chart.height - 8}
+                textAnchor={anchor}
+                fill={AXIS}
+                fontSize={11}
+                fontWeight={700}
+              >
+                {point.label}
+              </text>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 export function MembersRealtimeActivityChart({ initial }: Props) {
   const [data, setData] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -69,9 +224,9 @@ export function MembersRealtimeActivityChart({ initial }: Props) {
       }
       setData({
         windowMinutes: json.windowMinutes,
-        activeNowCount: json.activeNowCount,
         updatedAt: json.updatedAt,
-        buckets: json.buckets,
+        site: json.site,
+        shopping: json.shopping,
       });
       setError("");
     } catch {
@@ -87,35 +242,6 @@ export function MembersRealtimeActivityChart({ initial }: Props) {
     }, 60_000);
     return () => window.clearInterval(timer);
   }, [load]);
-
-  const chart = useMemo(() => {
-    const buckets = data.buckets.length === 12 ? data.buckets : initial.buckets;
-    const maxCount = buckets.reduce((m, b) => Math.max(m, b.count), 0);
-    const yMax = niceYMax(maxCount);
-    const ticks = yTicks(yMax);
-    const width = 360;
-    const height = 204;
-    const padL = 42;
-    const padR = 16;
-    const padT = 12;
-    const padB = 32;
-    const plotW = width - padL - padR;
-    const plotH = height - padT - padB;
-    const n = Math.max(1, buckets.length - 1);
-    const points = buckets.map((bucket, i) => {
-      const x = padL + (plotW * i) / n;
-      const y = padT + plotH * (1 - bucket.count / yMax);
-      return { ...bucket, x, y };
-    });
-    const line = points
-      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-      .join(" ");
-    const area =
-      points.length > 0
-        ? `${line} L ${points[points.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
-        : "";
-    return { buckets, yMax, ticks, width, height, padL, padT, padB, plotH, points, line, area };
-  }, [data.buckets, initial.buckets]);
 
   return (
     <section className="panel" aria-label="실시간 회원 활동 (최근 2시간)">
@@ -154,18 +280,7 @@ export function MembersRealtimeActivityChart({ initial }: Props) {
       </div>
       <p
         style={{
-          margin: 0,
-          color: INK,
-          fontWeight: 800,
-          fontSize: "1.15rem",
-          lineHeight: 1.35,
-        }}
-      >
-        최근 2시간 접속 회원 : {data.activeNowCount}명
-      </p>
-      <p
-        style={{
-          margin: "4px 0 10px",
+          margin: "0 0 4px",
           color: INK,
           fontWeight: 700,
           fontSize: "0.92rem",
@@ -183,86 +298,22 @@ export function MembersRealtimeActivityChart({ initial }: Props) {
         </p>
       ) : null}
 
-      <div style={{ width: "100%", overflow: "hidden" }}>
-        <svg
-          viewBox={`0 0 ${chart.width} ${chart.height}`}
-          width="100%"
-          role="img"
-          aria-label={`최근 2시간 접속 회원 ${data.activeNowCount}명 그래프`}
-          style={{ display: "block", maxWidth: "100%", height: "auto" }}
-        >
-          {chart.ticks.map((tick) => {
-            const y =
-              chart.padT + chart.plotH * (1 - tick / chart.yMax);
-            return (
-              <g key={`y-${tick}`}>
-                <line
-                  x1={chart.padL}
-                  x2={chart.width - 12}
-                  y1={y}
-                  y2={y}
-                  stroke={GRID}
-                  strokeWidth={1}
-                />
-                <text
-                  x={chart.padL - 6}
-                  y={y + 4}
-                  textAnchor="end"
-                  fill={AXIS}
-                  fontSize={11}
-                  fontWeight={700}
-                >
-                  {formatTick(tick)}
-                </text>
-              </g>
-            );
-          })}
-          {chart.area ? (
-            <path d={chart.area} fill={FILL} stroke="none" />
-          ) : null}
-          {chart.line ? (
-            <path
-              d={chart.line}
-              fill="none"
-              stroke={LINE}
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          ) : null}
-          {chart.points.map((point) => (
-            <circle
-              key={`pt-${point.label}-${point.x}`}
-              cx={point.x}
-              cy={point.y}
-              r={3.5}
-              fill="#fff"
-              stroke={LINE}
-              strokeWidth={2}
-            />
-          ))}
-          {chart.points.map((point, index) => {
-            const last = chart.points.length - 1;
-            const show = index === 0 || index === last || index % 3 === 0;
-            if (!show) return null;
-            const anchor =
-              index === 0 ? "start" : index === last ? "end" : "middle";
-            return (
-              <text
-                key={`x-${point.label}-${index}`}
-                x={point.x}
-                y={chart.height - 8}
-                textAnchor={anchor}
-                fill={AXIS}
-                fontSize={11}
-                fontWeight={700}
-              >
-                {point.label}
-              </text>
-            );
-          })}
-        </svg>
-      </div>
+      <ActivityChartBlock
+        title="봄콩 사이트 보는 사람 (최근 2시간)"
+        summary="최근 2시간 접속 인원 :"
+        channel={data.site}
+        fallback={initial.site}
+        line={SITE_LINE}
+        fill={SITE_FILL}
+      />
+      <ActivityChartBlock
+        title="쇼핑하는 사람 (최근 2시간)"
+        summary="최근 2시간 접속 인원 :"
+        channel={data.shopping}
+        fallback={initial.shopping}
+        line={SHOP_LINE}
+        fill={SHOP_FILL}
+      />
     </section>
   );
 }

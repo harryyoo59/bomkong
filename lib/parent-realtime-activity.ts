@@ -5,11 +5,16 @@ export type ParentRealtimeActivityBucket = {
   count: number;
 };
 
+export type ParentRealtimeActivityChannel = {
+  activeNowCount: number;
+  buckets: ParentRealtimeActivityBucket[];
+};
+
 export type ParentRealtimeActivity2h = {
   windowMinutes: number;
-  activeNowCount: number;
   updatedAt: string;
-  buckets: ParentRealtimeActivityBucket[];
+  site: ParentRealtimeActivityChannel;
+  shopping: ParentRealtimeActivityChannel;
 };
 
 function asCount(value: unknown): number {
@@ -26,22 +31,34 @@ function sydneyHm(date: Date): string {
   }).format(date);
 }
 
-export function emptyParentRealtimeActivity2h(
-  now = new Date(),
-): ParentRealtimeActivity2h {
-  const from = now.getTime() - 2 * 60 * 60 * 1000;
+function alignedBucketStart(now: Date): Date {
+  const d = new Date(now);
+  d.setUTCSeconds(0, 0);
+  const minutes = d.getUTCMinutes();
+  d.setUTCMinutes(minutes - (minutes % 10));
+  return d;
+}
+
+function emptyChannel(now: Date): ParentRealtimeActivityChannel {
+  const current = alignedBucketStart(now).getTime();
   const buckets: ParentRealtimeActivityBucket[] = [];
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 11; i >= 0; i -= 1) {
     buckets.push({
-      label: sydneyHm(new Date(from + i * 10 * 60 * 1000)),
+      label: sydneyHm(new Date(current - i * 10 * 60 * 1000)),
       count: 0,
     });
   }
+  return { activeNowCount: 0, buckets };
+}
+
+export function emptyParentRealtimeActivity2h(
+  now = new Date(),
+): ParentRealtimeActivity2h {
   return {
     windowMinutes: 120,
-    activeNowCount: 0,
     updatedAt: now.toISOString(),
-    buckets,
+    site: emptyChannel(now),
+    shopping: emptyChannel(now),
   };
 }
 
@@ -53,6 +70,23 @@ function asBucket(value: unknown): ParentRealtimeActivityBucket | null {
   return { label, count: asCount(row.count) };
 }
 
+function asChannel(
+  value: unknown,
+  fallback: ParentRealtimeActivityChannel,
+): ParentRealtimeActivityChannel {
+  if (value == null || typeof value !== "object") return fallback;
+  const row = value as Record<string, unknown>;
+  const buckets = Array.isArray(row.buckets)
+    ? row.buckets
+        .map(asBucket)
+        .filter((item): item is ParentRealtimeActivityBucket => item != null)
+    : [];
+  return {
+    activeNowCount: asCount(row.activeNowCount),
+    buckets: buckets.length === 12 ? buckets : fallback.buckets,
+  };
+}
+
 export function parseParentRealtimeActivity2h(
   data: unknown,
 ): ParentRealtimeActivity2h {
@@ -62,20 +96,15 @@ export function parseParentRealtimeActivity2h(
     typeof data === "string" ? (JSON.parse(data) as unknown) : data;
   if (parsed == null || typeof parsed !== "object") return empty;
   const row = parsed as Record<string, unknown>;
-  const buckets = Array.isArray(row.buckets)
-    ? row.buckets
-        .map(asBucket)
-        .filter((item): item is ParentRealtimeActivityBucket => item != null)
-    : [];
   const updatedAt =
     typeof row.updatedAt === "string" && row.updatedAt.trim()
       ? row.updatedAt.trim()
       : empty.updatedAt;
   return {
     windowMinutes: asCount(row.windowMinutes) || 120,
-    activeNowCount: asCount(row.activeNowCount),
     updatedAt,
-    buckets: buckets.length === 12 ? buckets : empty.buckets,
+    site: asChannel(row.site, empty.site),
+    shopping: asChannel(row.shopping, empty.shopping),
   };
 }
 
