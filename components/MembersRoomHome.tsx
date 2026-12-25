@@ -160,17 +160,11 @@ export function MembersRoomHome({
           {signupCountsLine}
         </p>
       ) : null}
-      {loggedInNowLine
-        ? loggedInNowLine.split("\n").map((line, index) => (
-            <p
-              key={`logged-in-now-${index}`}
-              className="tiny muted"
-              aria-label={index === 0 ? "현재 로그인한 회원" : undefined}
-            >
-              {line}
-            </p>
-          ))
-        : null}
+      {loggedInNowLine ? (
+        <p className="tiny muted" aria-label="현재 로그인한 회원">
+          {loggedInNowLine}
+        </p>
+      ) : null}
       {guestPurchaseLine ? (
         <p className="tiny muted" aria-label="로그인 없이 물건구매로 간 사람">
           {guestPurchaseLine}
