@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { markCoupangProductClick } from "@/app/room-visit-action";
-import { GuardianGate } from "@/components/GuardianGate";
 import {
   COUPANG_GROUP_FIND_NOTICE,
   COUPANG_PARTNERS_DISCLOSURE,
@@ -21,9 +19,6 @@ export function CoupangProductCards({
     total: Record<string, number> | null;
   };
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const openItem = products.find((item) => item.id === openId) ?? null;
-
   if (products.length === 0) {
     return <p className="muted">아직 이 칸에 올린 상품이 없어요.</p>;
   }
@@ -59,7 +54,9 @@ export function CoupangProductCards({
               className="btn btn-room btn-room-main btn-wide"
               onClick={() => {
                 void markCoupangProductClick(item.id);
-                setOpenId(item.id);
+                const url = item.coupangUrl?.trim() || "";
+                if (!url) return;
+                window.open(url, "_blank", "noopener,noreferrer");
               }}
             >
               이 상품
@@ -76,27 +73,6 @@ export function CoupangProductCards({
           </li>
         ))}
       </ul>
-
-      <GuardianGate
-        open={Boolean(openItem)}
-        title={openItem ? `${openItem.ageLabel} · 보호자 확인` : "보호자 확인"}
-        onCancel={() => setOpenId(null)}
-        onConfirm={() => {
-          const url = openItem?.coupangUrl?.trim() || "";
-          setOpenId(null);
-          if (!url) return;
-          window.open(url, "_blank", "noopener,noreferrer");
-        }}
-        confirmLabel="보호자 확인 · 상품으로"
-      >
-        <p>
-          아이 혼자 밖으로 나가지 않도록, 보호자가 확인한 뒤에만 상품
-          페이지를 열어요.
-        </p>
-        <p className="muted tiny">
-          확인하면 새 창에서 고른 상품으로 이동합니다.
-        </p>
-      </GuardianGate>
     </>
   );
 }
