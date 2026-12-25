@@ -101,24 +101,23 @@ export default async function AdminMembersPage() {
         subscriberCountsLine={SUBSCRIBER_COUNTS_PLACEHOLDER_LINE}
         emoticonPurchaseLine={formatEmoticonPurchaseCountsLine(emoticonBuys)}
         subscriberWatchAvgLine={SUBSCRIBER_WATCH_AVG_PLACEHOLDER_LINE}
-        extraStatLines={[
-          ...MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES,
-          formatRoomVisitCountsLine("쿠팡 접속 인원", coupangVisits),
-          ...COUPANG_CATEGORY_VISIT_GROUPS.map((group) =>
-            formatCoupangCategoryVisitCountsLine(
-              `${group.label} 입장 횟수`,
-              coupangCategoryVisits[group.id],
-            ),
+        extraStatLines={MEMBERS_EXTRA_STAT_PLACEHOLDER_LINES}
+        coupangVisitLine={formatRoomVisitCountsLine("쿠팡 접속 인원", coupangVisits)}
+        coupangCategoryLines={COUPANG_CATEGORY_VISIT_GROUPS.map((group) =>
+          formatCoupangCategoryVisitCountsLine(
+            `${group.label} 입장 횟수`,
+            coupangCategoryVisits[group.id],
           ),
-          formatRoomVisitCountsLine("상품 구매 사이트 인원", shopVisits),
-          ...SHOP_BUTTONS.filter((button) => button.key !== "linkprice").map(
-            (button) =>
-              formatRoomVisitCountsLine(
-                `${button.label} 누른 인원`,
-                shopButtonVisits[button.key],
-              ),
+        )}
+        shopVisitLine={formatRoomVisitCountsLine("상품 구매 사이트 인원", shopVisits)}
+        shopButtonLines={SHOP_BUTTONS.filter(
+          (button) => button.key !== "linkprice",
+        ).map((button) =>
+          formatRoomVisitCountsLine(
+            `${button.label} 누른 인원`,
+            shopButtonVisits[button.key],
           ),
-        ]}
+        )}
       />
       <div className="vault-nav-row">
         <form action={leaveMembersRoom}>

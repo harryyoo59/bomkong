@@ -41,14 +41,14 @@ export default async function AdminMembersLoggedInPage() {
   const totalVisitDays = sumParentVisitDays(users);
 
   return (
-    <div className="study-room">
+    <div className="study-room members-logged-in-page">
       <section className="panel">
         <p className="eyebrow">회원현황</p>
         <h1 className="section-title">로그인 아이디</h1>
-        <p className="muted">
+        <p className="members-logged-in-summary">
           전체 가입 회원 : {users.length}명 (현재 로그인 {loggedInCount}명)
         </p>
-        <p className="muted">
+        <p className="members-logged-in-summary">
           {formatVisitDaysLine("전체 방문 일수", totalVisitDays)}
         </p>
       </section>
@@ -63,12 +63,17 @@ export default async function AdminMembersLoggedInPage() {
             <li key={user.email} className="mailbox-card">
               <div className="mailbox-card-head">
                 <strong>{user.email}</strong>
-                <span>{user.isLoggedIn ? "로그인 중" : "로그아웃"}</span>
-                <time dateTime={user.loggedInAt ?? undefined}>
+                <span className="members-logged-in-status">
+                  {user.isLoggedIn ? "로그인 중" : "로그아웃"}
+                </span>
+                <time
+                  className="members-logged-in-time"
+                  dateTime={user.loggedInAt ?? undefined}
+                >
                   {formatSydneyWhen(user.loggedInAt)}
                 </time>
               </div>
-              <p className="mailbox-card-body">
+              <p className="mailbox-card-body members-logged-in-visits">
                 {formatVisitDaysLine("방문 일수", user.visitDays)}
               </p>
             </li>

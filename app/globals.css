@@ -333,6 +333,54 @@ textarea {
   font-size: 0.8rem;
 }
 
+.members-stat-group {
+  margin: 16px 0 4px;
+}
+
+.members-stat-group-title {
+  margin: 0 0 8px;
+  color: #1a1a1a;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.members-stat-line {
+  margin: 0 0 6px;
+  color: #1a1a1a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.members-logged-in-summary {
+  margin: 0 0 8px;
+  color: #1a1a1a;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.members-logged-in-status {
+  color: #1a1a1a;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.members-logged-in-page .mailbox-card-head time.members-logged-in-time {
+  color: #1a1a1a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.members-logged-in-visits {
+  color: #1a1a1a;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
 .eyebrow {
   margin: 0 0 4px;
   color: var(--brand-deep);
