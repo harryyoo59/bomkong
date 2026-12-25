@@ -167,6 +167,47 @@ export function formatGuestPurchaseLine(
   return `로그인 없이 물건구매로 간 사람 :  전월 ${counts.guestPurchaseLastMonth}명 · 금월 ${counts.guestPurchaseThisMonth}명 · 전주 ${counts.guestPurchaseLastWeek}명 · 금주 ${counts.guestPurchaseThisWeek}명 · 오늘 ${counts.guestPurchaseToday}명`;
 }
 
+export type ParentLoggedInUser = {
+  email: string;
+  loggedInAt: string | null;
+  lastActiveAt: string | null;
+  visited: boolean;
+};
+
+function asIso(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function asLoggedInUser(value: unknown): ParentLoggedInUser | null {
+  if (value == null || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const email = typeof row.email === "string" ? row.email.trim() : "";
+  if (!email) return null;
+  return {
+    email,
+    loggedInAt: asIso(row.loggedInAt),
+    lastActiveAt: asIso(row.lastActiveAt),
+    visited: row.visited === true,
+  };
+}
+
+export async function fetchParentLoggedInUsers(): Promise<ParentLoggedInUser[]> {
+  try {
+    const data = await callMemberAdminRpc<unknown>("parent_logged_in_users");
+    if (data == null) return [];
+    const parsed =
+      typeof data === "string" ? (JSON.parse(data) as unknown) : data;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map(asLoggedInUser)
+      .filter((row): row is ParentLoggedInUser => row != null);
+  } catch {
+    return [];
+  }
+}
+
 /** 정기 구독 결제 붙기 전 자리. 지금은 0. */
 export const SUBSCRIBER_COUNTS_PLACEHOLDER_LINE =
   "정기 구독 회원 :  전체 0명 0원     전월 0명 0원 · 금월 0명 0원 · 전주 0명 0원 · 금주 0명 0원 · 오늘 0명 0원";
