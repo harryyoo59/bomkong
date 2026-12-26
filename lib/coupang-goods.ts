@@ -886,6 +886,15 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://cdn89.dasaja.co.kr:4443/files/shop_item_img/1782781624.jpg",
   },
+  {
+    id: "freshine-gap-apple-gift-3kg",
+    groupId: "general-food",
+    ageLabel: "부모님 선물 · 사과 선물세트",
+    productName: "프레샤인 GAP 인증 껍질째 먹는 깨끗한 사과 선물세트, 1개, 3kg(11~12입)",
+    coupangUrl: "https://link.coupang.com/a/jMOjG3lcnY",
+    imageUrl:
+      "https://t3a.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/hri8jopw/3ce31bbe66854865912e41db698bda4d.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
