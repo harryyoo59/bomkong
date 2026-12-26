@@ -1036,7 +1036,7 @@ export function LivingRoomHome({
             <IconPlay />
           </TileIcon>
           <span className="menu-tile-label">
-            봄콩남매
+            1. 봄콩남매
             <br />
             영상보기
           </span>
