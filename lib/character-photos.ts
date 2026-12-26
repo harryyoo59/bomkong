@@ -1,6 +1,15 @@
-/** 봄이·콩이·둘이 함께 칸 아래 · 영상규칙용 사진·동영상 보관 */
+/** 봄이·콩이·둘이 함께 칸 아래 · 영상규칙용 사진·동영상 보관. 뭉치는 2번 칸 아래 가이드 그림 */
 
-export type CharacterShelf = "bomi" | "kongi" | "duo";
+export type CharacterShelf = "bomi" | "kongi" | "duo" | "mungchi";
+
+export function isCharacterShelf(value: string): value is CharacterShelf {
+  return (
+    value === "bomi" ||
+    value === "kongi" ||
+    value === "duo" ||
+    value === "mungchi"
+  );
+}
 
 /** 같은 캐릭터 안에서 사진 칸 / 동영상 칸 */
 export type CharacterMediaKind = "photo" | "video";
@@ -25,6 +34,7 @@ const STORAGE_KEYS: Record<CharacterShelf, string> = {
   bomi: "bomkong_character_photos_bomi_v1",
   kongi: "bomkong_character_photos_kongi_v1",
   duo: "bomkong_character_photos_duo_v1",
+  mungchi: "bomkong_character_photos_mungchi_v1",
 };
 
 export const EMPTY_CHARACTER_PHOTO_STORE: CharacterPhotoStore = {
@@ -59,6 +69,7 @@ export function characterPhotoStoragePath(
 export function characterShelfLabel(shelf: CharacterShelf): string {
   if (shelf === "bomi") return "봄이";
   if (shelf === "kongi") return "콩이";
+  if (shelf === "mungchi") return "뭉치";
   return "봄이·콩이";
 }
 
@@ -200,22 +211,26 @@ export function characterPhotoRoomKey(
   | "bomi-photos"
   | "kongi-photos"
   | "duo-photos"
+  | "mungchi-photos"
   | "bomi-videos"
   | "kongi-videos"
   | "duo-videos" {
   if (mediaKind === "video") {
     if (shelf === "bomi") return "bomi-videos";
     if (shelf === "kongi") return "kongi-videos";
+    if (shelf === "mungchi") return "mungchi-photos";
     return "duo-videos";
   }
   if (shelf === "bomi") return "bomi-photos";
   if (shelf === "kongi") return "kongi-photos";
+  if (shelf === "mungchi") return "mungchi-photos";
   return "duo-photos";
 }
 
 export function characterIntroPath(shelf: CharacterShelf): string {
   if (shelf === "bomi") return "/characters/bomi";
   if (shelf === "kongi") return "/characters/kongi";
+  if (shelf === "mungchi") return "/admin";
   return "/characters/duo";
 }
 
@@ -275,6 +290,7 @@ export function characterSequencePrefix(
   if (shelf === "bomi") return mediaKind === "video" ? "봄동" : "봄";
   if (shelf === "kongi") return "콩";
   if (shelf === "duo") return "봄콩";
+  if (shelf === "mungchi") return "뭉";
   return null;
 }
 

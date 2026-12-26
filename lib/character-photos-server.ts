@@ -3,6 +3,7 @@ import {
   CHARACTER_PHOTOS_BUCKET,
   characterPhotoStoragePath,
   filterCharacterItemsByMediaKind,
+  isCharacterShelf,
   type CharacterMediaKind,
   type CharacterPhotoItem,
   type CharacterShelf,
@@ -23,7 +24,7 @@ type CharacterPhotoRow = {
 };
 
 function isShelf(value: string): value is CharacterShelf {
-  return value === "bomi" || value === "kongi" || value === "duo";
+  return isCharacterShelf(value);
 }
 
 export function characterPhotoPublicUrl(storagePath: string): string {

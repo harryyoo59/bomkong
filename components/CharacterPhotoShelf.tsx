@@ -50,6 +50,7 @@ const SHARE_ENABLED: Record<CharacterShelf, boolean> = {
   bomi: true,
   kongi: true,
   duo: true,
+  mungchi: true,
 };
 
 function isImageFile(file: File): boolean {
@@ -241,9 +242,14 @@ export function CharacterPhotoShelf({
 }: Props) {
   const who = characterShelfLabel(shelf);
   const kindLabel = characterMediaKindLabel(mediaKind);
+  const isGuideShelf = shelf === "mungchi";
   /** 사진 칸 화면 이름만: 이모티콘 사진 보관 (기능·저장은 그대로) */
   const vaultLabel =
-    mediaKind === "photo" ? "이모티콘 사진 보관" : `${kindLabel} 보관함`;
+    mediaKind === "photo"
+      ? isGuideShelf
+        ? "가이드 그림 보관"
+        : "이모티콘 사진 보관"
+      : `${kindLabel} 보관함`;
   const vaultName = `${who} ${vaultLabel}`;
   const unit = mediaKind === "video" ? "개" : "장";
   const countText = (n: number) => `${kindLabel} ${n}${unit}`;
@@ -718,13 +724,15 @@ export function CharacterPhotoShelf({
     <div className="admin-wrap">
       <p className="tiny muted">
         지금 칸은 <strong>{vaultName}</strong>이에요.{" "}
-        <a className="text-link" href={otherHref}>
-          {who}{" "}
-          {otherKind === "photo"
-            ? "이모티콘 사진 보관"
-            : `${characterMediaKindLabel(otherKind)} 보관함`}
-          으로
-        </a>
+        {isGuideShelf ? null : (
+          <a className="text-link" href={otherHref}>
+            {who}{" "}
+            {otherKind === "photo"
+              ? "이모티콘 사진 보관"
+              : `${characterMediaKindLabel(otherKind)} 보관함`}
+            으로
+          </a>
+        )}
       </p>
 
       {canShare ? (
@@ -754,7 +762,9 @@ export function CharacterPhotoShelf({
       <form key={formKey} className="admin-form" onSubmit={onAdd}>
         <p className="form-hint">
           {mediaKind === "photo"
-            ? `${vaultName}이에요. 이모티콘용 사진을 `
+            ? isGuideShelf
+              ? `${vaultName}이에요. 가이드 그림을 `
+              : `${vaultName}이에요. 이모티콘용 사진을 `
             : `${who} 영상규칙에 쓸 ${kindLabel}을 `}
           <strong>갤러리</strong>처럼 모아 두는 방이에요. 여러{" "}
           {unit === "장" ? "장" : "개"}를 한 번에 고르면, 한 칸에 {kindLabel}
@@ -796,7 +806,11 @@ export function CharacterPhotoShelf({
 
       <section>
         <h2 className="section-title">
-          {mediaKind === "photo" ? "이모티콘 사진 갤러리" : `${kindLabel} 갤러리`}
+          {mediaKind === "photo"
+            ? isGuideShelf
+              ? "가이드 그림 갤러리"
+              : "이모티콘 사진 갤러리"
+            : `${kindLabel} 갤러리`}
         </h2>
         <p className="muted tiny">
           {vaultName}이에요.
@@ -851,11 +865,13 @@ export function CharacterPhotoShelf({
         )}
       </section>
 
-      <p className="tiny muted">
-        <a className="text-link" href={introHref}>
-          {who} 소개로
-        </a>
-      </p>
+      {isGuideShelf ? null : (
+        <p className="tiny muted">
+          <a className="text-link" href={introHref}>
+            {who} 소개로
+          </a>
+        </p>
+      )}
     </div>
   );
 }
