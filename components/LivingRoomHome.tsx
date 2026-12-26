@@ -1035,7 +1035,11 @@ export function LivingRoomHome({
           <TileIcon tone="orange">
             <IconPlay />
           </TileIcon>
-          <span className="menu-tile-label">1. 영상보기</span>
+          <span className="menu-tile-label">
+            봄콩남매
+            <br />
+            영상보기
+          </span>
         </button>
 
         <div
