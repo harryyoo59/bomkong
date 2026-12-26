@@ -3121,6 +3121,13 @@ label.form-row textarea {
 .menu-tile-watch {
   background: #ffe8d6;
   border-color: #f4b48a;
+  gap: 8px;
+  padding: 10px 8px 10px;
+}
+
+.menu-tile-watch .menu-tile-icon.is-lg {
+  width: clamp(48px, 13vw, 64px);
+  height: clamp(48px, 13vw, 64px);
 }
 
 .menu-tile-subscribe {
@@ -3273,10 +3280,14 @@ label.form-row textarea {
 }
 
 .menu-tile-label {
+  display: block;
   font-family: var(--font-display);
   font-size: clamp(0.95rem, 3.4vw, 1.15rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.28;
+  text-align: center;
+  color: var(--ink);
+  max-width: 100%;
 }
 
 .menu-tile-icon {
