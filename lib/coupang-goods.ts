@@ -779,6 +779,42 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/retail/images/2025/04/10/10/3/9a307cc8-0370-48ff-a58a-1da4da8e44bb.jpg",
   },
   {
+    id: "cuchen-thefit-slim-rice-cooker-crs-fswd0640w-white",
+    groupId: "general-etc",
+    ageLabel: "집안 살림 · 전기 압력밥솥",
+    productName: "쿠첸 더핏 슬림 전기 압력밥솥 6인용, CRS-FSWD0640W, WHITE",
+    coupangUrl: "https://link.coupang.com/a/jMLQFp1j7Q",
+    imageUrl:
+      "https://thumbnail4.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/936473410487268-493dc6d2-d694-41ce-9636-efec59a6e902.jpg",
+  },
+  {
+    id: "jmw-bldc-hair-dryer-mg1700-plus-black",
+    groupId: "general-etc",
+    ageLabel: "집안 살림 · 헤어 드라이기",
+    productName: "JMW BLDC 항공모터 헤어 드라이기 MG1700 PLUS 1600W, 블랙",
+    coupangUrl: "https://link.coupang.com/a/jMLRWkM5bU",
+    imageUrl:
+      "https://thumbnail1.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2025/11/27/9/1/5f349074-5366-4bbf-9144-9fbf63b3d1a9.jpg",
+  },
+  {
+    id: "ninja-professional-blender-2-br201kr",
+    groupId: "general-etc",
+    ageLabel: "집안 살림 · 블렌더",
+    productName: "닌자 프로페셔널 블렌더 2.0, BR201KR",
+    coupangUrl: "https://link.coupang.com/a/jMLTsMKYge",
+    imageUrl:
+      "https://thumbnail5.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/f7ee/58733c65d36d6bf1c3a7f350038027eaf0748804d94deae13900cdc4d385.jpg",
+  },
+  {
+    id: "philips-sonicare-3100-hx4031-32-black",
+    groupId: "general-etc",
+    ageLabel: "집안 살림 · 전동칫솔",
+    productName: "필립스 소닉케어 3100 시리즈 전동칫솔, HX4031/32, 블랙, 1개",
+    coupangUrl: "https://link.coupang.com/a/jMLWNapQHY",
+    imageUrl:
+      "https://thumbnail8.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/756112396063317-e83a46d7-d72b-4849-88dc-66246a1b4032.Jpg",
+  },
+  {
     id: "bibigo-wang-gyoja-1-715kg",
     groupId: "general-food",
     ageLabel: "자주 사는 식품 · 왕교자",
