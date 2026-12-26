@@ -774,6 +774,34 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://sitem.ssgcdn.com/89/62/80/item/2097001806289_i1_750.jpg",
   },
   {
+    id: "fila-kids-iron-570-backpack-fk3beg1007m",
+    groupId: "age-6-7",
+    ageLabel: "취학 준비 · 초등 책가방",
+    productName: "휠라키즈 아이언 570 책가방 FK3BEG1007M",
+    coupangUrl: "https://link.coupang.com/a/jM12vwrPYi",
+    imageUrl:
+      "https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2025/11/10/14/2/a928389f-44bb-4abd-ae4c-9b0b9abea8e1.jpg",
+  },
+  {
+    id: "lego-classic-medium-brick-box-10696",
+    groupId: "age-6-7",
+    ageLabel: "창의 놀이 · 레고 클래식 조립박스",
+    productName: "레고클래식 미디엄 조립박스 10696, 혼합색상, 1개",
+    coupangUrl: "https://link.coupang.com/a/jM14yq5QR2",
+    imageUrl:
+      "https://thumbnail15.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/b18b/23833290476520846cdf985e1b30d39655b7c35aa58f160be4a47e280b65.jpg",
+  },
+  {
+    id: "seojeon-metal-globe-sj-260-ms",
+    groupId: "age-6-7",
+    ageLabel: "학습 교구 · 메탈 지구본",
+    productName:
+      "서전지구 메탈지구본 실버블루 SJ-260-MS, 08_메탈블루 지구본 SJ-260-MS",
+    coupangUrl: "https://link.coupang.com/a/jM2jIld7L2",
+    imageUrl:
+      "https://thumbnail4.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/9183/3a133b8358fe50988a3fa55fbfc27c61e976498e515325bf8a782b67bd89.jpg",
+  },
+  {
     id: "airboss-viewtech-deluxe-stroller-vanilla-cream",
     groupId: "age-0-7",
     ageLabel: "아기 필수품 · 디럭스 유모차",
