@@ -1,5 +1,8 @@
 import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 
+export const REALTIME_ACTIVITY_BUCKET_COUNT = 36;
+export const REALTIME_ACTIVITY_WINDOW_MINUTES = 360;
+
 export type ParentRealtimeActivityBucket = {
   label: string;
   count: number;
@@ -42,7 +45,7 @@ function alignedBucketStart(now: Date): Date {
 function emptyChannel(now: Date): ParentRealtimeActivityChannel {
   const current = alignedBucketStart(now).getTime();
   const buckets: ParentRealtimeActivityBucket[] = [];
-  for (let i = 11; i >= 0; i -= 1) {
+  for (let i = REALTIME_ACTIVITY_BUCKET_COUNT - 1; i >= 0; i -= 1) {
     buckets.push({
       label: sydneyHm(new Date(current - i * 10 * 60 * 1000)),
       count: 0,
@@ -55,7 +58,7 @@ export function emptyParentRealtimeActivity2h(
   now = new Date(),
 ): ParentRealtimeActivity2h {
   return {
-    windowMinutes: 120,
+    windowMinutes: REALTIME_ACTIVITY_WINDOW_MINUTES,
     updatedAt: now.toISOString(),
     site: emptyChannel(now),
     shopping: emptyChannel(now),
@@ -83,7 +86,10 @@ function asChannel(
     : [];
   return {
     activeNowCount: asCount(row.activeNowCount),
-    buckets: buckets.length === 12 ? buckets : fallback.buckets,
+    buckets:
+      buckets.length === REALTIME_ACTIVITY_BUCKET_COUNT
+        ? buckets
+        : fallback.buckets,
   };
 }
 
@@ -101,7 +107,8 @@ export function parseParentRealtimeActivity2h(
       ? row.updatedAt.trim()
       : empty.updatedAt;
   return {
-    windowMinutes: asCount(row.windowMinutes) || 120,
+    windowMinutes:
+      asCount(row.windowMinutes) || REALTIME_ACTIVITY_WINDOW_MINUTES,
     updatedAt,
     site: asChannel(row.site, empty.site),
     shopping: asChannel(row.shopping, empty.shopping),
