@@ -116,6 +116,24 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://t2a.coupangcdn.com/thumbnails/remote/705x705ex/image/retail/images/1421314276978778-0d5daa54-6e97-4ddf-94ad-af3b6982659f.jpg",
   },
   {
+    id: "doubleheart-bottle-160-twin",
+    groupId: "age-0-3",
+    ageLabel: "출산 준비 · 젖병",
+    productName: "더블하트 모유실감 3세대 PPSU 노꼭지 젖병 트윈팩, 제뉴인화이트, 160ml, 2개",
+    coupangUrl: "https://link.coupang.com/a/jMMqEL5MJM",
+    imageUrl:
+      "https://t2a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/2acd/1cc1b0b0051e2b3c7ed99fcaa54979797123cf61ff6ba50b223182d3863f.jpg",
+  },
+  {
+    id: "sense2030-baby-bath-ivory",
+    groupId: "age-0-3",
+    ageLabel: "출산 준비 · 아기 욕조",
+    productName: "센스2030 베이비 다용도 욕조, 아이보리, 1개",
+    coupangUrl: "https://link.coupang.com/a/jMMsn0ApAO",
+    imageUrl:
+      "https://t2c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/340299011759912-5cc19ce3-b534-4f05-8ca9-9494db633e24.jpg",
+  },
+  {
     id: "magnet-3-4",
     groupId: "age-3-5",
     ageLabel: "3~4세 · 숫자 감각 익히기",
