@@ -792,16 +792,6 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://thumbnail15.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/b18b/23833290476520846cdf985e1b30d39655b7c35aa58f160be4a47e280b65.jpg",
   },
   {
-    id: "seojeon-metal-globe-sj-260-ms",
-    groupId: "age-6-7",
-    ageLabel: "학습 교구 · 메탈 지구본",
-    productName:
-      "서전지구 메탈지구본 실버블루 SJ-260-MS, 08_메탈블루 지구본 SJ-260-MS",
-    coupangUrl: "https://link.coupang.com/a/jM2jIld7L2",
-    imageUrl:
-      "https://thumbnail4.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/9183/3a133b8358fe50988a3fa55fbfc27c61e976498e515325bf8a782b67bd89.jpg",
-  },
-  {
     id: "airboss-viewtech-deluxe-stroller-vanilla-cream",
     groupId: "age-0-7",
     ageLabel: "아기 필수품 · 디럭스 유모차",
