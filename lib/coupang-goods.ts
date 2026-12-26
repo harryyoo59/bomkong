@@ -599,6 +599,42 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://images.jkn.co.kr/data/images/full/112/99/1129972.jpg?v=1795622441&width=1200",
   },
   {
+    id: "oralb-crossaction-pro-expert-toothbrush-6",
+    groupId: "general-living",
+    ageLabel: "집안 살림 · 칫솔",
+    productName: "오랄비 크로스액션 프로 엑스퍼트 탁월한 세정 칫솔 랜덤색상, 6개입, 1개",
+    coupangUrl: "https://link.coupang.com/a/jMINiJfZ3A",
+    imageUrl:
+      "https://t2a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2025/11/18/16/4/fd0c9665-9ee9-4ca3-8647-6546ce9fa71b.png",
+  },
+  {
+    id: "motherk-laundry-net-square-3",
+    groupId: "general-living",
+    ageLabel: "집안 살림 · 세탁망",
+    productName: "마더케이 무형광 세탁망 사각 3종, 혼합색상, 1세트",
+    coupangUrl: "https://link.coupang.com/a/jMIOjWpCYm",
+    imageUrl:
+      "https://t4a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/99984638326419-68e38f36-f84c-4ba2-a2a4-3d81f0a01d8c.jpg",
+  },
+  {
+    id: "risco-nitrile-rubber-gloves-m-white-4",
+    groupId: "general-living",
+    ageLabel: "집안 살림 · 고무장갑",
+    productName: "리스코 튼튼탄탄 니트릴 고무장갑 질긴 고리형, 4개, 중(M), 화이트",
+    coupangUrl: "https://link.coupang.com/a/jMIP5BVBUy",
+    imageUrl:
+      "https://thumbnail2.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/777c/6a29da662b1397a1c0e108b9f43ab9f6d13ef7f3b7407e3fcb7b6f2bac9e.jpg",
+  },
+  {
+    id: "comet-double-zipper-bag-m50-l50",
+    groupId: "general-living",
+    ageLabel: "집안 살림 · 지퍼백",
+    productName: "코멧 더블 지퍼백 중형 50매 + 대형 50매, 혼합, 1세트, 100개입",
+    coupangUrl: "https://link.coupang.com/a/jMISmM8lOK",
+    imageUrl:
+      "https://thumbnail6.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2494822962977525-b7062d7c-231a-4284-92e5-20588a0a0b85.jpg",
+  },
+  {
     id: "hanilmedical-carbon-electric-blanket-hl-d205-polar-bear-m",
     groupId: "general-season",
     ageLabel: "겨울 준비 · 탄소열선 전기요",
