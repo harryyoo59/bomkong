@@ -187,6 +187,42 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl: "https://image.coupangcdn.com/image/vendor_inventory/9532/8b538d6327d50b167e8b64422139fa26c53dbd86e3c7c90ebd334203aeb6.jpg",
   },
   {
+    id: "mikou-kickboard-3-5",
+    groupId: "age-3-5",
+    ageLabel: "3~5세 · 접이식 발광 킥보드",
+    productName: "미코우 아동용 접이식 발광 킥보드, 쿨스토리, 1개",
+    coupangUrl: "https://link.coupang.com/a/jMYo2E3VMO",
+    imageUrl:
+      "https://t4c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/10556624066528-6e3f5a42-973e-4749-8cf9-3572d18ca180.jpg",
+  },
+  {
+    id: "lego-duplo-10913-3-5",
+    groupId: "age-3-5",
+    ageLabel: "3~5세 · 브릭 놀이",
+    productName: "레고 듀플로 브릭 박스 10913, 혼합 색상, 1개",
+    coupangUrl: "https://link.coupang.com/a/jMYjZrNYgm",
+    imageUrl:
+      "https://t3a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/187819524542020-d666be77-580a-49cc-be07-a6cb964640aa.jpg",
+  },
+  {
+    id: "dalnim-kitchen-play-3-5",
+    groupId: "age-3-5",
+    ageLabel: "3~5세 · 주방놀이",
+    productName: "달님이 행복한 요리시간 주방놀이 세트, 혼합색상, 1개",
+    coupangUrl: "https://link.coupang.com/a/jMYl8p1B6a",
+    imageUrl:
+      "https://thumbnail4.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/34686228813551-c4e0915c-f261-4c45-9f63-88202a032e77.jpg",
+  },
+  {
+    id: "plesta-multi-desk-3-5",
+    groupId: "age-3-5",
+    ageLabel: "3~5세 · 유아 책상 의자 세트",
+    productName: "플레스타 멀티데스크 유아 책상 의자 세트, 멀티데스크세트, 베이지",
+    coupangUrl: "https://link.coupang.com/a/jMYnQKdOUu",
+    imageUrl:
+      "https://thumbnail6.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/4b68/51f15397402e66b16e855aa010198a972285054d4bf3544b9e6d62c1897d.jpg",
+  },
+  {
     id: "magnet-6-7",
     groupId: "age-6-7",
     ageLabel: "6~7세 · 영어 알파벳 익히기",
