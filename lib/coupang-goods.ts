@@ -895,6 +895,35 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     imageUrl:
       "https://t3a.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/hri8jopw/3ce31bbe66854865912e41db698bda4d.jpg",
   },
+  {
+    id: "nonghyup-hanwoo-gift-set-3-1kg",
+    groupId: "general-food",
+    ageLabel: "부모님 선물 · 한우 선물세트",
+    productName:
+      "[농협안심한우]구이용 1등급이상 한우선물세트, 1세트, 구이3호(등심500g+채끝500g), 1kg",
+    coupangUrl: "https://link.coupang.com/a/jMSCzBx9H2",
+    imageUrl:
+      "https://thumbnail1.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/ab80/0095da97ab46c67b4856e6168b93aaff81eece0c4d08f03eeeb017cfc325.jpg",
+  },
+  {
+    id: "sangju-dried-persimmon-gift-1-2kg",
+    groupId: "general-food",
+    ageLabel: "부모님 선물 · 곶감 선물세트",
+    productName:
+      "상주으뜸농원곶감 상주곶감 선물세트, 1박스, 1.2kg, 1.곶감1.2kg(32개)",
+    coupangUrl: "https://link.coupang.com/a/jMSGrQrm9s",
+    imageUrl:
+      "https://thumbnail11.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/2d1e/0ab22558dc64ab7b3f4918c498dad4eb0515a2d6743a9d93854eb22489d3.jpg",
+  },
+  {
+    id: "jeju-hangwa-gift-set-650g",
+    groupId: "general-food",
+    ageLabel: "부모님 선물 · 한과 선물세트",
+    productName: "제주 액상차 고향 한과 혼합선물 + 보자기 세트, 650g, 1세트",
+    coupangUrl: "https://link.coupang.com/a/jMSNLvB3w4",
+    imageUrl:
+      "https://thumbnail1.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/733085438398825-f1ca2bee-b8dd-4921-977f-311e68100e28.jpg",
+  },
 ];
 
 export function coupangGoodsGroupById(
