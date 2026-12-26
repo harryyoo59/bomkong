@@ -134,6 +134,24 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://t2c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/340299011759912-5cc19ce3-b534-4f05-8ca9-9494db633e24.jpg",
   },
   {
+    id: "mallanghani-swaddle-organic-mesh",
+    groupId: "age-0-3",
+    ageLabel: "출산 준비 · 속싸개",
+    productName: "말랑하니 국내생산 스와들 속싸개 오가닉 메쉬",
+    coupangUrl: "https://link.coupang.com/a/jMMZzDbR9M",
+    imageUrl:
+      "https://thumbnail1.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/2868/6162c0fdea095c758e18fd8220ae704cd31089c4d4a62bb5bc5d091782a2.jpg",
+  },
+  {
+    id: "mothersbaby-waffle-nursing-pillow-beige",
+    groupId: "age-0-3",
+    ageLabel: "출산 준비 · 수유쿠션",
+    productName: "마더스베이비 유아용 와플 D자형 수유쿠션, 베이지",
+    coupangUrl: "https://link.coupang.com/a/jMM2a8FhJI",
+    imageUrl:
+      "https://thumbnail7.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2025/04/03/15/5/664dd2b3-12e7-4c45-8ef0-af369d172852.jpg",
+  },
+  {
     id: "magnet-3-4",
     groupId: "age-3-5",
     ageLabel: "3~4세 · 숫자 감각 익히기",
