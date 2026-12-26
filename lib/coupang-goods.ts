@@ -746,6 +746,42 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://yeokdaega.pages.dev/assets/coupang-shinil-quartz-seh-sy800cp.png",
   },
   {
+    id: "deluce-ptc-circulator-heater-in-h1000",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 써큘레이터형 온풍기",
+    productName: "델루체 PTC 써큘레이터형 헤드 온풍기 팬히터, IN-H1000",
+    coupangUrl: "https://link.coupang.com/a/jM4R77Tja0",
+    imageUrl:
+      "https://thumbnail6.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/142372252476993-00e42dd8-30ef-4a72-8192-86adde59afd4.jpg",
+  },
+  {
+    id: "supercarmit-waterproof-winter-boots",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 방수 방한부츠",
+    productName: "슈퍼카미트 방수 방한부츠",
+    coupangUrl: "https://link.coupang.com/a/jM4TKobr6y",
+    imageUrl:
+      "https://t5a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2019/09/24/13/0/77b459ae-40b2-43d6-8b4e-59456b4f8406.jpg",
+  },
+  {
+    id: "saenghwal-deohagi-transparent-door-seal-1plus1-2set",
+    groupId: "general-season",
+    ageLabel: "겨울 준비 · 투명 문풍지",
+    productName: "생활더하기 5중날 투명문풍지 1+1 세트, 2세트",
+    coupangUrl: "https://link.coupang.com/a/jM5d7WvJrF",
+    imageUrl:
+      "https://thumbnail3.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/da20/9cfeb8b0bdde870b3134d51e415ea851b329bd6067c363f1cb5755ecd168.png",
+  },
+  {
+    id: "homeplanet-dehumidifier-260g-24",
+    groupId: "general-season",
+    ageLabel: "계절 준비 · 습기제거제",
+    productName: "홈플래닛 습기제거제, 260g, 24개",
+    coupangUrl: "https://link.coupang.com/a/jM41XdivgO",
+    imageUrl:
+      "https://t1a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/1021366722303263-723ee59b-29bb-45c2-922f-3ff63a8f60a8.jpg",
+  },
+  {
     id: "lilfant-thebottle-snow-rabbit-470ml",
     groupId: "age-6-7",
     ageLabel: "취학 준비 · 어깨끈 물병",
