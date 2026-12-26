@@ -6,7 +6,7 @@ import type {
   CharacterPhotoItem,
   CharacterShelf,
 } from "@/lib/character-photos";
-import { characterMediaKind } from "@/lib/character-photos";
+import { characterMediaKind, isCharacterShelf } from "@/lib/character-photos";
 import {
   CHARACTER_PHOTOS_BUCKET,
   deleteCharacterPhotoOnServer,
@@ -18,7 +18,7 @@ import {
 import { requestMediaUploadTicket } from "@/lib/media-upload-ticket";
 
 function asShelf(value: FormDataEntryValue | null): CharacterShelf | null {
-  if (value === "bomi" || value === "kongi" || value === "duo") return value;
+  if (typeof value === "string" && isCharacterShelf(value)) return value;
   return null;
 }
 
@@ -130,7 +130,7 @@ export async function listCharacterPhotosAction(
   | { ok: true; items: CharacterPhotoItem[]; count: number }
   | { ok: false; message: string }
 > {
-  if (shelf !== "bomi" && shelf !== "kongi" && shelf !== "duo") {
+  if (!isCharacterShelf(shelf)) {
     return { ok: false, message: "보관함 방을 찾지 못했어요." };
   }
   try {
@@ -214,7 +214,7 @@ export async function publishCharacterPhotoMetaAction(input: {
     String(input.mimeType || "").trim() ||
     (expectedKind === "video" ? "video/mp4" : "image/jpeg");
 
-  if (!shelf || (shelf !== "bomi" && shelf !== "kongi" && shelf !== "duo")) {
+  if (!shelf || !isCharacterShelf(shelf)) {
     return { ok: false, message: "보관함 정보가 부족해요. 다시 해 주세요." };
   }
   if (!id || !storagePath) {

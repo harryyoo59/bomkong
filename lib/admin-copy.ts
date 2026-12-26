@@ -45,6 +45,7 @@ export const ROOM_KEYS = [
   "bomi-videos",
   "kongi-photos",
   "kongi-videos",
+  "mungchi-photos",
   "duo-photos",
   "duo-videos",
   "rules",
@@ -77,6 +78,7 @@ export const ROOM_LABELS: Record<RoomKey, string> = {
   "bomi-videos": "봄이 동영상 보관",
   "kongi-photos": "콩이 이모티콘 사진 보관",
   "kongi-videos": "콩이 동영상 보관",
+  "mungchi-photos": "뭉치",
   "duo-photos": "봄이·콩이 이모티콘 사진 보관",
   "duo-videos": "봄이·콩이 동영상 보관",
   rules: "영상제작 규칙",
@@ -171,6 +173,17 @@ export const DEFAULT_DOORS: ClinicDoor[] = [
     body: "콩이 칸 아래예요. 동영상을 모아 보고 미리보기·재생해요.",
     note: "동영상 올리기 열림",
     href: "/admin/kongi-videos",
+    kind: "photo",
+    groupId: "kongi",
+    builtIn: true,
+  },
+  {
+    id: "door-mungchi-photos",
+    number: "·",
+    title: "뭉치",
+    body: "콩이 칸 아래예요. 뭉치 가이드 그림을 여러 장 갤러리로 모아 봐요.",
+    note: "그림 올리기 열림",
+    href: "/admin/mungchi-photos",
     kind: "photo",
     groupId: "kongi",
     builtIn: true,
@@ -326,6 +339,13 @@ export const DEFAULT_ROOMS: Record<RoomKey, RoomCopy> = {
     intro:
       "콩이 영상규칙에 쓸 동영상을 모아 두는 방이에요. 여러 개를 한 번에 넣고 미리보기·재생할 수 있어요.",
     empty: "아직 넣어 둔 동영상이 없어요.",
+  },
+  "mungchi-photos": {
+    eyebrow: "관리자실 · 콩이 칸 아래",
+    title: "뭉치",
+    intro:
+      "뭉치 가이드 그림을 갤러리처럼 모아 두는 방이에요. 여러 장을 한 번에 넣을 수 있어요.",
+    empty: "아직 넣어 둔 뭉치 가이드 그림이 없어요.",
   },
   "duo-photos": {
     eyebrow: "관리자실 · 봄이·콩이 함께 칸 아래",
@@ -518,6 +538,16 @@ function migrateBuiltInDoor(
     }
   }
 
+  if (door.id === "door-mungchi-photos") {
+    return {
+      ...door,
+      href: fallback.href,
+      kind: fallback.kind,
+      groupId: fallback.groupId,
+      builtIn: true,
+    };
+  }
+
   if (door.id === "door-rules") {
     if (door.href) return door;
 
@@ -621,6 +651,26 @@ export function normalizeAdminCopyStore(
   }
   for (const door of defaults.doors) {
     if (!seen.has(door.id)) doors.push({ ...door });
+  }
+
+  // 뭉치 방이 콩이 칸 맨 끝이 아니면 그 자리로 옮김
+  const mungchiIdx = doors.findIndex((d) => d.id === "door-mungchi-photos");
+  if (mungchiIdx >= 0) {
+    let lastKongiIdx = -1;
+    for (let i = 0; i < doors.length; i += 1) {
+      if (
+        doors[i].groupId === "kongi" &&
+        doors[i].id !== "door-mungchi-photos"
+      ) {
+        lastKongiIdx = i;
+      }
+    }
+    if (lastKongiIdx >= 0 && mungchiIdx !== lastKongiIdx + 1) {
+      const [mungchiDoor] = doors.splice(mungchiIdx, 1);
+      const insertAt =
+        mungchiIdx < lastKongiIdx ? lastKongiIdx : lastKongiIdx + 1;
+      doors.splice(insertAt, 0, mungchiDoor);
+    }
   }
 
   // 8번 원본 보관실이 손님 의견 뒤에 붙었으면 앞으로 옮김
