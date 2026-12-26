@@ -167,6 +167,48 @@ export function formatGuestPurchaseLine(
   return `로그인 없이 물건구매로 간 사람 :  전월 ${counts.guestPurchaseLastMonth}명 · 금월 ${counts.guestPurchaseThisMonth}명 · 전주 ${counts.guestPurchaseLastWeek}명 · 금주 ${counts.guestPurchaseThisWeek}명 · 오늘 ${counts.guestPurchaseToday}명`;
 }
 
+export type ParentGuestVisitCounts = {
+  lastMonth: number;
+  thisMonth: number;
+  lastWeek: number;
+  thisWeek: number;
+  today: number;
+};
+
+const EMPTY_GUEST_VISIT: ParentGuestVisitCounts = {
+  lastMonth: 0,
+  thisMonth: 0,
+  lastWeek: 0,
+  thisWeek: 0,
+  today: 0,
+};
+
+export async function fetchParentGuestVisitCounts(): Promise<ParentGuestVisitCounts> {
+  try {
+    const data = await callMemberAdminRpc<unknown>("parent_guest_visit_counts");
+    if (data == null) return EMPTY_GUEST_VISIT;
+    const row =
+      typeof data === "string"
+        ? (JSON.parse(data) as Record<string, unknown>)
+        : (data as Record<string, unknown>);
+    return {
+      lastMonth: asCount(row.lastMonth),
+      thisMonth: asCount(row.thisMonth),
+      lastWeek: asCount(row.lastWeek),
+      thisWeek: asCount(row.thisWeek),
+      today: asCount(row.today),
+    };
+  } catch {
+    return EMPTY_GUEST_VISIT;
+  }
+}
+
+export function formatParentGuestVisitCountsLine(
+  counts: ParentGuestVisitCounts,
+): string {
+  return `비로그인 방문 인원 :  전월 ${counts.lastMonth}명 · 금월 ${counts.thisMonth}명 · 전주 ${counts.lastWeek}명 · 금주 ${counts.thisWeek}명 · 오늘 ${counts.today}명`;
+}
+
 export type ParentVisitDays = {
   lastMonth: number;
   thisMonth: number;

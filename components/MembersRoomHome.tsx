@@ -15,6 +15,7 @@ import {
 type Props = {
   signupCountsLine?: string;
   loggedInNowLine?: string;
+  guestVisitLine?: string;
   guestPurchaseLine?: string;
   activeCountsLine?: string;
   subscriberCountsLine?: string;
@@ -45,6 +46,7 @@ function MembersStatLine({
 export function MembersRoomHome({
   signupCountsLine,
   loggedInNowLine,
+  guestVisitLine,
   guestPurchaseLine,
   activeCountsLine,
   subscriberCountsLine,
@@ -180,6 +182,7 @@ export function MembersRoomHome({
       </div>
       <div className="members-stat-group">
         <h2 className="members-stat-group-title">회원 · 활동</h2>
+        <MembersStatLine line={guestVisitLine} label="비로그인 방문 인원" />
         <MembersStatLine line={signupCountsLine} label="가입 인원" />
         <MembersStatLine line={loggedInNowLine} label="현재 로그인한 회원" />
         <MembersStatLine line={activeCountsLine} label="활동 인원" />

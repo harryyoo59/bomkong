@@ -23,6 +23,16 @@ function isExcludedMember(email: string, isBot: unknown): boolean {
   return String(isBot) === "true";
 }
 
+function isBotOrProbeRequest(request: Request): boolean {
+  const ua = (request.headers.get("user-agent") || "").trim();
+  if (!ua) return true;
+  const lower = ua.toLowerCase();
+  if (lower.includes("bomkong-probe")) return true;
+  return /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora link preview|whatsapp|telegrambot|preview|headless|phantom|selenium|puppeteer|playwright|curl\/|wget\/|python-requests|go-http-client|scrapy|httpclient|libwww|monitor|uptime|pingdom|statuscake/i.test(
+    ua,
+  );
+}
+
 function asChannel(value: unknown): "site" | "shopping" | null {
   return value === "site" || value === "shopping" ? value : null;
 }
@@ -50,6 +60,7 @@ export async function POST(request: Request) {
   }
 
   let personKey = "";
+  let guestVisitorId = "";
   if (user?.id && UUID_RE.test(user.id)) {
     personKey = `user:${user.id}`;
   } else if (!user) {
@@ -66,6 +77,7 @@ export async function POST(request: Request) {
       });
     }
     personKey = `anon:${id}`;
+    guestVisitorId = id.toLowerCase();
   } else {
     return NextResponse.json({ ok: true, skipped: true });
   }
@@ -77,6 +89,16 @@ export async function POST(request: Request) {
     });
   } catch {
     /* 화면은 기록 실패와 상관없이 그대로 */
+  }
+
+  if (guestVisitorId && !isBotOrProbeRequest(request)) {
+    try {
+      await callMemberAdminRpc("record_guest_site_visit", {
+        p_visitor_key: guestVisitorId,
+      });
+    } catch {
+      /* 화면은 기록 실패와 상관없이 그대로 */
+    }
   }
 
   return NextResponse.json({ ok: true });

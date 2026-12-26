@@ -16,10 +16,12 @@ import {
   SUBSCRIBER_COUNTS_PLACEHOLDER_LINE,
   SUBSCRIBER_WATCH_AVG_PLACEHOLDER_LINE,
   fetchParentActiveCounts,
+  fetchParentGuestVisitCounts,
   fetchParentLoginVisitCounts,
   fetchParentSignupCounts,
   formatGuestPurchaseLine,
   formatParentActiveCountsLine,
+  formatParentGuestVisitCountsLine,
   formatParentLoggedInNowLine,
   formatParentSignupCountsLine,
 } from "@/lib/parent-signup-counts";
@@ -71,6 +73,7 @@ export default async function AdminMembersPage() {
   const [
     signupCounts,
     loginVisitCounts,
+    guestVisitCounts,
     activeCounts,
     coupangVisits,
     coupangCategoryVisits,
@@ -81,6 +84,7 @@ export default async function AdminMembersPage() {
   ] = await Promise.all([
     fetchParentSignupCounts(),
     fetchParentLoginVisitCounts(),
+    fetchParentGuestVisitCounts(),
     fetchParentActiveCounts(),
     fetchRoomVisitCounts("coupang"),
     fetchCoupangCategoryVisitCounts(),
@@ -91,6 +95,7 @@ export default async function AdminMembersPage() {
   ]);
   const signupCountsLine = formatParentSignupCountsLine(signupCounts);
   const loggedInNowLine = formatParentLoggedInNowLine(loginVisitCounts);
+  const guestVisitLine = formatParentGuestVisitCountsLine(guestVisitCounts);
   const guestPurchaseLine = formatGuestPurchaseLine(loginVisitCounts);
   const activeCountsLine = formatParentActiveCountsLine(activeCounts);
 
@@ -100,6 +105,7 @@ export default async function AdminMembersPage() {
       <MembersRoomHome
         signupCountsLine={signupCountsLine}
         loggedInNowLine={loggedInNowLine}
+        guestVisitLine={guestVisitLine}
         guestPurchaseLine={guestPurchaseLine}
         activeCountsLine={activeCountsLine}
         subscriberCountsLine={SUBSCRIBER_COUNTS_PLACEHOLDER_LINE}
