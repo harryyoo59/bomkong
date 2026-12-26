@@ -792,6 +792,15 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
       "https://thumbnail15.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/b18b/23833290476520846cdf985e1b30d39655b7c35aa58f160be4a47e280b65.jpg",
   },
   {
+    id: "korea-boardgames-blokus",
+    groupId: "age-6-7",
+    ageLabel: "두뇌 놀이 · 블로커스 보드게임",
+    productName: "코리아보드게임즈 블로커스 두뇌트레이닝게임, 혼합색상, 1개",
+    coupangUrl: "https://link.coupang.com/a/jM2ChinX52",
+    imageUrl:
+      "https://thumbnail1.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/180367099884076-96344a35-a83f-4abd-8143-0ff0bcdf2570.jpg",
+  },
+  {
     id: "airboss-viewtech-deluxe-stroller-vanilla-cream",
     groupId: "age-0-7",
     ageLabel: "아기 필수품 · 디럭스 유모차",
