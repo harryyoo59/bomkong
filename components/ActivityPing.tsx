@@ -15,7 +15,7 @@ function channelForPath(path: string): "site" | "shopping" | null {
   return "site";
 }
 
-/** 화면에는 안 보이고, 최근 2시간 활동만 가볍게 적는다. */
+/** 화면에는 안 보이고, 최근 6시간 활동만 가볍게 적는다. */
 export function ActivityPing() {
   const pathname = usePathname();
 

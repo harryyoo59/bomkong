@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type {
-  ParentRealtimeActivity2h,
-  ParentRealtimeActivityChannel,
+import {
+  REALTIME_ACTIVITY_BUCKET_COUNT,
+  type ParentRealtimeActivity2h,
+  type ParentRealtimeActivityChannel,
 } from "@/lib/parent-realtime-activity";
 
 type Props = {
@@ -53,6 +54,15 @@ function formatTick(n: number): string {
   return new Intl.NumberFormat("ko-KR").format(n);
 }
 
+/** 36칸(6시간)에서도 시작·끝과 시간 간격만 보여 글자가 겹치지 않게 한다. */
+function showXLabel(index: number, last: number, hourEvery: number): boolean {
+  if (index === 0 || index === last) return true;
+  if (index % hourEvery !== 0) return false;
+  // 시작·끝 글자와 1시간(6칸)보다 가까우면 가운데 시간 글자를 숨긴다.
+  if (index < 6 || last - index < 6) return false;
+  return true;
+}
+
 function ActivityChartBlock({
   title,
   summary,
@@ -68,18 +78,30 @@ function ActivityChartBlock({
   line: string;
   fill: string;
 }) {
+  const [hourEvery, setHourEvery] = useState(6);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 520px)");
+    const apply = () => setHourEvery(mq.matches ? 12 : 6);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
   const chart = useMemo(() => {
     const buckets =
-      channel.buckets.length === 12 ? channel.buckets : fallback.buckets;
+      channel.buckets.length === REALTIME_ACTIVITY_BUCKET_COUNT
+        ? channel.buckets
+        : fallback.buckets;
     const maxCount = buckets.reduce((m, b) => Math.max(m, b.count), 0);
     const yMax = niceYMax(maxCount);
     const ticks = yTicks(yMax);
     const width = 360;
-    const height = 204;
+    const height = 210;
     const padL = 42;
     const padR = 16;
     const padT = 12;
-    const padB = 32;
+    const padB = 36;
     const plotW = width - padL - padR;
     const plotH = height - padT - padB;
     const n = Math.max(1, buckets.length - 1);
@@ -171,23 +193,22 @@ function ActivityChartBlock({
               key={`${title}-pt-${point.label}-${point.x}`}
               cx={point.x}
               cy={point.y}
-              r={3.5}
+              r={2.4}
               fill="#fff"
               stroke={line}
-              strokeWidth={2}
+              strokeWidth={1.6}
             />
           ))}
           {chart.points.map((point, index) => {
             const last = chart.points.length - 1;
-            const show = index === 0 || index === last || index % 3 === 0;
-            if (!show) return null;
+            if (!showXLabel(index, last, hourEvery)) return null;
             const anchor =
               index === 0 ? "start" : index === last ? "end" : "middle";
             return (
               <text
                 key={`${title}-x-${point.label}-${index}`}
                 x={point.x}
-                y={chart.height - 8}
+                y={chart.height - 10}
                 textAnchor={anchor}
                 fill={AXIS}
                 fontSize={11}
@@ -244,7 +265,7 @@ export function MembersRealtimeActivityChart({ initial }: Props) {
   }, [load]);
 
   return (
-    <section className="panel" aria-label="실시간 회원 활동 (최근 2시간)">
+    <section className="panel" aria-label="실시간 회원 활동 (최근 6시간)">
       <div
         style={{
           display: "flex",
@@ -266,7 +287,7 @@ export function MembersRealtimeActivityChart({ initial }: Props) {
         >
           실시간 회원 활동
           <br />
-          (최근 2시간)
+          (최근 6시간)
         </h2>
         <button
           type="button"
@@ -299,16 +320,16 @@ export function MembersRealtimeActivityChart({ initial }: Props) {
       ) : null}
 
       <ActivityChartBlock
-        title="봄콩 사이트 보는 사람 (최근 2시간)"
-        summary="최근 2시간 접속 인원 :"
+        title="봄콩 사이트 보는 사람 (최근 6시간)"
+        summary="최근 6시간 접속 인원 :"
         channel={data.site}
         fallback={initial.site}
         line={SITE_LINE}
         fill={SITE_FILL}
       />
       <ActivityChartBlock
-        title="쇼핑하는 사람 (최근 2시간)"
-        summary="최근 2시간 접속 인원 :"
+        title="쇼핑하는 사람 (최근 6시간)"
+        summary="최근 6시간 접속 인원 :"
         channel={data.shopping}
         fallback={initial.shopping}
         line={SHOP_LINE}
