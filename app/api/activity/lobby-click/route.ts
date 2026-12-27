@@ -14,14 +14,16 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isExcludedMember(email: string, isBot: unknown): boolean {
+  if (String(isBot) === "true") return true;
   const trimmed = email.trim();
-  if (!trimmed) return true;
+  // 전화·카카오 로그인은 이메일이 비어 있을 수 있음. 빈 이메일만으로 빼지 않음.
+  if (!trimmed) return false;
   if (isOperatorParentEmail(trimmed)) return true;
   const lower = trimmed.toLowerCase();
   if (lower.includes("+bomkong-probe")) return true;
   if (lower.endsWith("@example.com")) return true;
   if (/bot.*@/i.test(trimmed)) return true;
-  return String(isBot) === "true";
+  return false;
 }
 
 function isBotOrProbeRequest(request: Request): boolean {

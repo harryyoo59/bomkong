@@ -1,7 +1,8 @@
 -- 회원현황: 로비에서 지인 알리기·회사 사이트를 누른 사람 수
 -- 하루·한 사람·한 단추당 한 줄. 시드니 날짜. 전월/금월/전주/금주/오늘.
 -- 로그인 회원(user:)과 로그인 안 한 손님(anon:) 모두 셈.
--- 관리자·사장님·봇·탐침은 넣지 않음. 예전 클릭 기록은 없음.
+-- 관리자·사장님·봇·탐침은 넣지 않음. 이메일 없는 전화·카카오 회원은 셈.
+-- 예전 클릭 기록은 없음.
 
 create table if not exists public.lobby_button_click_days (
   person_key text not null,
@@ -56,16 +57,21 @@ begin
     from auth.users u
     where u.id = uid;
 
-    if em is null or btrim(em) = '' then
+    -- 전화·카카오 회원은 이메일이 비어 있을 수 있음. 계정이 없으면 넣지 않음.
+    if not found then
       return;
     end if;
-    if lower(em) = 'harryyoo59@gmail.com' then
-      return;
+    if em is not null and btrim(em) <> '' then
+      if lower(em) = 'harryyoo59@gmail.com' then
+        return;
+      end if;
+      if em ilike '%+bomkong-probe%'
+         or em ilike '%@example.com'
+         or em ilike '%bot%@%' then
+        return;
+      end if;
     end if;
-    if em ilike '%+bomkong-probe%'
-       or em ilike '%@example.com'
-       or em ilike '%bot%@%'
-       or coalesce(meta->>'is_bot', '') = 'true' then
+    if coalesce(meta->>'is_bot', '') = 'true' then
       return;
     end if;
   end if;
