@@ -274,18 +274,18 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     groupId: "cosmetics",
     ageLabel: "엄마 손 보습 · 자주 씻는 손에",
     productName: "카밀 핸드크림 클래식, 100ml, 3개",
-    coupangUrl: "https://link.coupang.com/a/jl8SMg9e6T",
+    coupangUrl: "https://link.coupang.com/a/jO3rDlnD6y",
     imageUrl:
-      "https://static.coupangcdn.com/image/retail/images/9005199248257834-3178091d-e7ca-4928-8021-d955d8f94f67.jpg",
+      "https://t4c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/329801364733669-f77b85a1-2098-437b-8ce2-7edaa31d3f91.jpg",
   },
   {
     id: "senka-perfect-whip",
     groupId: "cosmetics",
     ageLabel: "엄마 세안 · 매일 쓰는 클렌징폼",
     productName: "센카 퍼펙트 휩 페이셜 워시 FA 클렌징폼, 120g, 2개",
-    coupangUrl: "https://link.coupang.com/a/jl8VTUwxAi",
+    coupangUrl: "https://link.coupang.com/a/jO3lSgZurk",
     imageUrl:
-      "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/656f/1e8af175591eb5103a1ffa045d146c4536e976b1df86f6ec76bad60afd5d.jpg",
+      "https://thumbnail8.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/03/24/12/4/83b59b3e-3a6d-4a39-b2f7-607a2cf6b40f.jpg",
   },
   {
     id: "laneige-waterbank-2step",
@@ -438,9 +438,9 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     groupId: "general-food",
     ageLabel: "부모님 선물 · 데일리 너츠 견과세트",
     productName: "윤고집 데일리 너츠 견과세트, 3세트",
-    coupangUrl: "https://link.coupang.com/a/jKPIgWHaoK",
+    coupangUrl: "https://link.coupang.com/a/jO3oY0Jpp6",
     imageUrl:
-      "https://static.poolix.io/images/2026-04-17/ead3335a.png",
+      "https://thumbnail3.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/images/06ec7358-6096-48c6-b0e1-f339bf240cca6314113618937739639.png",
   },
   {
     id: "beksul-european-pure-olive-oil-500-3",
@@ -879,9 +879,9 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     groupId: "general-etc",
     ageLabel: "부모님 선물 · 목어깨 안마기",
     productName: "휴플러스 해피룸 목어깨 안마기, HPR-150",
-    coupangUrl: "https://link.coupang.com/a/jKM8IxBkFE",
+    coupangUrl: "https://link.coupang.com/a/jO3pB4TqZ3",
     imageUrl:
-      "https://thumbnail.coupangcdn.com/thumbnails/remote/657x657q90trim/image/vendor_inventory/image_audit/stage/manual/d091929ea4e165c59c9c15dfc14187b3770464435ded6638f2bb4ebfc1e7_1779093635208.jpg",
+      "https://t4a.coupangcdn.com/thumbnails/remote/212x212ex/image/product/image/vendoritem/2019/01/29/3173471954/45a1a962-c919-4f5e-9c5b-9343bf98a97b.jpg",
   },
   {
     id: "vivre-wireless-stick-vacuum-v25000-white",
@@ -990,9 +990,9 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     groupId: "general-food",
     ageLabel: "부모님 선물 · 사과 선물세트",
     productName: "프레샤인 GAP 인증 껍질째 먹는 깨끗한 사과 선물세트, 1개, 3kg(11~12입)",
-    coupangUrl: "https://link.coupang.com/a/jMOjG3lcnY",
+    coupangUrl: "https://link.coupang.com/a/jO3nCvKRXg",
     imageUrl:
-      "https://t3a.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/hri8jopw/3ce31bbe66854865912e41db698bda4d.jpg",
+      "https://thumbnail15.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/hri8jopw/3ce31bbe66854865912e41db698bda4d.jpg",
   },
   {
     id: "nonghyup-hanwoo-gift-set-3-1kg",
