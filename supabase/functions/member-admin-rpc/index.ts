@@ -35,6 +35,8 @@ const ALLOWED = new Set([
   "coupang_product_total_clicks",
   "record_emoticon_purchase",
   "emoticon_purchase_counts",
+  "record_lobby_button_click",
+  "parent_lobby_button_click_counts",
 ]);
 
 const NEEDS_SECRET_ARG = new Set([
@@ -63,6 +65,7 @@ const NEEDS_SECRET_ARG = new Set([
   "coupang_product_total_clicks",
   "record_emoticon_purchase",
   "emoticon_purchase_counts",
+  "record_lobby_button_click",
 ]);
 
 Deno.serve(async (req: Request) => {
