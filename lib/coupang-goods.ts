@@ -879,7 +879,7 @@ export const COUPANG_GOODS_PRODUCTS: CoupangGoodsProduct[] = [
     groupId: "general-etc",
     ageLabel: "부모님 선물 · 목어깨 안마기",
     productName: "휴플러스 해피룸 목어깨 안마기, HPR-150",
-    coupangUrl: "https://link.coupang.com/a/jO3pB4TqZ3",
+    coupangUrl: "https://link.coupang.com/a/jO3XZRfJZY",
     imageUrl:
       "https://t4a.coupangcdn.com/thumbnails/remote/212x212ex/image/product/image/vendoritem/2019/01/29/3173471954/45a1a962-c919-4f5e-9c5b-9343bf98a97b.jpg",
   },
