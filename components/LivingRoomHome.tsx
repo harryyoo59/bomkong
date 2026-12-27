@@ -42,6 +42,7 @@ import {
 } from "@/lib/watch-progress";
 import { readWatchResume } from "@/lib/watch-resume";
 import { shareSiteViaKakao } from "@/lib/kakao-share";
+import { noteLobbyButtonClick } from "@/lib/lobby-click-client";
 import {
   LIVING_ROOM_BEATS,
   type LivingStoryTarget,
@@ -970,6 +971,7 @@ export function LivingRoomHome({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="참존 인터랙티브 회사 홈페이지 열기"
+            onClick={() => noteLobbyButtonClick("company")}
           >
             <span className="visually-hidden">회사 홈페이지로 가요</span>
           </a>
@@ -1137,7 +1139,10 @@ export function LivingRoomHome({
           <button
             type="button"
             className="menu-mini menu-mini-share"
-            onClick={openSharePanel}
+            onClick={() => {
+              noteLobbyButtonClick("share");
+              openSharePanel();
+            }}
           >
             <TileIcon tone="blue" size="sm">
               <IconShare />
@@ -1149,6 +1154,7 @@ export function LivingRoomHome({
             href={COMPANY_HOME}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => noteLobbyButtonClick("company")}
           >
             <TileIcon tone="violet" size="sm">
               <IconCompany />

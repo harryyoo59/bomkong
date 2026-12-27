@@ -42,6 +42,11 @@ import {
   SHOP_BUTTONS,
   fetchShopButtonVisitCounts,
 } from "@/lib/shop-button-visits";
+import {
+  fetchLobbyButtonClickCounts,
+  formatLobbyCompanyClickLine,
+  formatLobbyShareClickLine,
+} from "@/lib/lobby-click-counts";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +85,7 @@ export default async function AdminMembersPage() {
     shopVisits,
     shopButtonVisits,
     emoticonBuys,
+    lobbyClicks,
     realtimeActivity,
   ] = await Promise.all([
     fetchParentSignupCounts(),
@@ -91,6 +97,7 @@ export default async function AdminMembersPage() {
     fetchRoomVisitCounts("shops"),
     fetchShopButtonVisitCounts(),
     fetchEmoticonPurchaseCounts(),
+    fetchLobbyButtonClickCounts(),
     fetchParentRealtimeActivity2h(),
   ]);
   const signupCountsLine = formatParentSignupCountsLine(signupCounts);
@@ -129,6 +136,17 @@ export default async function AdminMembersPage() {
           ),
         )}
       />
+      <div className="members-stat-group" aria-label="로비 단추 누른 사람">
+        <p
+          className="members-stat-line"
+          aria-label="지인에게 이 사이트 알리기 누른 사람"
+        >
+          {formatLobbyShareClickLine(lobbyClicks.share)}
+        </p>
+        <p className="members-stat-line" aria-label="회사 사이트 누른 사람">
+          {formatLobbyCompanyClickLine(lobbyClicks.company)}
+        </p>
+      </div>
       <MembersRealtimeActivityChart initial={realtimeActivity} />
       <div className="vault-nav-row">
         <form action={leaveMembersRoom}>
