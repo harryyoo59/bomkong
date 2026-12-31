@@ -60,9 +60,9 @@ export default async function AdminMembersLoggedInPage() {
       ) : (
         <ul className="mailbox-list" aria-label="가입 회원 아이디 목록">
           {users.map((user) => (
-            <li key={user.email} className="mailbox-card">
+            <li key={user.id} className="mailbox-card">
               <div className="mailbox-card-head">
-                <strong>{user.email}</strong>
+                <strong>{user.label}</strong>
                 <span className="members-logged-in-status">
                   {user.isLoggedIn ? "로그인 중" : "로그아웃"}
                 </span>
