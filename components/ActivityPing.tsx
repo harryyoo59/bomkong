@@ -9,7 +9,12 @@ function channelForPath(path: string): "site" | "shopping" | null {
   if (!path || path.startsWith("/admin") || path.startsWith("/api")) {
     return null;
   }
-  if (path.startsWith("/shops") || path.startsWith("/coupang")) {
+  if (
+    path.startsWith("/shops") ||
+    path.startsWith("/coupang") ||
+    path === "/goods" ||
+    path.startsWith("/goods/")
+  ) {
     return "shopping";
   }
   return "site";
