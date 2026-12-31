@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { getAdminAuthStatus } from "@/lib/admin-auth";
 import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 import { getParentSession } from "@/lib/parent-auth-server";
-import { isOperatorParentEmail } from "@/lib/parent-signup-counts";
+import { isOperatorParentUser } from "@/lib/parent-signup-counts";
 import type { RoomVisitRoom } from "@/lib/room-visit-counts";
 import { isCoupangGoodsProductId } from "@/lib/coupang-product-clicks";
 import { isCoupangCategoryVisitKey } from "@/lib/coupang-category-visits";
@@ -14,12 +14,19 @@ const VISIT_COOKIE = "bomkong_visit_person";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function isExcludedMember(email: string, isBot: unknown): boolean {
-  if (String(isBot) === "true") return true;
-  const trimmed = email.trim();
+function isExcludedMember(
+  user: {
+    id?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    user_metadata?: { is_bot?: unknown } | null;
+  },
+): boolean {
+  if (String(user.user_metadata?.is_bot) === "true") return true;
+  if (isOperatorParentUser(user)) return true;
+  const trimmed = (user.email ?? "").trim();
   // 전화·카카오 로그인은 이메일이 비어 있을 수 있음. 빈 이메일만으로 빼지 않음.
   if (!trimmed) return false;
-  if (isOperatorParentEmail(trimmed)) return true;
   const lower = trimmed.toLowerCase();
   if (lower.includes("+bomkong-probe")) return true;
   if (lower.endsWith("@example.com")) return true;
@@ -29,7 +36,7 @@ function isExcludedMember(email: string, isBot: unknown): boolean {
 
 function isCoupangExcludedMember(email: string, isBot: unknown): boolean {
   if (!email.trim()) return true;
-  return isExcludedMember(email, isBot);
+  return isExcludedMember({ email, user_metadata: { is_bot: isBot } });
 }
 
 /** 쿠팡 방·상품 구매 방에 들어온 사람을 하루에 한 번 적는다. 사장님은 빼 둔다. */
@@ -44,7 +51,7 @@ export async function markRoomVisit(room: RoomVisitRoom): Promise<void> {
     const excluded =
       room === "coupang"
         ? isCoupangExcludedMember(user.email ?? "", user.user_metadata?.is_bot)
-        : isExcludedMember(user.email ?? "", user.user_metadata?.is_bot);
+        : isExcludedMember(user);
     if (excluded) return;
   }
 
@@ -113,7 +120,7 @@ export async function markShopButtonVisit(button: string): Promise<void> {
   const user = await getParentSession();
   if (
     user &&
-    isExcludedMember(user.email ?? "", user.user_metadata?.is_bot)
+    isExcludedMember(user)
   ) {
     return;
   }
@@ -180,7 +187,7 @@ export async function markAppVisit(): Promise<void> {
 
   const user = await getParentSession();
   if (!user?.id || !UUID_RE.test(user.id)) return;
-  if (isExcludedMember(user.email ?? "", user.user_metadata?.is_bot)) return;
+  if (isExcludedMember(user)) return;
 
   try {
     await callMemberAdminRpc("record_room_visit", {

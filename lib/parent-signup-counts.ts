@@ -5,6 +5,44 @@ export const MEMBERS_STATS_EXCLUDED_EMAILS = [
   "harryyoo59@gmail.com",
 ] as const;
 
+/** 사장님 전화·카카오 로그인 계정. 이메일이 없어도 통계에서 뺀다. */
+export const MEMBERS_STATS_EXCLUDED_USER_IDS = [
+  "d78ff8a8-4d5b-4315-a5bd-abf898d6239a",
+  "8cfd07f4-2db2-4430-b0d1-4c0bd6f2830d",
+] as const;
+
+/** 사장님 전화번호. 아이디를 못 읽어도 이 번호면 통계에서 뺀다. */
+export const MEMBERS_STATS_EXCLUDED_PHONES = [
+  "61413991588",
+] as const;
+
+type OperatorParentLike = {
+  id?: string | null;
+  email?: string | null;
+  phone?: string | null;
+};
+
+function digitsOnly(value: string | null | undefined): string {
+  return (value || "").replace(/\D/g, "");
+}
+
+function isOperatorParentPhone(phone: string | null | undefined): boolean {
+  const digits = digitsOnly(phone);
+  if (!digits) return false;
+  return MEMBERS_STATS_EXCLUDED_PHONES.some((allowed) => {
+    const allowedDigits = digitsOnly(allowed);
+    if (!allowedDigits) return false;
+    if (digits === allowedDigits) return true;
+    if (digits === `0${allowedDigits.slice(2)}` && allowedDigits.startsWith("61")) {
+      return true;
+    }
+    if (allowedDigits === `0${digits.slice(2)}` && digits.startsWith("61")) {
+      return true;
+    }
+    return false;
+  });
+}
+
 /** 사장님(운영자) 부모 로그인인지 */
 export function isOperatorParentEmail(
   email: string | null | undefined,
@@ -14,6 +52,22 @@ export function isOperatorParentEmail(
   return MEMBERS_STATS_EXCLUDED_EMAILS.some(
     (allowed) => allowed.toLowerCase() === normalized,
   );
+}
+
+/** 사장님 이메일·전화·카카오 계정인지. 회원 통계에서 뺄 때 쓴다. */
+export function isOperatorParentUser(
+  user: OperatorParentLike | null | undefined,
+): boolean {
+  if (!user) return false;
+  if (isOperatorParentEmail(user.email)) return true;
+  const id = (user.id || "").trim().toLowerCase();
+  if (
+    id &&
+    MEMBERS_STATS_EXCLUDED_USER_IDS.some((allowed) => allowed === id)
+  ) {
+    return true;
+  }
+  return isOperatorParentPhone(user.phone);
 }
 
 export type ParentSignupCounts = {

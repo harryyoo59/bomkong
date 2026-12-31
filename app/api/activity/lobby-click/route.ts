@@ -4,7 +4,7 @@ import { getAdminAuthStatus } from "@/lib/admin-auth";
 import { isLobbyClickButton } from "@/lib/lobby-click-counts";
 import { callMemberAdminRpc } from "@/lib/member-admin-rpc";
 import { getParentSession } from "@/lib/parent-auth-server";
-import { isOperatorParentEmail } from "@/lib/parent-signup-counts";
+import { isOperatorParentUser } from "@/lib/parent-signup-counts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,12 +13,19 @@ const VISIT_COOKIE = "bomkong_visit_person";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function isExcludedMember(email: string, isBot: unknown): boolean {
-  if (String(isBot) === "true") return true;
-  const trimmed = email.trim();
+function isExcludedMember(
+  user: {
+    id?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    user_metadata?: { is_bot?: unknown } | null;
+  },
+): boolean {
+  if (String(user.user_metadata?.is_bot) === "true") return true;
+  if (isOperatorParentUser(user)) return true;
+  const trimmed = (user.email ?? "").trim();
   // 전화·카카오 로그인은 이메일이 비어 있을 수 있음. 빈 이메일만으로 빼지 않음.
   if (!trimmed) return false;
-  if (isOperatorParentEmail(trimmed)) return true;
   const lower = trimmed.toLowerCase();
   if (lower.includes("+bomkong-probe")) return true;
   if (lower.endsWith("@example.com")) return true;
@@ -68,7 +75,7 @@ export async function POST(request: Request) {
   }
 
   const user = await getParentSession();
-  if (user && isExcludedMember(user.email ?? "", user.user_metadata?.is_bot)) {
+  if (user && isExcludedMember(user)) {
     return NextResponse.json({ ok: true, skipped: true });
   }
 
