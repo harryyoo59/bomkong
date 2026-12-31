@@ -226,7 +226,9 @@ const EMPTY_VISIT_DAYS: ParentVisitDays = {
 };
 
 export type ParentLoggedInUser = {
+  id: string;
   email: string;
+  label: string;
   isLoggedIn: boolean;
   loggedInAt: string | null;
   visitDays: ParentVisitDays;
@@ -254,9 +256,14 @@ function asLoggedInUser(value: unknown): ParentLoggedInUser | null {
   if (value == null || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   const email = typeof row.email === "string" ? row.email.trim() : "";
-  if (!email) return null;
+  const labelRaw = typeof row.label === "string" ? row.label.trim() : "";
+  const label = labelRaw || email || "카카오 회원";
+  const id = typeof row.id === "string" ? row.id.trim() : "";
+  if (!label) return null;
   return {
+    id: id || label,
     email,
+    label,
     isLoggedIn: row.isLoggedIn === true,
     loggedInAt: asIso(row.loggedInAt),
     visitDays: asVisitDays(row.visitDays),
